@@ -12,6 +12,7 @@
 #include "common_functions.h"
 #include "device_config.h"
 #include "drone.h"
+#include "input_task.h"
 #include "imu.h"
 #include "motors.h"
 #include "pid.h"
@@ -149,9 +150,8 @@ static float limit_authority(float output)
 // Copies everything the control loop needs out of droneCfg.
 static void load_config(struct flight_cfg_t *cfg)
 {
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    struct nvs_drone_cfg_t snapshot = droneCfg;
-    xSemaphoreGive(cfgMutex);
+    struct nvs_drone_cfg_t snapshot;
+    drone_config_snapshot(&snapshot);
 
     cfg->minThrottle = (float)snapshot.min_throttle;
     cfg->maxThrottle = (float)snapshot.max_throttle;
@@ -428,21 +428,9 @@ esp_err_t pid_handle_config_update(struct pid_config_telemetry_t *packet)
              axis_names[packet->axis], mode_names[packet->mode], packet->kp, packet->ki, packet->kd,
              dAlpha);
 
-    // droneCfg is the single source of truth: write the gains there (so a
-    // later CONFIG_SAVE persists them) and let the PID task pick them up.
-    struct nvs_pid_cfg_t *gains;
-    if (packet->mode) {
-        gains = &droneCfg.angle_pitch_roll;
-    } else {
-        gains = (packet->axis == 1) ? &droneCfg.rate_yaw : &droneCfg.rate_pitch_roll;
-    }
-
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    gains->kp = packet->kp;
-    gains->ki = packet->ki;
-    gains->kd = packet->kd;
-    gains->dtermAlpha = dAlpha;
-    xSemaphoreGive(cfgMutex);
+    // The drone config is the single source of truth: write the gains there (so a later
+    // CONFIG_SAVE persists them) and let the PID task pick them up.
+    drone_config_set_pid(packet, dAlpha);
 
     // New gains also clear the integrators
     atomic_store(&gainsDirty, true);
@@ -452,6 +440,7 @@ esp_err_t pid_handle_config_update(struct pid_config_telemetry_t *packet)
 
 // What one control cycle needs from the shared drone state, taken once under the lock.
 struct flight_inputs_t {
+    struct target_parameters_t cmd; // the pilot's command (sticks as deg/s, throttle in us)
     uint8_t armed;
     uint8_t landing; // a failsafe is active on an armed drone: level out and land
     uint16_t battery;
@@ -495,10 +484,13 @@ static struct flight_inputs_t update_failsafes(int64_t now, const struct flight_
         .armed = droneData.armed, .battery = droneData.battery, .mode = droneData.mode};
     xSemaphoreGive(droneData.mutex);
 
+    // One consistent snapshot of the pilot's command for the whole cycle
+    input_task_get_command(&in.cmd);
+
     float idle = cfg->minThrottle + IDLE_OFFSET;
 
     if (statusMask & ANGLE_FAIL) {
-        uint8_t throttle_safe = remoteIn.throttle < idle;
+        uint8_t throttle_safe = in.cmd.throttle < idle;
         uint8_t level = (fabsf(attitude.pitchAngle) < 5) && (fabsf(attitude.rollAngle) < 5);
         if (throttle_safe && level) {
             ESP_LOGI(TAG, "Angle Failsafe cleared");
@@ -514,7 +506,7 @@ static struct flight_inputs_t update_failsafes(int64_t now, const struct flight_
             comms_failsafe_land(cfg);
             statusMask |= COMS_FAIL;
         }
-    } else if ((statusMask & COMS_FAIL) && remoteIn.throttle < idle) {
+    } else if ((statusMask & COMS_FAIL) && in.cmd.throttle < idle) {
         xSemaphoreTake(droneData.mutex, portMAX_DELAY);
         droneData.status_mask &= ~COMS_FAIL;
         xSemaphoreGive(droneData.mutex);
@@ -536,7 +528,7 @@ static float limit_throttle(const struct flight_inputs_t *in, int64_t now, float
     static float landingCeiling = 0.0f;
     static int64_t landingStartUs = 0;
 
-    float throttle = battery_throttle_limit(remoteIn.throttle, in->battery, cfg);
+    float throttle = battery_throttle_limit(in->cmd.throttle, in->battery, cfg);
 
     if (!in->landing) {
         landingActive = 0;
@@ -579,9 +571,9 @@ static void run_controllers(const struct flight_inputs_t *in, float throttle, fl
         if (!in->landing) {
             // Map remote control inputs to angle setpoints
             pitchAngleSetpoint =
-                mapf(remoteIn.pitch, -cfg->maxRate, cfg->maxRate, -cfg->maxAngle, cfg->maxAngle);
+                mapf(in->cmd.pitch, -cfg->maxRate, cfg->maxRate, -cfg->maxAngle, cfg->maxAngle);
             rollAngleSetpoint =
-                mapf(remoteIn.roll, -cfg->maxRate, cfg->maxRate, -cfg->maxAngle, cfg->maxAngle);
+                mapf(in->cmd.roll, -cfg->maxRate, cfg->maxRate, -cfg->maxAngle, cfg->maxAngle);
         }
 
         pitchRateSetpoint =
@@ -590,12 +582,12 @@ static void run_controllers(const struct flight_inputs_t *in, float throttle, fl
             pid_update(&anglePid, &pidAngle.roll, rollAngleSetpoint, attitude.rollAngle, dt);
     } else {
         // RATE MODE: Direct rate control
-        pitchRateSetpoint = remoteIn.pitch;
-        rollRateSetpoint = remoteIn.roll;
+        pitchRateSetpoint = in->cmd.pitch;
+        rollRateSetpoint = in->cmd.roll;
     }
 
     // Yaw is still direct rate control in all control modes
-    float yawRateSetpoint = in->landing ? 0.0f : remoteIn.yaw;
+    float yawRateSetpoint = in->landing ? 0.0f : in->cmd.yaw;
 
     // Each axis may only move a motor by MAX_MOTOR_ADJUSTMENT, so a bad
     // gain can't swing the motors across their whole range

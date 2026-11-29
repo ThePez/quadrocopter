@@ -22,6 +22,7 @@
 #include <freertos/semphr.h>
 #include <freertos/task.h>
 #include <math.h>
+#include <string.h>
 
 #define TAG "INPUT_TASK"
 
@@ -33,26 +34,41 @@ static TaskHandle_t ackTaskHandle = NULL;
 
 static QueueHandle_t ackQueue = NULL;
 
+// The pilot's latest command, as one consistent set. input_task publishes it, everyone else peeks.
+static QueueHandle_t commandQueue = NULL;
+
+void input_task_get_command(struct target_parameters_t *out)
+{
+    // The telemetry timer can fire before input_task_init() has created the queue
+    if (!commandQueue || xQueuePeek(commandQueue, out, 0) != pdTRUE) {
+        memset(out, 0, sizeof(*out));
+    }
+}
+
 // Handles a remote data update
 static void handle_remote_update(struct remote_telemetry_t *remote)
 {
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    float minThrottle = (float)droneCfg.min_throttle;
-    float maxThrottle = (float)droneCfg.max_throttle;
-    float maxRate = (float)droneCfg.max_rate;
-    xSemaphoreGive(cfgMutex);
+    struct nvs_drone_cfg_t cfg;
+    drone_config_snapshot(&cfg);
+    float minThrottle = (float)cfg.min_throttle;
+    float maxThrottle = (float)cfg.max_throttle;
+    float maxRate = (float)cfg.max_rate;
 
+    struct target_parameters_t cmd;
     float reading = mapf(remote->throttle, ADC_MIN, ADC_MAX, minThrottle, maxThrottle);
-    remoteIn.throttle = (reading < minThrottle + 20) ? minThrottle : reading;
+    cmd.throttle = (reading < minThrottle + 20) ? minThrottle : reading;
     // Pitch Input
     reading = mapf(remote->pitch, ADC_MIN, ADC_MAX, -maxRate, maxRate);
-    remoteIn.pitch = (fabsf(reading) < 5) ? 0 : reading;
+    cmd.pitch = (fabsf(reading) < 5) ? 0 : reading;
     // Roll Input
     reading = mapf(remote->roll, ADC_MIN, ADC_MAX, -maxRate, maxRate);
-    remoteIn.roll = (fabsf(reading) < 5) ? 0 : reading;
+    cmd.roll = (fabsf(reading) < 5) ? 0 : reading;
     // Yaw Input (inverted due to physical position of joystick on remote)
     reading = -mapf(remote->yaw, ADC_MIN, ADC_MAX, -maxRate, maxRate);
-    remoteIn.yaw = (fabsf(reading) < 5) ? 0 : reading;
+    cmd.yaw = (fabsf(reading) < 5) ? 0 : reading;
+
+    // Publish the whole command at once (replaces the previous one)
+    xQueueOverwrite(commandQueue, &cmd);
 
     // Arm only with the throttle stick down, and never while the angle failsafe is
     // active. This also applies after a lost link: when packets resume the drone
@@ -61,7 +77,7 @@ static void handle_remote_update(struct remote_telemetry_t *remote)
     xSemaphoreTake(droneData.mutex, portMAX_DELAY);
     droneData.lastRemoteTime = esp_timer_get_time();
     if (!droneData.armed && !(droneData.status_mask & ANGLE_FAIL) &&
-        remoteIn.throttle < minThrottle + IDLE_OFFSET) {
+        cmd.throttle < minThrottle + IDLE_OFFSET) {
         droneData.armed = 1;
         justArmed = 1;
     }
@@ -203,9 +219,10 @@ static void input_control(void *pvParams)
 esp_err_t input_task_init(void)
 {
     ackQueue = xQueueCreate(10, sizeof(struct wifi_packet_t));
+    commandQueue = xQueueCreate(1, sizeof(struct target_parameters_t));
     BaseType_t result = xTaskCreatePinnedToCore(input_control, "INPUT_TASK", INPUT_TASK_STACK, NULL,
                                                 INPUT_TASK_PRIO, &inputTaskHandle, (BaseType_t)0);
     BaseType_t res2 = xTaskCreatePinnedToCore(ack_task, "ACK_TASK", INPUT_TASK_STACK, NULL,
                                               INPUT_TASK_PRIO, &ackTaskHandle, (BaseType_t)0);
-    return (result == pdPASS && res2 == pdPASS && ackQueue) ? ESP_OK : ESP_FAIL;
+    return (result == pdPASS && res2 == pdPASS && ackQueue && commandQueue) ? ESP_OK : ESP_FAIL;
 }

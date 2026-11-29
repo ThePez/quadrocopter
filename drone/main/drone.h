@@ -36,13 +36,6 @@
 #define VOLTAGE_MULTIPLIER        ((R1 + R2) / R2) // ~5.715
 #define NON_CALIBRATED_MULTIPLIER 0.000805861f     // 3.3 / 4095
 
-struct target_parameters_t {
-    float pitch;
-    float roll;
-    float yaw;
-    float throttle;
-};
-
 struct drone_config_t {
     int64_t lastRemoteTime;
     enum flight_mode_t mode;
@@ -52,10 +45,9 @@ struct drone_config_t {
     SemaphoreHandle_t mutex;
 };
 
-// Shared drone/remote-input state (written by input_task, read by pid_task and drone.c)
+// Shared drone state, guarded by droneData.mutex (written by input_task and pid_task, read by
+// pid_task and drone.c).
 extern struct drone_config_t droneData;
-extern struct target_parameters_t remoteIn;
-extern struct nvs_drone_cfg_t droneCfg;
 
 /**
  * @brief Brings up the full drone flight system.
@@ -86,6 +78,14 @@ esp_err_t drone_config_handle_update(struct drone_config_telemetry_t *packet);
  * which equals what is in flash unless a live update has not been saved yet.
  */
 void drone_config_snapshot(struct nvs_drone_cfg_t *out);
+
+/**
+ * @brief Writes one PID group's gains into the live drone config (not flash), under cfgMutex.
+ *
+ * `packet->axis` / `packet->mode` select the group (the caller has validated them); `dAlpha` is the
+ * already-clamped D-term filter coefficient. A later drone_config_handle_save() persists it.
+ */
+void drone_config_set_pid(const struct pid_config_telemetry_t *packet, float dAlpha);
 
 /**
  * @brief Persists the currently-live droneCfg (gains included) to flash.

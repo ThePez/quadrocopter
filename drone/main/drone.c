@@ -44,8 +44,9 @@
 ////////////////////////////// Global Variables //////////////////////////////
 
 struct drone_config_t droneData = {.mode = ACRO};
-struct target_parameters_t remoteIn;
-struct nvs_drone_cfg_t droneCfg;
+// The live drone config (also what is saved to flash). Private: other files go through
+// drone_config_snapshot() / drone_config_set_pid(), which take cfgMutex.
+static struct nvs_drone_cfg_t droneCfg;
 
 // Default drone config
 static struct nvs_drone_cfg_t droneDefaults = {
@@ -294,10 +295,12 @@ static void system_data_callback(void *args)
     telemetry->motor_c = state.motors.motorC;
     telemetry->motor_d = state.motors.motorD;
     telemetry->loop_dt_max_us = pid_task_take_loop_dt_max_us();
-    telemetry->cmd_pitch = remoteIn.pitch;
-    telemetry->cmd_roll = remoteIn.roll;
-    telemetry->cmd_yaw = remoteIn.yaw;
-    telemetry->cmd_throttle = (uint16_t)remoteIn.throttle;
+    struct target_parameters_t cmd;
+    input_task_get_command(&cmd);
+    telemetry->cmd_pitch = cmd.pitch;
+    telemetry->cmd_roll = cmd.roll;
+    telemetry->cmd_yaw = cmd.yaw;
+    telemetry->cmd_throttle = (uint16_t)cmd.throttle;
 
     // Only allow sending after the previous message was sent.
     static uint32_t attempts = 0;
@@ -495,6 +498,23 @@ esp_err_t drone_config_handle_update(struct drone_config_telemetry_t *packet)
     return ESP_OK;
 }
 
+void drone_config_set_pid(const struct pid_config_telemetry_t *packet, float dAlpha)
+{
+    xSemaphoreTake(cfgMutex, portMAX_DELAY);
+    struct nvs_pid_cfg_t *gains;
+    if (packet->mode) {
+        gains = &droneCfg.angle_pitch_roll;
+    } else {
+        gains = (packet->axis == 1) ? &droneCfg.rate_yaw : &droneCfg.rate_pitch_roll;
+    }
+
+    gains->kp = packet->kp;
+    gains->ki = packet->ki;
+    gains->kd = packet->kd;
+    gains->dtermAlpha = dAlpha;
+    xSemaphoreGive(cfgMutex);
+}
+
 void drone_config_snapshot(struct nvs_drone_cfg_t *out)
 {
     xSemaphoreTake(cfgMutex, portMAX_DELAY);
@@ -526,10 +546,12 @@ static void esc_program_task(void *pvParams)
         xSemaphoreGive(droneData.mutex);
 
         // Leave the startup duty cycle untouched until the remote actually
-        // connects - otherwise remoteIn.throttle's zeroed default would
+        // connects - otherwise the command's zeroed default would
         // immediately stomp the max-throttle signal the ESCs need to see.
         if (lastRemoteTime != 0) {
-            uint16_t duty = (uint16_t)remoteIn.throttle;
+            struct target_parameters_t cmd;
+            input_task_get_command(&cmd);
+            uint16_t duty = (uint16_t)cmd.throttle;
             for (uint8_t i = 0; i < NUMBER_OF_MOTORS; i++) {
                 esc_pwm_set_duty_cycle((MotorIndex)i, duty);
             }
@@ -560,7 +582,7 @@ esp_err_t init_esc_programming(void)
         return ESP_FAIL;
     }
 
-    // Reuse the input task to keep remoteIn.throttle updated from REMOTE packets
+    // Reuse the input task to keep the pilot's command updated from REMOTE packets
     CHECK_ERR(input_task_init(), "Input task init failed");
 
     BaseType_t result = xTaskCreate(esc_program_task, "ESC_PROGRAM_TASK",

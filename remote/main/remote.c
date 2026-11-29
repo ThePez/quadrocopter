@@ -46,7 +46,7 @@ static struct button_state_t emergency_button = {
     .pin = SHUTOFF_BUTTON_PIN, .pushAllowed = 1, .notifyBit = EMERGENCY_BUTTON_BIT};
 
 // Live remote config
-struct nvs_remote_cfg_t remoteCfg;
+static struct nvs_remote_cfg_t remoteCfg;
 
 // Default remote config
 static struct nvs_remote_cfg_t remoteDefaults = {
@@ -74,8 +74,13 @@ static void IRAM_ATTR intr_handler(void *args)
         // Falling edge
         button->prevFalling = currentTick;
         button->pushAllowed = 0;
-        xTaskNotifyFromISR(remoteTaskHandle, button->notifyBit, eSetBits,
-                           &xHigherPriorityTaskWoken);
+        // The interrupts are installed before the controller task exists: a press in that window
+        // has nobody to notify (and a NULL handle would crash)
+        if (remoteTaskHandle) {
+            xTaskNotifyFromISR(remoteTaskHandle, button->notifyBit, eSetBits,
+                               &xHigherPriorityTaskWoken);
+        }
+
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
     } else if (state && (currentTick - button->prevFalling >= DEBOUNCE_US)) {
         // Rising edge

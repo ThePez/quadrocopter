@@ -18,8 +18,6 @@
 #define MODE_BUTTON_PIN    25
 #define SHUTOFF_BUTTON_PIN 32
 
-extern struct nvs_remote_cfg_t remoteCfg;
-
 /**
  * @brief Applies a REMOTE_CFG update (joystick calibration/battery constants) live.
  *

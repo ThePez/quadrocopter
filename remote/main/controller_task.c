@@ -62,12 +62,12 @@ static void handle_timer_tick(struct remote_state_t *state, uint32_t notifyValue
 
     // Correct each channel's raw reading for its calibrated centre/travel
     // before anything downstream (arming check, packet fill) uses it
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    struct nvs_joystick_cal_t throttleCal = remoteCfg.throttle;
-    struct nvs_joystick_cal_t pitchCal = remoteCfg.pitch;
-    struct nvs_joystick_cal_t rollCal = remoteCfg.roll;
-    struct nvs_joystick_cal_t yawCal = remoteCfg.yaw;
-    xSemaphoreGive(cfgMutex);
+    struct nvs_remote_cfg_t cfg;
+    remote_config_snapshot(&cfg);
+    struct nvs_joystick_cal_t throttleCal = cfg.throttle;
+    struct nvs_joystick_cal_t pitchCal = cfg.pitch;
+    struct nvs_joystick_cal_t rollCal = cfg.roll;
+    struct nvs_joystick_cal_t yawCal = cfg.yaw;
 
     adcValues[0] = apply_joystick_cal(adcValues[0], rollCal);
     adcValues[1] = apply_joystick_cal(adcValues[1], pitchCal);
