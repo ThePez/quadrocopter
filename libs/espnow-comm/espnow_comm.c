@@ -15,7 +15,6 @@
 #include <esp_event.h>
 #include <esp_log.h>
 #include <esp_netif.h>
-#include <esp_now.h>
 #include <esp_rom_crc.h>
 #include <esp_wifi.h>
 #include <string.h>
@@ -23,23 +22,30 @@
 #define TAG "ESPNOW"
 
 // DRONE's MAC ADDRESS
-const uint8_t drone_mac[6] = {0xD8, 0x13, 0x2A, 0x2C, 0x4D, 0x74};
+const uint8_t drone_mac[ESP_NOW_ETH_ALEN] = {0xD8, 0x13, 0x2A, 0x2C, 0x4D, 0x74};
 // REMOTE's MAC ADDRESS
-const uint8_t remote_mac[6] = {0x10, 0x06, 0x1C, 0xF2, 0x42, 0xA4};
+const uint8_t remote_mac[ESP_NOW_ETH_ALEN] = {0x10, 0x06, 0x1C, 0xF2, 0x42, 0xA4};
 // Bridge MAC ADDRESS
-const uint8_t bridge_mac[6] = {0x58, 0x8C, 0x81, 0xCA, 0x5F, 0x80};
+const uint8_t bridge_mac[ESP_NOW_ETH_ALEN] = {0x58, 0x8C, 0x81, 0xCA, 0x5F, 0x80};
 
 // Encryption keys
 // PMK (Primary Master Key) - must be same on both devices
-const uint8_t pmk_key[16] = {0x9F, 0x3C, 0x8A, 0x2D, 0x7B, 0x14, 0xE6, 0xF0, 0xA5, 0xC9, 0xD2, 0xB1, 0x20, 0x29, 0xFF, 0x67};
+const uint8_t pmk_key[ESP_NOW_KEY_LEN] = {0x9F, 0x3C, 0x8A, 0x2D, 0x7B, 0x14, 0xE6, 0xF0,
+                                          0xA5, 0xC9, 0xD2, 0xB1, 0x20, 0x29, 0xFF, 0x67};
 // LMK (Local Master Key) - must be same for this peer relationship
-const uint8_t lmk_key[16] = {0x4A, 0x7E, 0x1D, 0x9C, 0x0F, 0x6B, 0x2A, 0x8E, 0x5D, 0x3C, 0x91, 0xB4, 0xFB, 0xDF, 0x19, 0x88};
+const uint8_t lmk_key[ESP_NOW_KEY_LEN] = {0x4A, 0x7E, 0x1D, 0x9C, 0x0F, 0x6B, 0x2A, 0x8E,
+                                          0x5D, 0x3C, 0x91, 0xB4, 0xFB, 0xDF, 0x19, 0x88};
 
 // Queue for recieving packets
 QueueHandle_t wifiQueue = NULL;
 SemaphoreHandle_t wifiSendSemaphore = NULL;
 
-// Returns a readable name for a peer's MAC address, for log messages.
+/**
+ * @brief Returns a readable name for a MAC address, for log messages.
+ *
+ * @param mac MAC address to look up, or NULL.
+ * @return "drone", "remote", "bridge", or "unknown".
+ */
 static const char *peer_name(const uint8_t *mac)
 {
     if (mac == NULL) {
@@ -61,7 +67,22 @@ static const char *peer_name(const uint8_t *mac)
     return "unknown";
 }
 
-// ESP-NOW send-complete callback.
+esp_err_t esp_now_send_packet(const uint8_t *addr, struct wifi_packet_t *packet)
+{
+    // Add the CRC before sending
+    packet->crc16 = esp_rom_crc16_le(0, (uint8_t *)&packet->data, sizeof(union packet_data));
+    return esp_now_send(addr, (uint8_t *)packet, sizeof(struct wifi_packet_t));
+}
+
+/**
+ * @brief ESP-NOW send-complete callback.
+ *
+ * Gives wifiSendSemaphore back so the next packet can be sent, and logs a warning if the packet was
+ * not delivered.
+ *
+ * @param mac_addr MAC address the packet was sent to.
+ * @param status   Whether the send succeeded.
+ */
 static void espnow_send_cb(const uint8_t *mac_addr, esp_now_send_status_t status)
 {
     xSemaphoreGive(wifiSendSemaphore);
@@ -70,15 +91,22 @@ static void espnow_send_cb(const uint8_t *mac_addr, esp_now_send_status_t status
     }
 }
 
-// ESP-NOW receive callback.
+/**
+ * @brief ESP-NOW receive callback.
+ *
+ * Rejects anything that is not exactly one packet or whose CRC16 does not match, then posts the
+ * packet to wifiQueue without waiting.
+ *
+ * @param recv_info Information about the sender
+ * @param data      The received bytes.
+ * @param len       Number of bytes received.
+ */
 static void espnow_recv_cb(const esp_now_recv_info_t *recv_info, const uint8_t *data, int len)
 {
-
-    ARG_UNUSED(recv_info);
-
     // Reject anything that isn't exactly one packet, before reading any of it
     if (len != (int)sizeof(struct wifi_packet_t)) {
-        ESP_LOGW(TAG, "Wrong size wifi packet recieved (%d bytes)", len);
+        ESP_LOGW(TAG, "Wrong size wifi packet recieved (%d bytes), from %s", len,
+                 peer_name(recv_info->src_addr));
         return;
     }
 
@@ -87,7 +115,7 @@ static void espnow_recv_cb(const esp_now_recv_info_t *recv_info, const uint8_t *
     // Check CRC16 value
     if (packet->crc16 != esp_rom_crc16_le(0, (uint8_t *)&packet->data, sizeof(union packet_data))) {
         // Invalid Packet
-        ESP_LOGW(TAG, "Invalid wifi packet recieved");
+        ESP_LOGW(TAG, "Invalid wifi packet recieved, CRC mismatch");
         return;
     }
 
@@ -97,7 +125,11 @@ static void espnow_recv_cb(const esp_now_recv_info_t *recv_info, const uint8_t *
     }
 }
 
-// Brings up WiFi in station mode on a fixed channel with power-save disabled.
+/**
+ * @brief Brings up WiFi in station mode on the fixed ESP-NOW channel, with power save disabled.
+ *
+ * @return ESP_OK on success, or an error code from the first step that failed.
+ */
 static esp_err_t wifi_init(void)
 {
     CHECK_ERR(esp_netif_init(), "netif init failed");
@@ -121,7 +153,16 @@ static esp_err_t wifi_init(void)
     return ESP_OK;
 }
 
-// Initializes the ESP-NOW driver.
+/**
+ * @brief Initialises ESP-NOW and registers the peers.
+ *
+ * Sets the primary master key, registers the send and receive callbacks, and adds each peer with
+ * encryption enabled.
+ *
+ * @param peer_addr MAC addresses (6 bytes each) of the peers to add.
+ * @param num_peers Number of addresses in peer_addr.
+ * @return ESP_OK on success, or an error code from the first step that failed.
+ */
 static esp_err_t espnow_init(const uint8_t *peer_addr[], uint8_t num_peers)
 {
     // Initialize ESP-NOW
@@ -142,7 +183,7 @@ static esp_err_t espnow_init(const uint8_t *peer_addr[], uint8_t num_peers)
     };
 
     // Copy in the LMK
-    memcpy(peer_info.lmk, lmk_key, 16);
+    memcpy(peer_info.lmk, lmk_key, ESP_NOW_KEY_LEN);
 
     // Add all peers
     for (uint8_t i = 0; i < num_peers; i++) {
@@ -151,42 +192,33 @@ static esp_err_t espnow_init(const uint8_t *peer_addr[], uint8_t num_peers)
         CHECK_ERR(esp_now_add_peer(&peer_info), "peer add failed");
     }
 
-    ESP_LOGI(TAG, "ESP-NOW initialized with encryption, peer added");
+    ESP_LOGI(TAG, "ESP-NOW initialized with encryption, %d peer(s) added", num_peers);
     return ESP_OK;
 }
 
 esp_err_t esp_now_module_init(const uint8_t *peer_addr[], uint8_t num_peers)
 {
-
     // Ensure NVS is initialised
     CHECK_ERR_NO_LOG(nvs_init());
 
     // Initialise WiFi
     CHECK_ERR_NO_LOG(wifi_init());
 
-    // Create the messaging primatives first: the ESP-NOW callbacks use them and can
-    // fire as soon as they are registered inside espnow_init()
-    do {
-        // Try until it works...
-        wifiQueue = xQueueCreate(10, sizeof(struct wifi_packet_t));
-    } while (wifiQueue == NULL);
+    wifiQueue = xQueueCreate(10, sizeof(struct wifi_packet_t));
+    if (wifiQueue == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
 
-    do {
-        // Try until it works...
-        wifiSendSemaphore = xSemaphoreCreateBinary();
-    } while (wifiSendSemaphore == NULL);
+    wifiSendSemaphore = xSemaphoreCreateBinary();
+    if (wifiSendSemaphore == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
 
+    // Initial state
     xSemaphoreGive(wifiSendSemaphore);
 
     // Initialise ESP-NOW
     CHECK_ERR_NO_LOG(espnow_init(peer_addr, num_peers));
 
     return ESP_OK;
-}
-
-esp_err_t esp_now_send_packet(const uint8_t *addr, struct wifi_packet_t *packet)
-{
-    // Add the CRC before sending
-    packet->crc16 = esp_rom_crc16_le(0, (uint8_t *)&packet->data, sizeof(union packet_data));
-    return esp_now_send(addr, (uint8_t *)packet, sizeof(struct wifi_packet_t));
 }

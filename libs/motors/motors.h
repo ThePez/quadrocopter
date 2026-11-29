@@ -29,13 +29,13 @@
 
 // Most any one axis (pitch/roll/yaw) may add to or take from a motor, in us
 #define MAX_MOTOR_ADJUSTMENT 150.0f
-#define NUMBER_OF_MOTORS     4
 
 typedef enum {
     MOTOR_A,
     MOTOR_B,
     MOTOR_C,
-    MOTOR_D
+    MOTOR_D,
+    MOTOR_COUNT
 } MotorIndex;
 
 /**
@@ -56,8 +56,6 @@ typedef enum {
  * @param initial_duty_cycle Duty cycle (us) applied to all motors as soon as the
  *                           timers start - the very first signal the ESCs see.
  *
- * @global esc_pwm_comparators[] Will be populated with comparator handles.
- *
  * @return ESP_OK on success, or error code on failure
  */
 esp_err_t esc_pwm_init(uint16_t initial_duty_cycle);
@@ -70,7 +68,7 @@ esp_err_t esc_pwm_init(uint16_t initial_duty_cycle);
  *
  * The input duty cycle is clamped between MOTOR_SPEED_MIN and MOTOR_SPEED_MAX.
  *
- * @param motor      Index of the motor (0 to NUMBER_OF_MOTORS - 1).
+ * @param motor      Index of the motor (0 to MOTOR_COUNT - 1).
  * @param duty_cycle Desired pulse width in microseconds (typically 1000–2000 µs).
  *
  * @return ESP_OK on success, ESP_ERR_INVALID_ARG for invalid motor index,

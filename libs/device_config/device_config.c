@@ -40,11 +40,19 @@ esp_err_t nvs_init(void)
     CHECK_ERR(ret, "Flash initialise failed");
 
     // NVS init success
-    initialised = true;
+    initialised = 1;
     return ESP_OK;
 }
 
-// Reads a blob value from NVS, failing if the stored size doesn't match len.
+/**
+ * @brief Reads a blob from NVS, failing if the stored size is not the expected one.
+ *
+ * @param namespace NVS namespace to open.
+ * @param key       Key of the blob inside the namespace.
+ * @param data      Receives the blob.
+ * @param len       Expected size of the blob in bytes.
+ * @return ESP_OK on success, or an NVS error (including a size mismatch).
+ */
 static esp_err_t blob_read(const char *namespace, const char *key, void *data, size_t len)
 {
     if (!initialised) {
@@ -65,7 +73,15 @@ static esp_err_t blob_read(const char *namespace, const char *key, void *data, s
     return ESP_OK;
 }
 
-// Writes and commits a blob value to NVS.
+/**
+ * @brief Writes a blob to NVS and commits it.
+ *
+ * @param namespace NVS namespace to open.
+ * @param key       Key of the blob inside the namespace.
+ * @param data      The blob to store.
+ * @param len       Size of the blob in bytes.
+ * @return ESP_OK on success, or an NVS error.
+ */
 static esp_err_t blob_write(const char *namespace, const char *key, const void *data, size_t len)
 {
     if (!initialised) {
@@ -104,7 +120,7 @@ esp_err_t device_config_load(const char *namespace, void *cfg, size_t len, uint1
     }
 
     // Here only on first call (ie during boot process).
-    cfgLoaded = true;
+    cfgLoaded = 1;
     cfgMutex = xSemaphoreCreateMutex();
     esp_err_t err = blob_read(namespace, key, cfg, len);
 

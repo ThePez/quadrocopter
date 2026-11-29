@@ -22,31 +22,31 @@ void pid_init_params(struct pid_parameters_t *params, float kp, float kd, float 
     params->dtermAlpha = dtermAlpha;
 }
 
-float pid_update(const struct pid_parameters_t *params, struct pid_result_t *values, float ref,
+float pid_update(const struct pid_parameters_t *params, struct pid_result_t *pid, float ref,
                  float actual, float dt)
 {
     // Calculate Error
     float error = ref - actual;
 
     // P - Term
-    values->proportional = params->kp * error;
+    pid->proportional = params->kp * error;
 
     // I - Term
-    values->intergral = constrainf(values->intergral + params->ki * error * dt, -params->intLimit,
-                                   params->intLimit);
+    pid->intergral =
+        constrainf(pid->intergral + params->ki * error * dt, -params->intLimit, params->intLimit);
 
     // D (on measurement, so setpoint steps don't kick it)
-    if (values->primed) {
-        float rawDerivative = constrainf(-params->kd * (actual - values->lastMeasurement) / dt,
+    if (pid->primed) {
+        float rawDerivative = constrainf(-params->kd * (actual - pid->lastMeasurement) / dt,
                                          -params->divLimit, params->divLimit);
-        values->derivative += params->dtermAlpha * (rawDerivative - values->derivative);
+        pid->derivative += params->dtermAlpha * (rawDerivative - pid->derivative);
     }
 
     // Update state
-    values->lastMeasurement = actual;
-    values->primed = 1;
+    pid->lastMeasurement = actual;
+    pid->primed = 1;
 
-    return values->proportional + values->intergral + values->derivative;
+    return pid->proportional + pid->intergral + pid->derivative;
 }
 
 void pid_reset(struct pid_result_t *pid)

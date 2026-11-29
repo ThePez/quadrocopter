@@ -16,7 +16,7 @@
 
 #define TAG "MOTORS"
 
-static mcpwm_cmpr_handle_t esc_pwm_comparators[4] = {NULL, NULL, NULL, NULL};
+static mcpwm_cmpr_handle_t esc_pwm_comparators[MOTOR_COUNT] = {NULL, NULL, NULL, NULL};
 
 esp_err_t esc_pwm_init(uint16_t initial_duty_cycle)
 {
@@ -35,10 +35,10 @@ esp_err_t esc_pwm_init(uint16_t initial_duty_cycle)
     }
 
     // Connect the operators to the timers
-    mcpwm_oper_handle_t operators[4] = {NULL};
+    mcpwm_oper_handle_t operators[MOTOR_COUNT] = {NULL};
     // Operator must be in the same group as timer
     mcpwm_operator_config_t operator_configs[2] = {{.group_id = 0}, {.group_id = 1}};
-    for (uint8_t i = 0; i < 4; i++) {
+    for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
         CHECK_ERR(mcpwm_new_operator(&operator_configs[i % 2], &operators[i]),
                   "Failed to create PWM operator");
         CHECK_ERR(mcpwm_operator_connect_timer(operators[i], pwm_timers[i % 2]),
@@ -48,14 +48,14 @@ esp_err_t esc_pwm_init(uint16_t initial_duty_cycle)
     // Create and configure the Comparators and Generators
     // Latch new compare values at the start of a period.
     mcpwm_comparator_config_t cmpr_config = {.flags.update_cmp_on_tez = true};
-    mcpwm_gen_handle_t generators[4] = {};
-    mcpwm_generator_config_t generator_configs[4] = {};
+    mcpwm_gen_handle_t generators[MOTOR_COUNT] = {};
+    mcpwm_generator_config_t generator_configs[MOTOR_COUNT] = {};
     generator_configs[0].gen_gpio_num = MOTOR_A_CW;
     generator_configs[1].gen_gpio_num = MOTOR_B_CCW;
     generator_configs[2].gen_gpio_num = MOTOR_C_CW;
     generator_configs[3].gen_gpio_num = MOTOR_D_CCW;
 
-    for (uint8_t i = 0; i < 4; i++) {
+    for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
         CHECK_ERR(mcpwm_new_comparator(operators[i], &cmpr_config, &esc_pwm_comparators[i]),
                   "Failed to create PWM comparator");
         CHECK_ERR(mcpwm_new_generator(operators[i], &generator_configs[i], &generators[i]),
@@ -63,7 +63,7 @@ esp_err_t esc_pwm_init(uint16_t initial_duty_cycle)
     }
 
     // Configure generator actions: HIGH on timer period, LOW on compare match
-    for (uint8_t i = 0; i < 4; i++) {
+    for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
         CHECK_ERR(mcpwm_generator_set_action_on_timer_event(
                       generators[i],
                       MCPWM_GEN_TIMER_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP,
@@ -88,7 +88,7 @@ esp_err_t esc_pwm_init(uint16_t initial_duty_cycle)
     }
 
     // Re-apply the requested startup duty cycle now the timers are running.
-    for (uint8_t i = 0; i < NUMBER_OF_MOTORS; i++) {
+    for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
 
         esc_pwm_set_duty_cycle(i, initial_duty_cycle);
     }
@@ -101,8 +101,8 @@ esp_err_t esc_pwm_set_duty_cycle(MotorIndex motor, uint16_t duty_cycle)
 {
 
     // Ensure that the motor index given is valid
-    if (motor >= NUMBER_OF_MOTORS) {
-        ESP_LOGE(TAG, "Invalid motor index: %d (max: %d)", motor, NUMBER_OF_MOTORS - 1);
+    if (motor >= MOTOR_COUNT) {
+        ESP_LOGE(TAG, "Invalid motor index: %d (max: %d)", motor, MOTOR_COUNT - 1);
         return ESP_ERR_INVALID_ARG;
     }
 

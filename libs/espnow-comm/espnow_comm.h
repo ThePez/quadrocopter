@@ -10,11 +10,28 @@
 #ifndef ESPNOW_COMM_H
 #define ESPNOW_COMM_H
 
-#include <esp_err.h>
-#include <freertos/FreeRTOS.h>
-#include <stdint.h>
 #include "protocol.h"
 
+#include <esp_err.h>
+#include <esp_now.h>
+
+#include <freertos/FreeRTOS.h>
+#include <stdint.h>
+
+/**
+ * @brief Computes and stores the packet's CRC16, then sends it via ESP-NOW.
+ *
+ * Wraps esp_now_send() so callers don't need to calculate the CRC
+ * themselves; the value is written into packet->crc16 over the data
+ * union before transmission.
+ *
+ * @param addr   MAC address (6 bytes) of the peer to send to, or NULL to
+ *               send to all registered peers.
+ * @param packet Packet to checksum and send. Modified in place (crc16 field).
+ *
+ * @return ESP_OK on success, or error code from esp_now_send() on failure.
+ */
+esp_err_t esp_now_send_packet(const uint8_t *addr, struct wifi_packet_t *packet);
 
 /**
  * @brief Initializes NVS, WiFi, and ESP-NOW, and registers the given peers.
@@ -40,27 +57,12 @@
  */
 esp_err_t esp_now_module_init(const uint8_t *peer_addr[], uint8_t num_peers);
 
-/**
- * @brief Computes and stores the packet's CRC16, then sends it via ESP-NOW.
- *
- * Wraps esp_now_send() so callers don't need to calculate the CRC
- * themselves; the value is written into packet->crc16 over the data
- * union before transmission.
- *
- * @param addr   MAC address (6 bytes) of the peer to send to, or NULL to
- *               send to all registered peers.
- * @param packet Packet to checksum and send. Modified in place (crc16 field).
- *
- * @return ESP_OK on success, or error code from esp_now_send() on failure.
- */
-esp_err_t esp_now_send_packet(const uint8_t *addr, struct wifi_packet_t *packet);
-
 // DRONE's MAC ADDRESS
-extern const uint8_t drone_mac[6];
+extern const uint8_t drone_mac[ESP_NOW_ETH_ALEN];
 // REMOTE's MAC ADDRESS
-extern const uint8_t remote_mac[6];
+extern const uint8_t remote_mac[ESP_NOW_ETH_ALEN];
 // BRIDGE's MAC ADDRESS
-extern const uint8_t bridge_mac[6];
+extern const uint8_t bridge_mac[ESP_NOW_ETH_ALEN];
 
 // ESPNOW queue
 extern QueueHandle_t wifiQueue;
