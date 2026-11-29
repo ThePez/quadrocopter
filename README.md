@@ -73,13 +73,13 @@ The remote sends control packets to the drone, which only listens to it. The bri
 
 Compile-time defaults (`libs/pid/pid_defaults.h`). The gains actually flown are whatever was last sent from the desktop app, or saved to the drone's flash, so they will usually differ from this table.
 
-| Controller     | Kp    | Ki | Kd | Rate  |
-|----------------|-------|----|----|-------|
-| Pitch rate     | 0.175 | 0  | 0  | 400 Hz |
-| Roll rate      | 0.175 | 0  | 0  | 400 Hz |
-| Yaw rate       | 0.1   | 0  | 0  | 400 Hz |
-| Pitch angle    | 1.0   | 0  | 0  | 400 Hz |
-| Roll angle     | 1.0   | 0  | 0  | 400 Hz |
+| Controller     | Kp    | Ki  | Kd | Rate  |
+|----------------|-------|-----|----|-------|
+| Pitch rate     | 0.35  | 0.3 | 0  | 400 Hz |
+| Roll rate      | 0.35  | 0.3 | 0  | 400 Hz |
+| Yaw rate       | 0.6   | 0.3 | 0  | 400 Hz |
+| Pitch angle    | 5.0   | 0   | 0  | 400 Hz |
+| Roll angle     | 5.0   | 0   | 0  | 400 Hz |
 
 PID coefficients can be updated live from the desktop app without reflashing.
 
@@ -100,8 +100,9 @@ Each motor output is clamped to [1050, 2000] µs.
 
 | Condition                         | Response                                                |
 |-----------------------------------|---------------------------------------------------------|
-| Pitch or roll > ±30°              | Motors killed; must throttle down and level to re-arm  |
-| No remote signal for > 2 s        | Motors killed immediately                               |
+| Pitch or roll > fail angle (config) | Stays armed and levels itself in STABILISE, ignoring the sticks. Throttle can only go down (capped at its value when it tripped) and then comes down to land; throttle down and level to reset |
+| Pitch or roll > 90° (upside down / on its side) | Motors killed; must throttle down and level to re-arm |
+| No remote signal for > 2 s        | Stays armed and lands itself the same way (self-levels in STABILISE, throttle can only go down, then comes down). Control returns once the link is back and the throttle stick is down. The emergency button still cuts the motors |
 | Battery ≤ 14 V (warn)             | Low-battery alert sent to the remote (if it is connected) |
 | Battery ≤ 13.6 V (critical)       | No take-off. In flight, throttle is limited to 50% of its range so the drone descends instead of cutting out |
 
@@ -124,8 +125,10 @@ MAC addresses are configured in `libs/espnow-comm/espnow_comm.c`.
 
 The bridge and desktop app talk over a framed, CRC-checked link at 115200 baud. Every frame, in both directions, is `[0xAA 0x55][struct wifi_packet_t]`; the packet carries its own CRC-16 and a `packet_id` saying what it is. The bridge forwards packets exactly as it received them. Framing on the firmware side (`uart_comm_write_frame()` / `uart_comm_read_frame()`) lives in `bridge/main/bridge.c`; the PC side is `config-app-c/src/uart.c`. Both use the packet structs in `libs/espnow-comm/protocol.h`, so a change to a struct means rebuilding and flashing every side that uses it. On a CRC failure the decoder discards just the 2 magic bytes and resyncs, rather than dropping a whole frame.
 
-- **Bridge → PC**: `SENSOR` packets (telemetry) and the config acks `PID_ACK`, `DRONE_CFG_ACK`, `REMOTE_CFG_ACK`
-- **PC → Bridge**: `PID_CONFIG`, `DRONE_CFG`, `DRONE_CFG_STORE`, `REMOTE_CFG`, `REMOTE_CFG_STORE`
+- **Bridge → PC**: `SENSOR` packets (telemetry), the config acks `PID_ACK`, `DRONE_CFG_ACK`, `REMOTE_CFG_ACK`, and the config reports `PID_REPORT`, `DRONE_CFG_REPORT`, `REMOTE_CFG_REPORT`
+- **PC → Bridge**: `PID_CONFIG`, `DRONE_CFG`, `DRONE_CFG_STORE`, `REMOTE_CFG`, `REMOTE_CFG_STORE`, and the read requests `DRONE_CFG_GET`, `REMOTE_CFG_GET`
+
+**Reading a device's settings back:** the app sends `DRONE_CFG_GET` or `REMOTE_CFG_GET` (empty payload). The drone answers with three `PID_REPORT` packets (rate pitch/roll, rate yaw, angle) and one `DRONE_CFG_REPORT`; the remote answers with one `REMOTE_CFG_REPORT`. Each reply ends with the device's normal ack, which tells the app the reply is complete. The values are what the device is running now (RAM), which equals its flash contents unless a live update has not been saved.
 
 The desktop app waits for the ack of every config packet, re-sends if none arrives, and shows the setting as unconfirmed until it does.
 
@@ -219,6 +222,7 @@ just gui-c-build    # build only
 - PID Tuning tab: Rate mode gains for Pitch/Roll and Yaw, Angle mode gains for Pitch/Roll (yaw has no angle loop), each with a D-term low-pass coefficient (shown with the equivalent cutoff in Hz). Gains can be sent live, saved to the drone's flash, or edited offline and saved to a file (**Save all to file**) and pushed later (**Send all to drone**)
 - Drone Config and Remote Config tabs for live flight limits, throttle range, gyro filter, failsafe, battery and joystick-calibration updates, with buttons to persist them to flash
 - Every config send is confirmed by the device's ack and retried if it is missing
+- **Read from drone / Read from remote** buttons ask the device for the settings it is running and fill every field with them, so the app never has to guess what is on the drone
 - Defaults for every field are read straight from the firmware's `*_defaults.h` headers, and the values you save are kept in `user_defaults.json`, so the app starts from the same numbers the firmware was built with
 - Wire formats come from the same `libs/espnow-comm/protocol.h` the firmware compiles, so the app and firmware cannot disagree about a struct layout
 
