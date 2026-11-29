@@ -131,8 +131,10 @@ typedef struct App {
     AckChannel ack[ACK_CHANNELS];
     char cfg_what[48], cfg_result[80];
     bool cfg_ok;
-    double cfg_t;        /* when the result was set; 0 = none */
-    uint8_t report_mask; /* REPORT_* bits received since the last read request */
+    double cfg_t;               /* when the result was set; 0 = none */
+    uint8_t report_mask;        /* REPORT_* bits received since the last read request */
+    bool report_record_only[2]; /* per CFG_DEVICE_*: the pending read is for the recording and
+                                    must not touch the fields */
 
     /* Firmware defaults overlaid with the GUI's saved overrides */
     KVSet pid_defaults, drone_defaults, remote_defaults;
@@ -192,5 +194,10 @@ bool app_read_config(App *app, int device);
 void app_toggle_recording(App *app);
 void app_stop_recording(App *app);
 void app_record_event(App *app, const char *text);
+/* A note in the recording about the settings the devices run ("# config" line). */
+void app_record_config_line(App *app, const char *text);
+/* Asks the drone and remote for their settings and notes them in the recording, without changing
+ * anything on screen. Called when recording starts; does nothing when not connected. */
+void app_record_config(App *app);
 
 #endif

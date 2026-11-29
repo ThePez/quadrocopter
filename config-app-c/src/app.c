@@ -402,7 +402,8 @@ static void handle_report(App *app, const AckEvent *ev)
 {
     switch (ev->id) {
     case PID_REPORT: {
-        int group = pid_tab_apply_report(&app->ptab, &ev->data.pid_config);
+        int group = pid_tab_apply_report(&app->ptab, &ev->data.pid_config,
+                                         !app->report_record_only[CFG_DEVICE_DRONE]);
         if (group >= 0) {
             app->report_mask |= (uint8_t)(1 << group);
         }
@@ -411,12 +412,14 @@ static void handle_report(App *app, const AckEvent *ev)
     }
 
     case DRONE_CFG_REPORT:
-        drone_tab_apply_report(&app->dtab, &ev->data.drone_config);
+        drone_tab_apply_report(&app->dtab, &ev->data.drone_config,
+                               !app->report_record_only[CFG_DEVICE_DRONE]);
         app->report_mask |= REPORT_DRONE;
         break;
 
     case REMOTE_CFG_REPORT:
-        remote_tab_apply_report(&app->rtab, &ev->data.remote_config);
+        remote_tab_apply_report(&app->rtab, &ev->data.remote_config,
+                                !app->report_record_only[CFG_DEVICE_REMOTE]);
         app->report_mask |= REPORT_REMOTE;
         break;
     }
@@ -635,35 +638,66 @@ bool app_send(App *app, uint8_t id, const void *payload, size_t len)
     return app_send_then(app, id, payload, len, NULL, NULL, 0);
 }
 
+typedef struct {
+    int device;
+    bool record_only; /* asked for by the recording, not the user: the fields are left alone */
+} ReadRequest;
+
 /* The request is closed by the device's normal ack, which it sends after its reports. Reports can
  * still be lost on the radio though, so on completion check that all of them arrived. */
 static void on_read_done(App *app, const void *user, bool ok)
 {
-    int device = *(const int *)user;
-    const char *name = device == CFG_DEVICE_DRONE ? "drone" : "remote";
+    ReadRequest req = *(const ReadRequest *)user;
+    const char *name = req.device == CFG_DEVICE_DRONE ? "drone" : "remote";
     uint8_t want =
-        device == CFG_DEVICE_DRONE
+        req.device == CFG_DEVICE_DRONE
             ? (REPORT_RATE_PITCH_ROLL | REPORT_RATE_YAW | REPORT_ANGLE_PITCH_ROLL | REPORT_DRONE)
             : REPORT_REMOTE;
 
+    app->report_record_only[req.device] = false;
+
     if (!ok) {
         app_log(app, "Read %s config: no reply, nothing was updated", name);
-    } else if ((app->report_mask & want) == want) {
-        app_log(app, "Read %s config: the values on screen are what the %s is running", name, name);
-    } else {
+    } else if ((app->report_mask & want) != want) {
         app_log(app, "Read %s config: incomplete, a reply was lost. Read again.", name);
+    } else if (req.record_only) {
+        app_log(app, "Noted the %s's config in the recording", name);
+    } else {
+        app_log(app, "Read %s config: the values on screen are what the %s is running", name, name);
     }
 }
 
-bool app_read_config(App *app, int device)
+static bool read_config(App *app, int device, bool record_only)
 {
     bool drone = device == CFG_DEVICE_DRONE;
     app->report_mask &= (uint8_t) ~(
         drone ? (REPORT_RATE_PITCH_ROLL | REPORT_RATE_YAW | REPORT_ANGLE_PITCH_ROLL | REPORT_DRONE)
               : REPORT_REMOTE);
+    app->report_record_only[device] = record_only;
 
-    return app_send_then(app, drone ? DRONE_CFG_GET : REMOTE_CFG_GET, NULL, 0, on_read_done,
-                         &device, sizeof(device));
+    ReadRequest req = {.device = device, .record_only = record_only};
+    bool sent = app_send_then(app, drone ? DRONE_CFG_GET : REMOTE_CFG_GET, NULL, 0, on_read_done,
+                              &req, sizeof(req));
+    if (!sent) {
+        app->report_record_only[device] = false;
+    }
+
+    return sent;
+}
+
+bool app_read_config(App *app, int device)
+{
+    return read_config(app, device, false);
+}
+
+void app_record_config(App *app)
+{
+    if (!app->connected) {
+        return;
+    }
+
+    read_config(app, CFG_DEVICE_DRONE, true);
+    read_config(app, CFG_DEVICE_REMOTE, true);
 }
 
 /* Read-modify-write of user_defaults.json: the file is re-read first so edits made by anything
@@ -717,6 +751,9 @@ void app_toggle_recording(App *app)
     }
 
     app_log(app, "Recording session to %s", app->rec.path);
+
+    /* Put the settings the devices are running into the file, so the recording explains itself */
+    app_record_config(app);
 }
 
 void app_stop_recording(App *app)
@@ -732,4 +769,9 @@ void app_stop_recording(App *app)
 void app_record_event(App *app, const char *text)
 {
     recorder_event(&app->rec, text);
+}
+
+void app_record_config_line(App *app, const char *text)
+{
+    recorder_config(&app->rec, text);
 }

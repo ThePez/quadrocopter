@@ -292,6 +292,7 @@ CSV format:
 time_s,pitch_angle,roll_angle,...            <- one column per enum Field
 0.0132,1.2,...
 # event,12.431,Sent Pitch / Roll Rate: Kp=0.2000 ...   <- marks (PID sends) between rows
+# config,0.2150,Drone reports config: max_throttle=1600 ...   <- settings in use, asked for at the start
 ```
 
 - Writing: `app_toggle_recording()` -> `recorder_start()` -> `recorder_add()` per sample, flushed every
@@ -357,7 +358,9 @@ other (it ends with the device's ack). The device's `*_REPORT` packets arrive fi
 `handle_report()` (app.c) to `pid_tab_apply_report()`, `drone_tab_apply_report()` or
 `remote_tab_apply_report()`, which set the fields with `numfield_set()` and mark the values as
 "sent", so a later Save does not re-send them. `App.report_mask` records which reports arrived so
-`on_read_done()` can tell you if one was lost. To read back a new setting, add it to the report
+`on_read_done()` can tell you if one was lost. Pressing Record calls `app_record_config()`, which does
+the same reads in "record only" mode: the reports are written to the file as `# config` lines
+(`recorder_config()`) and the fields are left alone, so typed-but-unsent edits survive. To read back a new setting, add it to the report
 struct handling in the matching `*_apply_report()` function.
 
 ### Add a new tracked config packet

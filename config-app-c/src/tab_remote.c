@@ -78,8 +78,23 @@ void remote_tab_init(RemoteTab *t, App *app)
     }
 }
 
-void remote_tab_apply_report(RemoteTab *t, const struct remote_config_telemetry_t *r)
+void remote_tab_apply_report(RemoteTab *t, const struct remote_config_telemetry_t *r, bool show)
 {
+    /* Always noted in the recording (a "config" line), whatever happens to the fields */
+    char note[240];
+    snprintf(note, sizeof(note),
+             "Remote reports config: voltage_cal=%.3f voltage_low=%u voltage_critical=%u "
+             "throttle=%u/%u/%u pitch=%u/%u/%u roll=%u/%u/%u yaw=%u/%u/%u",
+             (double)r->voltage_cal_multiplier, r->low_voltage, r->critical_voltage,
+             r->throttle.min, r->throttle.centre, r->throttle.max, r->pitch.min, r->pitch.centre,
+             r->pitch.max, r->roll.min, r->roll.centre, r->roll.max, r->yaw.min, r->yaw.centre,
+             r->yaw.max);
+    app_record_config_line(t->app, note);
+
+    if (!show) {
+        return;
+    }
+
     const struct joystick_cal_telemetry_t *cal[4] = {&r->throttle, &r->pitch, &r->roll, &r->yaw};
 
     /* What is on screen is now exactly what the remote has */
@@ -103,15 +118,6 @@ void remote_tab_apply_report(RemoteTab *t, const struct remote_config_telemetry_
     }
 
     t->sent_valid = true;
-
-    char event[200];
-    snprintf(event, sizeof(event),
-             "Remote reports config: voltage_cal=%.3f throttle=%u/%u/%u pitch=%u/%u/%u "
-             "roll=%u/%u/%u yaw=%u/%u/%u",
-             (double)r->voltage_cal_multiplier, r->throttle.min, r->throttle.centre,
-             r->throttle.max, r->pitch.min, r->pitch.centre, r->pitch.max, r->roll.min,
-             r->roll.centre, r->roll.max, r->yaw.min, r->yaw.centre, r->yaw.max);
-    app_record_event(t->app, event);
 }
 
 static void snapshot(const RemoteTab *t, double v[3], double j[4][3])

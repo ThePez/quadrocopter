@@ -71,10 +71,11 @@ typedef struct {
 } PidTab;
 
 void pid_tab_init(PidTab *t, struct App *app);
-/* The drone reported one PID group's gains: show them and treat them as what the drone is running.
+/* The drone reported one PID group's gains. With `show`, put them on screen and treat them as what
+ * the drone is running; without it only note them in the recording and leave the fields alone.
  * Returns the group's index (0 rate pitch/roll, 1 rate yaw, 2 angle pitch/roll), or -1 if the
  * report does not match a group. */
-int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r);
+int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r, bool show);
 void pid_tab_draw(struct App *app, Rectangle area);
 
 /* ---- Drone config ---- */
@@ -89,8 +90,8 @@ typedef struct {
 } DroneTab;
 
 void drone_tab_init(DroneTab *t, struct App *app);
-/* The drone reported its config: show it and treat it as what the drone is running. */
-void drone_tab_apply_report(DroneTab *t, const struct drone_config_telemetry_t *r);
+/* The drone reported its config. `show` as for pid_tab_apply_report(). */
+void drone_tab_apply_report(DroneTab *t, const struct drone_config_telemetry_t *r, bool show);
 /* Max rate and throttle range as set on the Drone Config tab. */
 StickScale drone_tab_stick_scale(const DroneTab *t);
 void drone_tab_draw(struct App *app, Rectangle area);
@@ -107,8 +108,8 @@ typedef struct {
 } RemoteTab;
 
 void remote_tab_init(RemoteTab *t, struct App *app);
-/* The remote reported its config: show it and treat it as what the remote is running. */
-void remote_tab_apply_report(RemoteTab *t, const struct remote_config_telemetry_t *r);
+/* The remote reported its config. `show` as for pid_tab_apply_report(). */
+void remote_tab_apply_report(RemoteTab *t, const struct remote_config_telemetry_t *r, bool show);
 void remote_tab_draw(struct App *app, Rectangle area);
 
 /* ---- Console ---- */

@@ -277,7 +277,7 @@ static void request_save(PidGroup *g)
 
 /* ---- Offline editing: keep every group's gains in the defaults file, push them later ---- */
 
-int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r)
+int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r, bool show)
 {
     int index = -1;
     for (int i = 0; i < 3; i++) {
@@ -292,6 +292,18 @@ int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r)
     }
 
     PidGroup *g = &t->group[index];
+
+    /* Always noted in the recording (a "config" line), whatever happens to the fields */
+    char note[160];
+    snprintf(note, sizeof(note), "Drone reports %s %s: Kp=%.4f Ki=%.4f Kd=%.4f a=%.2f",
+             AXIS_NAMES[g->axis], MODE_NAMES[g->mode], (double)r->kp, (double)r->ki, (double)r->kd,
+             (double)r->d_alpha);
+    app_record_config_line(g->app, note);
+
+    if (!show) {
+        return index;
+    }
+
     numfield_set(&g->kp, (double)r->kp);
     numfield_set(&g->ki, (double)r->ki);
     numfield_set(&g->kd, (double)r->kd);
@@ -307,12 +319,6 @@ int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r)
     snprintf(g->current, sizeof(g->current), "Kp %.4g   Ki %.4g   Kd %.4g   alpha %.2g",
              g->kp.value, g->ki.value, g->kd.value, g->alpha.value);
     g->current_set = true;
-
-    char event[160];
-    snprintf(event, sizeof(event), "Drone reports %s %s: Kp=%.4f Ki=%.4f Kd=%.4f a=%.2f",
-             AXIS_NAMES[g->axis], MODE_NAMES[g->mode], g->kp.value, g->ki.value, g->kd.value,
-             g->alpha.value);
-    app_record_event(g->app, event);
     return index;
 }
 

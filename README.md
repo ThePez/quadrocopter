@@ -218,7 +218,7 @@ just gui-c-build    # build only
 - Live plots of angles, rates, PID outputs, motor speeds and the pilot's control inputs (1000-point rolling window), with a live-values card
 - 3D attitude view — a rotating rigid-body model driven live by pitch/roll/yaw telemetry
 - Battery voltage and worst-case loop timing display
-- Session recording — **Record** on the Telemetry tab saves every packet to `config-app-c/sessions/session_<date>_<time>.csv`; **Open session** (or dropping a `.csv` on the window) reopens one as zoomable plots, with each PID gain change marked on the time axis
+- Session recording — **Record** on the Telemetry tab saves every packet to `config-app-c/sessions/session_<date>_<time>.csv`, starting with `# config` lines holding the settings the drone and remote were running (read from them when you press Record, without changing anything on screen); **Open session** (or dropping a `.csv` on the window) reopens one as zoomable plots, with each PID gain change marked on the time axis
 - PID Tuning tab: Rate mode gains for Pitch/Roll and Yaw, Angle mode gains for Pitch/Roll (yaw has no angle loop), each with a D-term low-pass coefficient (shown with the equivalent cutoff in Hz). Gains can be sent live, saved to the drone's flash, or edited offline and saved to a file (**Save all to file**) and pushed later (**Send all to drone**)
 - Drone Config and Remote Config tabs for live flight limits, throttle range, gyro filter, failsafe, battery and joystick-calibration updates, with buttons to persist them to flash
 - Every config send is confirmed by the device's ack and retried if it is missing

@@ -83,8 +83,23 @@ void drone_tab_init(DroneTab *t, App *app)
     }
 }
 
-void drone_tab_apply_report(DroneTab *t, const struct drone_config_telemetry_t *r)
+void drone_tab_apply_report(DroneTab *t, const struct drone_config_telemetry_t *r, bool show)
 {
+    /* Always noted in the recording (a "config" line), whatever happens to the fields */
+    char note[240];
+    snprintf(
+        note, sizeof(note),
+        "Drone reports config: max_rate=%.0f max_angle=%.1f fail_angle=%.1f throttle=%.0f-%.0f "
+        "coms_timeout_ms=%.0f voltage_low=%u voltage_critical=%u gyro_alpha=%.2f",
+        (double)r->max_rate, (double)r->max_angle, (double)r->fail_angle, (double)r->min_throttle,
+        (double)r->max_throttle, (double)r->coms_timeout_us / 1000.0, r->low_voltage,
+        r->critical_voltage, (double)r->gyro_alpha);
+    app_record_config_line(t->app, note);
+
+    if (!show) {
+        return;
+    }
+
     const double v[DRONE_FIELDS] = {
         [D_MAX_RATE] = (double)r->max_rate,
         [D_MAX_ANGLE] = (double)r->max_angle,
@@ -104,15 +119,6 @@ void drone_tab_apply_report(DroneTab *t, const struct drone_config_telemetry_t *
     }
 
     t->sent_valid = true;
-
-    char event[200];
-    snprintf(
-        event, sizeof(event),
-        "Drone reports config: max_rate=%.0f max_angle=%.1f fail_angle=%.1f throttle=%.0f-%.0f "
-        "gyro_alpha=%.2f",
-        t->f[D_MAX_RATE].value, t->f[D_MAX_ANGLE].value, t->f[D_FAIL_ANGLE].value,
-        t->f[D_MIN_THROTTLE].value, t->f[D_MAX_THROTTLE].value, t->f[D_GYRO_ALPHA].value);
-    app_record_event(t->app, event);
 }
 
 static uint16_t to_u16(double v)

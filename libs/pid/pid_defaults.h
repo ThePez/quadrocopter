@@ -13,7 +13,7 @@
 #define RATE_PITCH_ROLL_KP       0.35
 #define RATE_PITCH_ROLL_KI       0.3
 #define RATE_PITCH_ROLL_KD       0.0
-#define RATE_PITCH_ROLL_KD_ALPHA 0.35
+#define RATE_PITCH_ROLL_KD_ALPHA 0.4
 
 #define RATE_YAW_KP       0.6
 #define RATE_YAW_KI       0.3

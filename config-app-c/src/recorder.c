@@ -105,6 +105,24 @@ void recorder_event(Recorder *r, const char *text)
     fflush(r->file);
 }
 
+void recorder_config(Recorder *r, const char *text)
+{
+    if (!r->file) {
+        return;
+    }
+
+    char clean[256];
+    str_copy(clean, sizeof(clean), text);
+    for (char *p = clean; *p; p++) {
+        if (*p == '\n' || *p == '\r') {
+            *p = ' ';
+        }
+    }
+
+    fprintf(r->file, "# config,%.4f,%s\n", now_s() - r->start, clean);
+    fflush(r->file);
+}
+
 bool recorder_stop(Recorder *r)
 {
     if (!r->file) {
