@@ -82,6 +82,53 @@ static void send_bridge_ack(enum esp_now_packet_id type, uint16_t status)
     xQueueSendToBack(ackQueue, &packet, 0);
 }
 
+// Replies to a DRONE_CFG_GET: the three PID groups and the drone config as reports, then the
+// DRONE_CFG_ACK that tells the GUI the reply is complete. Everything goes through ackQueue, so the
+// packets leave in this order.
+static void send_config_reports(void)
+{
+    struct nvs_drone_cfg_t cfg;
+    drone_config_snapshot(&cfg);
+
+    const struct {
+        struct nvs_pid_cfg_t gains;
+        uint16_t axis; // 0 = Pitch & Roll, 1 = Yaw
+        uint16_t mode; // 0 = Rate, 1 = Angle
+    } groups[3] = {
+        {cfg.rate_pitch_roll, 0, 0},
+        {cfg.rate_yaw, 1, 0},
+        {cfg.angle_pitch_roll, 0, 1},
+    };
+
+    for (int i = 0; i < 3; i++) {
+        struct wifi_packet_t packet = {.packet_id = PID_REPORT};
+        packet.data.pid_config =
+            (struct pid_config_telemetry_t){.kp = groups[i].gains.kp,
+                                            .ki = groups[i].gains.ki,
+                                            .kd = groups[i].gains.kd,
+                                            .d_alpha = groups[i].gains.dtermAlpha,
+                                            .axis = groups[i].axis,
+                                            .mode = groups[i].mode};
+        xQueueSendToBack(ackQueue, &packet, 0);
+    }
+
+    struct wifi_packet_t packet = {.packet_id = DRONE_CFG_REPORT};
+    packet.data.drone_config = (struct drone_config_telemetry_t){
+        .max_rate = cfg.max_rate,
+        .max_angle = cfg.max_angle,
+        .fail_angle = cfg.fail_angle,
+        .min_throttle = cfg.min_throttle,
+        .max_throttle = cfg.max_throttle,
+        .coms_timeout_us = (uint32_t)cfg.coms_timeout_us,
+        .low_voltage = cfg.low_voltage,
+        .critical_voltage = cfg.critical_voltage,
+        .gyro_alpha = cfg.gyro_alpha,
+    };
+    xQueueSendToBack(ackQueue, &packet, 0);
+
+    send_bridge_ack(DRONE_CFG_ACK, ESP_OK);
+}
+
 static void ack_task(void *pvParams)
 {
     ARG_UNUSED(pvParams);
@@ -99,7 +146,7 @@ static void ack_task(void *pvParams)
 }
 
 // Main input task loop: blocks on wifiQueue and dispatches REMOTE, PID_CONFIG,
-// DRONE_CONFIG, and CONFIG_SAVE packets to their respective handlers.
+// DRONE_CONFIG, CONFIG_SAVE and DRONE_CFG_GET packets to their respective handlers.
 static void input_control(void *pvParams)
 {
     ARG_UNUSED(pvParams);
@@ -139,6 +186,11 @@ static void input_control(void *pvParams)
         case DRONE_CFG_STORE:
             err = drone_config_handle_save();
             send_bridge_ack(DRONE_CFG_ACK, err);
+            break;
+
+        case DRONE_CFG_GET:
+            ESP_LOGI(TAG, "Drone config requested");
+            send_config_reports();
             break;
 
         default:

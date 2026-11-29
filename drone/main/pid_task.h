@@ -29,11 +29,12 @@ struct pwm_t {
     uint16_t motorD;
 };
 
-// Latest attitude / PID output / ESC duty cycles. Written only by the PID task;
-// other tasks may read them for telemetry (each field is a single atomic word).
-extern struct pid_final_t outputPID;
-extern struct pwm_t motors;
-extern struct imu_packet_t attitude;
+// What the PID task last computed, as one consistent set (all from the same control cycle).
+struct pid_snapshot_t {
+    struct imu_packet_t attitude; // filtered IMU angles and rates
+    struct pid_final_t pid;       // PID outputs (us)
+    struct pwm_t motors;          // ESC duty cycles (us)
+};
 
 /**
  * @brief Starts the PID control task.
@@ -46,6 +47,17 @@ extern struct imu_packet_t attitude;
  * @return ESP_OK if the task was created, ESP_FAIL otherwise.
  */
 esp_err_t pid_task_init(void);
+
+/**
+ * @brief Copies the PID task's latest state into `out`.
+ *
+ * The state is passed through a one-deep queue, so the copy is always a consistent set from a
+ * single control cycle (at most one cycle old). Never blocks. If nothing has been published yet
+ * (the PID task has not started), `out` is zeroed.
+ *
+ * @param out Receives the snapshot.
+ */
+void pid_task_get_snapshot(struct pid_snapshot_t *out);
 
 /**
  * @brief Switches the active flight mode (ACRO vs STABILISE).

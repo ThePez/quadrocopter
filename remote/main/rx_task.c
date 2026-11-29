@@ -50,6 +50,33 @@ static void ack_task(void *pvParams)
     }
 }
 
+static struct joystick_cal_telemetry_t to_wire_cal(struct nvs_joystick_cal_t cal)
+{
+    return (struct joystick_cal_telemetry_t){.min = cal.min, .centre = cal.centre, .max = cal.max};
+}
+
+// Replies to a REMOTE_CFG_GET: the remote's config as a report, then the REMOTE_CFG_ACK that tells
+// the GUI the reply is complete.
+static void send_config_report(void)
+{
+    struct nvs_remote_cfg_t cfg;
+    remote_config_snapshot(&cfg);
+
+    struct wifi_packet_t packet = {.packet_id = REMOTE_CFG_REPORT};
+    packet.data.remote_config = (struct remote_config_telemetry_t){
+        .voltage_cal_multiplier = (float)cfg.voltage_cal_multiplier,
+        .low_voltage = cfg.low_voltage,
+        .critical_voltage = cfg.critical_voltage,
+        .throttle = to_wire_cal(cfg.throttle),
+        .pitch = to_wire_cal(cfg.pitch),
+        .roll = to_wire_cal(cfg.roll),
+        .yaw = to_wire_cal(cfg.yaw),
+    };
+    xQueueSendToBack(ackQueue, &packet, 0);
+
+    send_bridge_ack(REMOTE_CFG_ACK, ESP_OK);
+}
+
 // Consumes incoming ESP-NOW config packets
 static void rx_task(void *pvParameters)
 {
@@ -68,6 +95,10 @@ static void rx_task(void *pvParameters)
         case REMOTE_CFG_STORE:
             err = remote_config_handle_save();
             send_bridge_ack(REMOTE_CFG_ACK, err);
+            break;
+
+        case REMOTE_CFG_GET:
+            send_config_report();
             break;
 
         default:

@@ -273,23 +273,26 @@ static void system_data_callback(void *args)
     struct wifi_packet_t packet = {.packet_id = SENSOR};
     struct sensor_telemetry_t *telemetry = &packet.data.sensor;
 
-    telemetry->pitch_angle = attitude.pitchAngle;
-    telemetry->roll_angle = attitude.rollAngle;
-    telemetry->yaw_angle = attitude.yawAngle;
-    telemetry->pitch_rate = attitude.pitchRate;
-    telemetry->roll_rate = attitude.rollRate;
-    telemetry->yaw_rate = attitude.yawRate;
+    struct pid_snapshot_t state;
+    pid_task_get_snapshot(&state);
+
+    telemetry->pitch_angle = state.attitude.pitchAngle;
+    telemetry->roll_angle = state.attitude.rollAngle;
+    telemetry->yaw_angle = state.attitude.yawAngle;
+    telemetry->pitch_rate = state.attitude.pitchRate;
+    telemetry->roll_rate = state.attitude.rollRate;
+    telemetry->yaw_rate = state.attitude.yawRate;
     xSemaphoreTake(droneData.mutex, portMAX_DELAY);
     telemetry->mode = droneData.mode;
     telemetry->battery = droneData.battery;
     xSemaphoreGive(droneData.mutex);
-    telemetry->pid_pitch = outputPID.pitch_pid;
-    telemetry->pid_roll = outputPID.roll_pid;
-    telemetry->pid_yaw = outputPID.yaw_pid;
-    telemetry->motor_a = motors.motorA;
-    telemetry->motor_b = motors.motorB;
-    telemetry->motor_c = motors.motorC;
-    telemetry->motor_d = motors.motorD;
+    telemetry->pid_pitch = state.pid.pitch_pid;
+    telemetry->pid_roll = state.pid.roll_pid;
+    telemetry->pid_yaw = state.pid.yaw_pid;
+    telemetry->motor_a = state.motors.motorA;
+    telemetry->motor_b = state.motors.motorB;
+    telemetry->motor_c = state.motors.motorC;
+    telemetry->motor_d = state.motors.motorD;
     telemetry->loop_dt_max_us = pid_task_take_loop_dt_max_us();
     telemetry->cmd_pitch = remoteIn.pitch;
     telemetry->cmd_roll = remoteIn.roll;
@@ -490,6 +493,13 @@ esp_err_t drone_config_handle_update(struct drone_config_telemetry_t *packet)
 
     ESP_LOGI(TAG, "Drone config updated live (not yet saved to flash)");
     return ESP_OK;
+}
+
+void drone_config_snapshot(struct nvs_drone_cfg_t *out)
+{
+    xSemaphoreTake(cfgMutex, portMAX_DELAY);
+    *out = droneCfg;
+    xSemaphoreGive(cfgMutex);
 }
 
 esp_err_t drone_config_handle_save(void)

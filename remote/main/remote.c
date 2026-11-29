@@ -158,6 +158,13 @@ esp_err_t remote_config_handle_update(struct remote_config_telemetry_t *packet)
     return ESP_OK;
 }
 
+void remote_config_snapshot(struct nvs_remote_cfg_t *out)
+{
+    xSemaphoreTake(cfgMutex, portMAX_DELAY);
+    *out = remoteCfg;
+    xSemaphoreGive(cfgMutex);
+}
+
 esp_err_t remote_config_handle_save(void)
 {
     xSemaphoreTake(cfgMutex, portMAX_DELAY);

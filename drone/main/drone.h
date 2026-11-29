@@ -80,6 +80,14 @@ esp_err_t init_drone(void);
 esp_err_t drone_config_handle_update(struct drone_config_telemetry_t *packet);
 
 /**
+ * @brief Copies the currently-live droneCfg (gains included) into `out`.
+ *
+ * Taken under cfgMutex, so the copy is consistent. This is what the drone is running now,
+ * which equals what is in flash unless a live update has not been saved yet.
+ */
+void drone_config_snapshot(struct nvs_drone_cfg_t *out);
+
+/**
  * @brief Persists the currently-live droneCfg (gains included) to flash.
  *
  * Snapshots droneCfg under cfgMutex, then hands that snapshot to
