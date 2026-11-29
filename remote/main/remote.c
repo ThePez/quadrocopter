@@ -61,7 +61,14 @@ static struct nvs_remote_cfg_t remoteDefaults = {
 
 //////////////////////////////////////////////////////////////////////////////
 
-// ISR: Callback for button interrupts
+/**
+ * @brief Interrupt handler for the button pins.
+ *
+ * Debounces the button and, on a press, notifies the controller task. A press before that task
+ * exists is ignored.
+ *
+ * @param args The button's state structure.
+ */
 static void IRAM_ATTR intr_handler(void *args)
 {
 
@@ -74,8 +81,6 @@ static void IRAM_ATTR intr_handler(void *args)
         // Falling edge
         button->prevFalling = currentTick;
         button->pushAllowed = 0;
-        // The interrupts are installed before the controller task exists: a press in that window
-        // has nobody to notify (and a NULL handle would crash)
         if (remoteTaskHandle) {
             xTaskNotifyFromISR(remoteTaskHandle, button->notifyBit, eSetBits,
                                &xHigherPriorityTaskWoken);
@@ -89,7 +94,11 @@ static void IRAM_ATTR intr_handler(void *args)
     }
 }
 
-// ISR: Callback for signalling remote task to compelete one loop
+/**
+ * @brief Timer interrupt handler that signals the controller task to run one loop.
+ *
+ * @param args Unused timer argument.
+ */
 static void IRAM_ATTR remote_callback(void *args)
 {
     ARG_UNUSED(args);
@@ -101,7 +110,13 @@ static void IRAM_ATTR remote_callback(void *args)
     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
 
-// Configures a button's GPIO as an interrupt input and installs the given ISR handler.
+/**
+ * @brief Configures a button's GPIO as an interrupt input and installs the handler for it.
+ *
+ * @param handler Interrupt handler to install.
+ * @param button  The button to set up.
+ * @return ESP_OK on success, or an error code from the GPIO driver.
+ */
 static esp_err_t interrupt_init(void *handler, struct button_state_t *button)
 {
 
@@ -129,7 +144,11 @@ static esp_err_t interrupt_init(void *handler, struct button_state_t *button)
     return ESP_OK;
 }
 
-// Initialises a timer callback for signaling a periodic task action.
+/**
+ * @brief Creates the periodic timer that signals the controller task.
+ *
+ * @return ESP_OK on success, or an error code from the timer driver.
+ */
 static esp_err_t remote_timer_init(void)
 {
     const esp_timer_create_args_t args = {.callback = remote_callback,
@@ -141,7 +160,12 @@ static esp_err_t remote_timer_init(void)
     return ESP_OK;
 }
 
-// Converts a wire-format joystick calibration into the NVS-stored shape
+/**
+ * @brief Converts a joystick calibration from its wire format to the shape stored in NVS.
+ *
+ * @param cal Calibration received from the PC.
+ * @return The same calibration in the NVS structure.
+ */
 static struct nvs_joystick_cal_t to_nvs_cal(struct joystick_cal_telemetry_t cal)
 {
     return (struct nvs_joystick_cal_t){.min = cal.min, .centre = cal.centre, .max = cal.max};
@@ -182,7 +206,9 @@ esp_err_t remote_config_handle_save(void)
     return ESP_OK;
 }
 
-// Logs the currently loaded remoteCfg.
+/**
+ * @brief Logs the remote config that was loaded at boot.
+ */
 static void print_config(void)
 {
     xSemaphoreTake(cfgMutex, portMAX_DELAY);

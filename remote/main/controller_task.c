@@ -39,7 +39,13 @@ struct remote_state_t {
 
 TaskHandle_t remoteTaskHandle = NULL;
 
-// Remaps a raw ADC reading through its per-channel calibration
+/**
+ * @brief Remaps a raw ADC reading through a channel's calibration.
+ *
+ * @param raw Raw ADC reading.
+ * @param cal The channel's calibrated minimum, centre and maximum.
+ * @return The corrected reading.
+ */
 static uint16_t apply_joystick_cal(uint16_t raw, struct nvs_joystick_cal_t cal)
 {
     double adcMid = (ADC_MIN + ADC_MAX) / 2.0;
@@ -48,8 +54,16 @@ static uint16_t apply_joystick_cal(uint16_t raw, struct nvs_joystick_cal_t cal)
     return (uint16_t)constrainf(corrected, ADC_MIN, ADC_MAX);
 }
 
-// Periodic tick: triggers an ADC read, handles arm/re-arm logic from the
-// joystick-press gesture, and sends the resulting REMOTE packet to the drone.
+/**
+ * @brief Handles the periodic tick.
+ *
+ * Triggers an ADC read, applies the calibration, handles the arm and re-arm logic from the
+ * joystick-press gesture, and sends the resulting control packet to the drone.
+ *
+ * @param state       The remote's state.
+ * @param notifyValue Notification bits that woke the task.
+ * @param packet      Packet that is filled in and sent.
+ */
 static void handle_timer_tick(struct remote_state_t *state, uint32_t notifyValue,
                               struct wifi_packet_t *packet)
 {
@@ -108,7 +122,11 @@ static void handle_timer_tick(struct remote_state_t *state, uint32_t notifyValue
     }
 }
 
-// Toggles flight mode (and the status LED) on a mode-button press, if armed.
+/**
+ * @brief Toggles the flight mode (and the status LED) on a mode-button press, if armed.
+ *
+ * @param state The remote's state.
+ */
 static void handle_mode_button(struct remote_state_t *state)
 {
     if (!state->armed) {
@@ -123,7 +141,11 @@ static void handle_mode_button(struct remote_state_t *state)
     xTaskNotifyWait(MODE_BUTTON_BIT, 0, NULL, 0);
 }
 
-// Sets the emergency flag on an emergency-button press, if armed.
+/**
+ * @brief Sets the emergency flag on an emergency-button press, if armed.
+ *
+ * @param state The remote's state.
+ */
 static void handle_emergency_button(struct remote_state_t *state)
 {
     if (!state->armed) {
@@ -137,7 +159,14 @@ static void handle_emergency_button(struct remote_state_t *state)
     xTaskNotifyWait(MODE_BUTTON_BIT | EMERGENCY_BUTTON_BIT, 0, NULL, 0);
 }
 
-// Main remote task
+/**
+ * @brief Main remote task.
+ *
+ * Waits until the queues exist, sets up the status LED, then waits for notifications from the
+ * button interrupts and the periodic timer and handles each one.
+ *
+ * @param pvParams Unused task argument.
+ */
 static void remote_controller(void *pvParams)
 {
     (void)pvParams;

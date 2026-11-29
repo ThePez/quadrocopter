@@ -11,7 +11,7 @@
 #define REMOTE_H
 
 #include "device_config.h"
-#include "espnow_comm.h"
+#include "protocol.h"
 
 #include <esp_err.h>
 
@@ -25,6 +25,7 @@
  * later remote_config_handle_save() is what persists the change.
  *
  * @param packet New values to apply.
+ * @return ESP_OK.
  */
 esp_err_t remote_config_handle_update(struct remote_config_telemetry_t *packet);
 
@@ -33,6 +34,8 @@ esp_err_t remote_config_handle_update(struct remote_config_telemetry_t *packet);
  *
  * This is what the remote is running now, which equals what is in flash unless a live update has
  * not been saved yet.
+ *
+ * @param out Receives the copy.
  */
 void remote_config_snapshot(struct nvs_remote_cfg_t *out);
 
@@ -41,6 +44,8 @@ void remote_config_snapshot(struct nvs_remote_cfg_t *out);
  *
  * Snapshots remoteCfg under cfgMutex, then hands that snapshot to
  * device_config_save() as the new flash contents.
+ *
+ * @return ESP_OK on success, or the error from the flash write.
  */
 esp_err_t remote_config_handle_save(void);
 

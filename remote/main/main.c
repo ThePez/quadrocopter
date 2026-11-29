@@ -14,6 +14,11 @@
 
 #define TAG "MAIN"
 
+/**
+ * @brief Remote entry point.
+ *
+ * Starts the remote and restarts the chip if initialisation fails.
+ */
 void app_main(void)
 {
     if (init_remote() != ESP_OK) {

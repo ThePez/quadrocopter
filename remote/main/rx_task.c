@@ -27,6 +27,12 @@ static TaskHandle_t ackTaskHandle = NULL;
 
 static QueueHandle_t ackQueue = NULL;
 
+/**
+ * @brief Queues an acknowledgement for the bridge.
+ *
+ * @param type   Acknowledgement packet id to send (for example REMOTE_CFG_ACK).
+ * @param status 0 on success, otherwise the error code to report.
+ */
 static void send_bridge_ack(enum esp_now_packet_id type, uint16_t status)
 {
     struct wifi_packet_t packet = {.packet_id = type};
@@ -34,6 +40,13 @@ static void send_bridge_ack(enum esp_now_packet_id type, uint16_t status)
     xQueueSendToBack(ackQueue, &packet, 0);
 }
 
+/**
+ * @brief Task that sends the queued acknowledgements and reports to the bridge, one at a time.
+ *
+ * Waits for wifiSendSemaphore before each send so the radio is never overrun.
+ *
+ * @param pvParams Unused task argument.
+ */
 static void ack_task(void *pvParams)
 {
     ARG_UNUSED(pvParams);
@@ -50,13 +63,23 @@ static void ack_task(void *pvParams)
     }
 }
 
+/**
+ * @brief Converts a joystick calibration from its NVS shape to the wire format.
+ *
+ * @param cal Calibration stored on the remote.
+ * @return The same calibration in the wire structure.
+ */
 static struct joystick_cal_telemetry_t to_wire_cal(struct nvs_joystick_cal_t cal)
 {
     return (struct joystick_cal_telemetry_t){.min = cal.min, .centre = cal.centre, .max = cal.max};
 }
 
-// Replies to a REMOTE_CFG_GET: the remote's config as a report, then the REMOTE_CFG_ACK that tells
-// the GUI the reply is complete.
+/**
+ * @brief Answers a REMOTE_CFG_GET request.
+ *
+ * Queues the remote's config as a report, then the REMOTE_CFG_ACK that tells the GUI the reply is
+ * complete.
+ */
 static void send_config_report(void)
 {
     struct nvs_remote_cfg_t cfg;
@@ -77,7 +100,13 @@ static void send_config_report(void)
     send_bridge_ack(REMOTE_CFG_ACK, ESP_OK);
 }
 
-// Consumes incoming ESP-NOW config packets
+/**
+ * @brief Task that handles the config packets sent to the remote.
+ *
+ * Applies live updates, saves to flash and answers read requests, acknowledging each.
+ *
+ * @param pvParameters Unused task argument.
+ */
 static void rx_task(void *pvParameters)
 {
     ARG_UNUSED(pvParameters);

@@ -10,9 +10,7 @@
 #ifndef REMOTE_DEFAULTS_H
 #define REMOTE_DEFAULTS_H
 
-// Identity calibration (no correction) - until a real calibration routine
-// records each joystick's actual min/centre/max, raw ADC values should pass
-// through unchanged.
+// Identity calibration (no correction)
 #define JOYSTICK_CAL_MIN    0
 #define JOYSTICK_CAL_CENTRE 2048
 #define JOYSTICK_CAL_MAX    4095
