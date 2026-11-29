@@ -93,6 +93,12 @@ enum esp_now_packet_id {
     REMOTE_CFG,
     REMOTE_CFG_STORE,
     REMOTE_CFG_ACK,
+    DRONE_CFG_GET,    // GUI -> drone
+    REMOTE_CFG_GET,   // GUI -> remote
+    PID_REPORT,       // drone -> GUI, one per PID group, payload = pid_config (axis/mode say which)
+    DRONE_CFG_REPORT, // drone -> GUI, payload = drone_config
+    REMOTE_CFG_REPORT, // remote -> GUI, payload = remote_config
+    PACKET_ID_COUNT    // Always last, indicates how many ID types there are
 };
 
 #endif

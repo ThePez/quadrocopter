@@ -97,6 +97,9 @@ static void telemetry_task(void *pvParameters)
             case DRONE_CFG_ACK:
             case REMOTE_CFG_ACK:
             case PID_ACK:
+            case PID_REPORT:
+            case DRONE_CFG_REPORT:
+            case REMOTE_CFG_REPORT:
                 uart_comm_write_frame(UART_NUM, &telemetry);
                 break;
             }
@@ -111,10 +114,12 @@ static const uint8_t *config_packet_target(uint8_t packet_id)
     case PID_CONFIG:
     case DRONE_CFG:
     case DRONE_CFG_STORE:
+    case DRONE_CFG_GET:
         return drone_mac;
 
     case REMOTE_CFG:
     case REMOTE_CFG_STORE:
+    case REMOTE_CFG_GET:
         return remote_mac;
 
     default:
