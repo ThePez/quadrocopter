@@ -277,6 +277,45 @@ static void request_save(PidGroup *g)
 
 /* ---- Offline editing: keep every group's gains in the defaults file, push them later ---- */
 
+int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r)
+{
+    int index = -1;
+    for (int i = 0; i < 3; i++) {
+        if (t->group[i].axis == (int)r->axis && t->group[i].mode == (int)r->mode) {
+            index = i;
+            break;
+        }
+    }
+
+    if (index < 0) {
+        return -1;
+    }
+
+    PidGroup *g = &t->group[index];
+    numfield_set(&g->kp, (double)r->kp);
+    numfield_set(&g->ki, (double)r->ki);
+    numfield_set(&g->kd, (double)r->kd);
+    numfield_set(&g->alpha, (double)r->d_alpha);
+
+    /* What is on screen is now exactly what the drone has */
+    g->sent_valid = true;
+    g->sent_kp = g->kp.value;
+    g->sent_ki = g->ki.value;
+    g->sent_kd = g->kd.value;
+    g->sent_alpha = g->alpha.value;
+    g->state = PID_SENT_IDLE;
+    snprintf(g->current, sizeof(g->current), "Kp %.4g   Ki %.4g   Kd %.4g   alpha %.2g",
+             g->kp.value, g->ki.value, g->kd.value, g->alpha.value);
+    g->current_set = true;
+
+    char event[160];
+    snprintf(event, sizeof(event), "Drone reports %s %s: Kp=%.4f Ki=%.4f Kd=%.4f a=%.2f",
+             AXIS_NAMES[g->axis], MODE_NAMES[g->mode], g->kp.value, g->ki.value, g->kd.value,
+             g->alpha.value);
+    app_record_event(g->app, event);
+    return index;
+}
+
 /* Writes all three groups' on-screen gains to the defaults file. No drone needed: they are
  * loaded back into the fields on the next start, ready for "Send all to drone". */
 static void save_all_to_file(App *app)
@@ -383,9 +422,8 @@ void pid_tab_draw(App *app, Rectangle area)
 
     /* Whole-tab actions: edit with the drone off, save to the file, push when it is on */
     Rectangle bar = {area.x, area.y, area.width, UI_BTN_H};
-    ui_text("Edit offline, save to the file, then send all once connected", bar.x, bar.y + 9,
-            UI_SMALL, UI_MUTED);
-    float bw = 190;
+    ui_text("Read, edit offline, save, then send", bar.x, bar.y + 9, UI_SMALL, UI_MUTED);
+    float bw = 150;
     if (ui_button((Rectangle){bar.x + bar.width - bw, bar.y, bw, UI_BTN_H}, "Send all to drone",
                   UI_ACCENT)) {
         send_all(app);
@@ -394,6 +432,11 @@ void pid_tab_draw(App *app, Rectangle area)
     if (ui_button((Rectangle){bar.x + bar.width - 2 * bw - 8, bar.y, bw, UI_BTN_H},
                   "Save all to file", UI_ORANGE)) {
         save_all_to_file(app);
+    }
+
+    if (ui_btn((Rectangle){bar.x + bar.width - 3 * bw - 16, bar.y, bw, UI_BTN_H},
+               "Read from drone")) {
+        app_read_config(app, CFG_DEVICE_DRONE);
     }
 
     area.y += UI_BTN_H + UI_GAP;

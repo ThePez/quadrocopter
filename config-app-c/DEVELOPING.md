@@ -350,6 +350,16 @@ Add `TAB_X` to `enum MainTab` (before `TAB_SESSION`), a label in `NAV_LABELS` (m
 `src/*.c` automatically), and the state struct in `tabs.h` + a member in `App`. Run
 `make compile_commands` so clangd sees the new file.
 
+### Read a device's settings back
+
+`app_read_config(app, CFG_DEVICE_DRONE / CFG_DEVICE_REMOTE)` sends a `*_CFG_GET` request, tracked like any
+other (it ends with the device's ack). The device's `*_REPORT` packets arrive first and are routed by
+`handle_report()` (app.c) to `pid_tab_apply_report()`, `drone_tab_apply_report()` or
+`remote_tab_apply_report()`, which set the fields with `numfield_set()` and mark the values as
+"sent", so a later Save does not re-send them. `App.report_mask` records which reports arrived so
+`on_read_done()` can tell you if one was lost. To read back a new setting, add it to the report
+struct handling in the matching `*_apply_report()` function.
+
 ### Add a new tracked config packet
 
 Add its id to `ack_rule()` (channel, label, timeout, tries). If it needs a new ack type, also add a

@@ -76,6 +76,7 @@ Each config packet is expected to be answered by the device it was sent to:
 
 - One request per device is in flight at a time; later ones for the same device wait behind it.
 - No ack within 0.6 s (1.5 s for a save) re-sends the packet: 3 tries for an update, 2 for a save.
+- **Read from drone / remote** (PID, Drone Config and Remote Config tabs) sends `DRONE_CFG_GET` / `REMOTE_CFG_GET`. The device replies with `*_REPORT` packets (shown straight into the fields) and then its normal ack. The Console says whether every report arrived; a lost one means read again.
 - The result shows at the bottom of the sidebar for a few seconds and is written to the Console.
 
 ## Using the app

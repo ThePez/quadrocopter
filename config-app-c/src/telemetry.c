@@ -101,7 +101,7 @@ static void on_frame(const struct sensor_telemetry_t *payload, void *ctx)
 static void on_ack(const struct wifi_packet_t *pkt, void *ctx)
 {
     Telemetry *t = ctx;
-    AckEvent e = {.id = pkt->packet_id, .status = pkt->data.result.status};
+    AckEvent e = {.id = pkt->packet_id, .status = pkt->data.result.status, .data = pkt->data};
 
     pthread_mutex_lock(&t->mutex);
     if (t->ack_count == ACK_CAP) { /* UI stalled: drop the oldest */

@@ -307,6 +307,12 @@ static bool ack_rule(uint8_t id, AckRule *r)
     case REMOTE_CFG_STORE:
         *r = (AckRule){CH_REMOTE, "Remote config save", 1.5, 2};
         return true;
+    case DRONE_CFG_GET:
+        *r = (AckRule){CH_DRONE, "Read drone config", 0.6, 3};
+        return true;
+    case REMOTE_CFG_GET:
+        *r = (AckRule){CH_REMOTE, "Read remote config", 0.6, 3};
+        return true;
     default:
         return false;
     }
@@ -390,8 +396,44 @@ static void ack_pump(App *app, AckChannel *c)
 
 /* An ack arrived from the bridge: complete the request in flight on its channel, then start the
  * next queued one. Acks with nothing in flight (late duplicates) are ignored. */
+/* A device sent back its settings after a *_GET request: show them. These arrive before the ack
+ * that closes the request, and are applied whether or not a request is still pending. */
+static void handle_report(App *app, const AckEvent *ev)
+{
+    switch (ev->id) {
+    case PID_REPORT: {
+        int group = pid_tab_apply_report(&app->ptab, &ev->data.pid_config);
+        if (group >= 0) {
+            app->report_mask |= (uint8_t)(1 << group);
+        }
+
+        break;
+    }
+
+    case DRONE_CFG_REPORT:
+        drone_tab_apply_report(&app->dtab, &ev->data.drone_config);
+        app->report_mask |= REPORT_DRONE;
+        break;
+
+    case REMOTE_CFG_REPORT:
+        remote_tab_apply_report(&app->rtab, &ev->data.remote_config);
+        app->report_mask |= REPORT_REMOTE;
+        break;
+    }
+}
+
+static bool is_report_id(uint8_t id)
+{
+    return id == PID_REPORT || id == DRONE_CFG_REPORT || id == REMOTE_CFG_REPORT;
+}
+
 static void handle_ack(App *app, const AckEvent *ev)
 {
+    if (is_report_id(ev->id)) {
+        handle_report(app, ev);
+        return;
+    }
+
     for (int ch = 0; ch < ACK_CHANNELS; ch++) {
         if (CHANNEL_ACK_ID[ch] != ev->id) {
             continue;
@@ -591,6 +633,37 @@ bool app_send_then(App *app, uint8_t id, const void *payload, size_t len, AckDon
 bool app_send(App *app, uint8_t id, const void *payload, size_t len)
 {
     return app_send_then(app, id, payload, len, NULL, NULL, 0);
+}
+
+/* The request is closed by the device's normal ack, which it sends after its reports. Reports can
+ * still be lost on the radio though, so on completion check that all of them arrived. */
+static void on_read_done(App *app, const void *user, bool ok)
+{
+    int device = *(const int *)user;
+    const char *name = device == CFG_DEVICE_DRONE ? "drone" : "remote";
+    uint8_t want =
+        device == CFG_DEVICE_DRONE
+            ? (REPORT_RATE_PITCH_ROLL | REPORT_RATE_YAW | REPORT_ANGLE_PITCH_ROLL | REPORT_DRONE)
+            : REPORT_REMOTE;
+
+    if (!ok) {
+        app_log(app, "Read %s config: no reply, nothing was updated", name);
+    } else if ((app->report_mask & want) == want) {
+        app_log(app, "Read %s config: the values on screen are what the %s is running", name, name);
+    } else {
+        app_log(app, "Read %s config: incomplete, a reply was lost. Read again.", name);
+    }
+}
+
+bool app_read_config(App *app, int device)
+{
+    bool drone = device == CFG_DEVICE_DRONE;
+    app->report_mask &= (uint8_t) ~(
+        drone ? (REPORT_RATE_PITCH_ROLL | REPORT_RATE_YAW | REPORT_ANGLE_PITCH_ROLL | REPORT_DRONE)
+              : REPORT_REMOTE);
+
+    return app_send_then(app, drone ? DRONE_CFG_GET : REMOTE_CFG_GET, NULL, 0, on_read_done,
+                         &device, sizeof(device));
 }
 
 /* Read-modify-write of user_defaults.json: the file is re-read first so edits made by anything

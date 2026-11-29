@@ -53,10 +53,12 @@ typedef struct {
 /* motor_a..d on the wire are FL, BL, BR, FR. */
 void sample_from_wire(Sample *s, const struct sensor_telemetry_t *w, double t);
 
-/* A config acknowledgement relayed by the bridge. */
+/* A config acknowledgement or config report relayed by the bridge. */
 typedef struct {
-    uint8_t id;      /* PID_ACK, DRONE_CFG_ACK or REMOTE_CFG_ACK */
-    uint16_t status; /* 0 = applied; otherwise the firmware's esp_err_t */
+    uint8_t id;      /* PID_ACK, DRONE_CFG_ACK, REMOTE_CFG_ACK, or PID_REPORT, DRONE_CFG_REPORT,
+                        REMOTE_CFG_REPORT */
+    uint16_t status; /* acks only: 0 = applied; otherwise the firmware's esp_err_t */
+    union packet_data data; /* reports only: the settings the device sent (see protocol.h) */
 } AckEvent;
 
 typedef struct Telemetry Telemetry;

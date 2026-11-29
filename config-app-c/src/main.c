@@ -165,7 +165,37 @@ static void draw_sidebar(App *app, float height, DropdownRects *dd)
     }
 }
 
-/* Dropdowns are drawn after everything else so their open lists sit on top. */
+/* The two dropdown boxes. Only one list may take input at a time (the other is locked while one
+ * is open), and the port can't change mid-session. */
+static void draw_port_box(App *app, const DropdownRects *dd, const char *items, bool modal)
+{
+    if (modal || app->baud_edit || app->connected) {
+        GuiLock();
+    }
+
+    if (GuiDropdownBox(dd->port, items, &app->port_active, app->port_edit)) {
+        app->port_edit = !app->port_edit;
+    }
+
+    GuiUnlock();
+}
+
+static void draw_baud_box(App *app, const DropdownRects *dd, bool modal)
+{
+    if (modal || app->port_edit || app->connected) {
+        GuiLock();
+    }
+
+    if (GuiDropdownBox(dd->baud, BAUD_LIST_TEXT, &app->baud_active, app->baud_edit)) {
+        app->baud_edit = !app->baud_edit;
+    }
+
+    GuiUnlock();
+}
+
+/* Dropdowns are drawn after everything else so their open lists sit on top. Between the two, the
+ * one that is open is drawn last: its list opens downward over the other box, and whatever is
+ * drawn later paints over it. */
 static void draw_dropdowns(App *app, const DropdownRects *dd)
 {
     char items[UART_MAX_PORTS * 48];
@@ -191,26 +221,13 @@ static void draw_dropdowns(App *app, const DropdownRects *dd)
 
     bool modal = ui_modal_active();
 
-    /* Only one list may take input at a time; the port can't change mid-session. */
-    if (modal || app->baud_edit || app->connected) {
-        GuiLock();
+    if (app->port_edit) {
+        draw_baud_box(app, dd, modal);
+        draw_port_box(app, dd, items, modal);
+    } else {
+        draw_port_box(app, dd, items, modal);
+        draw_baud_box(app, dd, modal);
     }
-
-    if (GuiDropdownBox(dd->port, items, &app->port_active, app->port_edit)) {
-        app->port_edit = !app->port_edit;
-    }
-
-    GuiUnlock();
-
-    if (modal || app->port_edit || app->connected) {
-        GuiLock();
-    }
-
-    if (GuiDropdownBox(dd->baud, BAUD_LIST_TEXT, &app->baud_active, app->baud_edit)) {
-        app->baud_edit = !app->baud_edit;
-    }
-
-    GuiUnlock();
 }
 
 /* Draws a page title and shrinks `content` to the area below it. */

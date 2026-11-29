@@ -14,10 +14,13 @@
  *   [0xAA 0x55][struct wifi_packet_t]   (the packet's crc16 lives inside it)
  *
  * What the packet is comes from its packet_id:
- *   bridge -> GUI : SENSOR (data.sensor is the telemetry), or a config ack
- *                   PID_ACK / DRONE_CFG_ACK / REMOTE_CFG_ACK (data.result.status, 0 = OK).
+ *   bridge -> GUI : SENSOR (data.sensor is the telemetry), a config ack
+ *                   PID_ACK / DRONE_CFG_ACK / REMOTE_CFG_ACK (data.result.status, 0 = OK), or
+ *                   a config report PID_REPORT / DRONE_CFG_REPORT / REMOTE_CFG_REPORT (the
+ *                   settings a device sent back after a *_GET request).
  *                   The bridge forwards the packet exactly as it received it.
- *   GUI -> bridge : PID_CONFIG, DRONE_CFG, DRONE_CFG_STORE, REMOTE_CFG, REMOTE_CFG_STORE.
+ *   GUI -> bridge : PID_CONFIG, DRONE_CFG, DRONE_CFG_STORE, REMOTE_CFG, REMOTE_CFG_STORE, and
+ *                   the requests DRONE_CFG_GET / REMOTE_CFG_GET (empty payload).
  *
  * Because the struct comes from protocol.h, the wire layout is whatever the
  * compiler says it is - the same as the firmware - so nothing is hand-parsed.
@@ -77,7 +80,8 @@ typedef struct {
 void decoder_init(FrameDecoder *d);
 
 /* Feeds raw bytes and invokes `cb` once per CRC-valid SENSOR frame and `ack_cb` (may be
- * NULL) once per CRC-valid ack frame; any other packet id is consumed and ignored. Resyncs
+ * NULL) once per CRC-valid ack or config-report frame; any other packet id is consumed and
+ * ignored. Resyncs
  * after corruption by discarding only the two magic bytes of a bad candidate frame.
  * Returns the number of valid frames decoded. */
 int decoder_feed(FrameDecoder *d, const uint8_t *data, size_t n, TelemetryFrameCb cb,

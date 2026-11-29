@@ -130,6 +130,9 @@ typedef struct {
 } NumField;
 
 void numfield_init(NumField *f, double value, double step, double min, double max, int decimals);
+/* Sets the value (clamped to the field's range) and ends any edit in progress on it. Ignores NaN
+ * and infinity. */
+void numfield_set(NumField *f, double value);
 void numfield_draw(NumField *f, Rectangle bounds);
 /* Commits whichever field is mid-edit (call when switching tabs). */
 void ui_commit_edit(void);

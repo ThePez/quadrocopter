@@ -382,6 +382,25 @@ void numfield_init(NumField *f, double value, double step, double min, double ma
     f->decimals = decimals;
 }
 
+static void field_clamp(NumField *f);
+
+void numfield_set(NumField *f, double value)
+{
+    if (!isfinite(value)) {
+        return;
+    }
+
+    f->value = value;
+    field_clamp(f);
+
+    if (f->editing) {
+        f->editing = false;
+        if (g_editing == f) {
+            g_editing = NULL;
+        }
+    }
+}
+
 static void field_clamp(NumField *f)
 {
     if (f->value < f->min) {

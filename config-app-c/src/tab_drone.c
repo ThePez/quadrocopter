@@ -83,6 +83,38 @@ void drone_tab_init(DroneTab *t, App *app)
     }
 }
 
+void drone_tab_apply_report(DroneTab *t, const struct drone_config_telemetry_t *r)
+{
+    const double v[DRONE_FIELDS] = {
+        [D_MAX_RATE] = (double)r->max_rate,
+        [D_MAX_ANGLE] = (double)r->max_angle,
+        [D_FAIL_ANGLE] = (double)r->fail_angle,
+        [D_MIN_THROTTLE] = (double)r->min_throttle,
+        [D_MAX_THROTTLE] = (double)r->max_throttle,
+        [D_COMS_TIMEOUT_S] = (double)r->coms_timeout_us / FIELDS[D_COMS_TIMEOUT_S].scale,
+        [D_LOW_VOLTAGE] = (double)r->low_voltage,
+        [D_CRITICAL_VOLTAGE] = (double)r->critical_voltage,
+        [D_GYRO_ALPHA] = (double)r->gyro_alpha,
+    };
+
+    /* What is on screen is now exactly what the drone has */
+    for (int i = 0; i < DRONE_FIELDS; i++) {
+        numfield_set(&t->f[i], v[i]);
+        t->sent[i] = t->f[i].value;
+    }
+
+    t->sent_valid = true;
+
+    char event[200];
+    snprintf(
+        event, sizeof(event),
+        "Drone reports config: max_rate=%.0f max_angle=%.1f fail_angle=%.1f throttle=%.0f-%.0f "
+        "gyro_alpha=%.2f",
+        t->f[D_MAX_RATE].value, t->f[D_MAX_ANGLE].value, t->f[D_FAIL_ANGLE].value,
+        t->f[D_MIN_THROTTLE].value, t->f[D_MAX_THROTTLE].value, t->f[D_GYRO_ALPHA].value);
+    app_record_event(t->app, event);
+}
+
 static uint16_t to_u16(double v)
 {
     if (v < 0) {
@@ -237,6 +269,15 @@ static void field_card(DroneTab *t, Rectangle r, const char *title, const int *i
 void drone_tab_draw(App *app, Rectangle area)
 {
     DroneTab *t = &app->dtab;
+
+    /* Toolbar: read back what the drone is running */
+    ui_text("Shows the values the drone is running now", area.x, area.y + 9, UI_SMALL, UI_MUTED);
+    if (ui_btn((Rectangle){area.x + area.width - 170, area.y, 170, UI_BTN_H}, "Read from drone")) {
+        app_read_config(app, CFG_DEVICE_DRONE);
+    }
+
+    area.y += UI_BTN_H + UI_GAP;
+    area.height -= UI_BTN_H + UI_GAP;
 
     static const int LIMITS[] = {D_MAX_RATE, D_MAX_ANGLE, D_FAIL_ANGLE};
     static const int THROTTLE[] = {D_MIN_THROTTLE, D_MAX_THROTTLE, D_GYRO_ALPHA};

@@ -92,6 +92,22 @@ typedef struct {
     int qhead, qcount;
 } AckChannel;
 
+/* Which device's settings to read back (app_read_config). */
+enum {
+    CFG_DEVICE_DRONE,
+    CFG_DEVICE_REMOTE
+};
+
+/* Bits in App.report_mask: which config reports have arrived since the last read request. The
+ * first three are in the same order as the PID groups on the PID tab. */
+enum {
+    REPORT_RATE_PITCH_ROLL = 1 << 0,
+    REPORT_RATE_YAW = 1 << 1,
+    REPORT_ANGLE_PITCH_ROLL = 1 << 2,
+    REPORT_DRONE = 1 << 3,
+    REPORT_REMOTE = 1 << 4
+};
+
 typedef struct App {
     /* Connection */
     int fd;
@@ -115,7 +131,8 @@ typedef struct App {
     AckChannel ack[ACK_CHANNELS];
     char cfg_what[48], cfg_result[80];
     bool cfg_ok;
-    double cfg_t; /* when the result was set; 0 = none */
+    double cfg_t;        /* when the result was set; 0 = none */
+    uint8_t report_mask; /* REPORT_* bits received since the last read request */
 
     /* Firmware defaults overlaid with the GUI's saved overrides */
     KVSet pid_defaults, drone_defaults, remote_defaults;
@@ -165,6 +182,11 @@ bool app_send_then(App *app, uint8_t id, const void *payload, size_t len, AckDon
 /* Merges `updates` into the given section of user_defaults.json (re-reading
  * the file first so edits made outside the app aren't lost) and into `live`. */
 bool app_save_defaults(App *app, const char *section, const KVSet *updates, KVSet *live);
+
+/* Asks the drone or remote (CFG_DEVICE_*) for the settings it is currently running. The replies are
+ * shown straight into that device's tabs as they arrive (see the *_tab_apply_report functions), and
+ * a note in the Console says whether all of them made it. */
+bool app_read_config(App *app, int device);
 
 /* ---- Session recording ---- */
 void app_toggle_recording(App *app);

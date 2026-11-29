@@ -78,6 +78,42 @@ void remote_tab_init(RemoteTab *t, App *app)
     }
 }
 
+void remote_tab_apply_report(RemoteTab *t, const struct remote_config_telemetry_t *r)
+{
+    const struct joystick_cal_telemetry_t *cal[4] = {&r->throttle, &r->pitch, &r->roll, &r->yaw};
+
+    /* What is on screen is now exactly what the remote has */
+    numfield_set(&t->voltage[V_CAL_MULT], (double)r->voltage_cal_multiplier);
+    numfield_set(&t->voltage[V_LOW], (double)r->low_voltage);
+    numfield_set(&t->voltage[V_CRITICAL], (double)r->critical_voltage);
+    for (int c = 0; c < 4; c++) {
+        numfield_set(&t->joystick[c][0], (double)cal[c]->min);
+        numfield_set(&t->joystick[c][1], (double)cal[c]->centre);
+        numfield_set(&t->joystick[c][2], (double)cal[c]->max);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        t->sent_voltage[i] = t->voltage[i].value;
+    }
+
+    for (int c = 0; c < 4; c++) {
+        for (int w = 0; w < 3; w++) {
+            t->sent_joystick[c][w] = t->joystick[c][w].value;
+        }
+    }
+
+    t->sent_valid = true;
+
+    char event[200];
+    snprintf(event, sizeof(event),
+             "Remote reports config: voltage_cal=%.3f throttle=%u/%u/%u pitch=%u/%u/%u "
+             "roll=%u/%u/%u yaw=%u/%u/%u",
+             (double)r->voltage_cal_multiplier, r->throttle.min, r->throttle.centre,
+             r->throttle.max, r->pitch.min, r->pitch.centre, r->pitch.max, r->roll.min,
+             r->roll.centre, r->roll.max, r->yaw.min, r->yaw.centre, r->yaw.max);
+    app_record_event(t->app, event);
+}
+
 static void snapshot(const RemoteTab *t, double v[3], double j[4][3])
 {
     for (int i = 0; i < 3; i++) {
@@ -244,6 +280,15 @@ static void on_save_confirmed(void *ctx, int button)
 void remote_tab_draw(App *app, Rectangle area)
 {
     RemoteTab *t = &app->rtab;
+
+    /* Toolbar: read back what the remote is running */
+    ui_text("Shows the values the remote is running now", area.x, area.y + 9, UI_SMALL, UI_MUTED);
+    if (ui_btn((Rectangle){area.x + area.width - 170, area.y, 170, UI_BTN_H}, "Read from remote")) {
+        app_read_config(app, CFG_DEVICE_REMOTE);
+    }
+
+    area.y += UI_BTN_H + UI_GAP;
+    area.height -= UI_BTN_H + UI_GAP;
 
     /* Two rows of three cards: battery + throttle + pitch, info + roll + yaw. */
     float card_h = UI_CARD_HEAD + 3 * UI_ROW_H + UI_PAD;

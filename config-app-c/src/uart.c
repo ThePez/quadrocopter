@@ -220,9 +220,12 @@ void decoder_init(FrameDecoder *d)
     d->len = 0;
 }
 
-static bool is_ack_id(uint8_t id)
+/* Frames the bridge relays from a device that are not telemetry: acks, and the config reports a
+ * device sends when asked for its settings. */
+static bool is_reply_id(uint8_t id)
 {
-    return id == PID_ACK || id == DRONE_CFG_ACK || id == REMOTE_CFG_ACK;
+    return id == PID_ACK || id == DRONE_CFG_ACK || id == REMOTE_CFG_ACK || id == PID_REPORT ||
+           id == DRONE_CFG_REPORT || id == REMOTE_CFG_REPORT;
 }
 
 /* Extracts every complete frame currently in the buffer.
@@ -273,7 +276,7 @@ static int decoder_process(FrameDecoder *d, TelemetryFrameCb cb, AckFrameCb ack_
 
         if (pkt.packet_id == SENSOR) {
             cb(&pkt.data.sensor, ctx);
-        } else if (is_ack_id(pkt.packet_id) && ack_cb) {
+        } else if (is_reply_id(pkt.packet_id) && ack_cb) {
             ack_cb(&pkt, ctx);
         }
 
