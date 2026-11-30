@@ -37,14 +37,17 @@
 #define MCP3208_DIFFERENTIAL_CHANNEL_MASK(channel) (0x0400 | ((channel & 0x0007) << 6))
 
 /**
- * Initializes and starts the FreeRTOS controller task for the MCPx ADC module.
+ * @brief Starts the FreeRTOS task that reads the MCP3208 ADC.
  *
- * Allocates task parameters, sets the selected active ADC channels, and
- * spawns the task responsible for reading values from the MCP3208 device.
+ * Stores the settings for the task (the SPI mutex, the channels to sample, the SPI host and the
+ * chip-select pin) and creates it. Readings are produced on request: notify mcpxTaskHandle, then
+ * receive from mcpxQueue.
  *
- * @param spiMutex Pointer to the SPI mutex used to ensure exclusive bus access.
- * @param channels Bitmask defining which channels should be sampled.
- * @param spiHost SPI host ID where the MCP3208 is connected.
+ * @param spiMutex Pointer to the SPI mutex that gives exclusive access to the bus.
+ * @param channels Bitmask of the channels to sample (bit n = channel n).
+ * @param spiHost  SPI host the MCP3208 is connected to.
+ * @param cs       GPIO number of the chip-select pin.
+ * @return ESP_OK if the task was created, ESP_FAIL otherwise.
  */
 esp_err_t mcpx_task_init(SemaphoreHandle_t *spiMutex, uint8_t channels, spi_host_device_t spiHost,
                          uint8_t cs);

@@ -33,8 +33,12 @@ QueueHandle_t imuQueue = NULL;
 // Create IMU object with default wiring scheme
 static BNO08x imu;
 
-// Reads the latest rotation-vector report from the BNO08x and publishes it as
-// the newest sample in imuQueue.
+/**
+ * @brief Callback run by the BNO08x driver when a new rotation-vector report is ready.
+ *
+ * Reads the latest report and publishes it as the newest sample in imuQueue, replacing any sample
+ * the control loop has not consumed yet.
+ */
 static void imu_data_callback(void)
 {
     struct imu_packet_t packet;
@@ -71,8 +75,14 @@ static void imu_data_callback(void)
     xQueueOverwrite(imuQueue, &packet);
 }
 
-// One-shot setup task: creates imuQueue, initializes the BNO08x, enables its
-// gyro-integrated rotation vector report, and registers the data callback.
+/**
+ * @brief One-shot setup task for the IMU.
+ *
+ * Creates imuQueue, initialises the BNO08x, enables its gyro-integrated rotation vector report and
+ * registers imu_data_callback(). The task then ends.
+ *
+ * @param pvParameters Unused task argument.
+ */
 static void bno08x_task(void *pvParameters)
 {
 

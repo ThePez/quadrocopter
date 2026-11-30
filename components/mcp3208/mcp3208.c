@@ -38,13 +38,13 @@ static struct params_t params = {0};
 static spi_device_handle_t mcpxSpiHandle = NULL;
 
 /**
- * Configures and registers the MCP3208 device on the specified SPI bus.
+ * @brief Configures and registers the MCP3208 on an SPI bus.
  *
- * Sets up SPI timing, chip-select pin, SPI mode (CPOL = 0, CPHA = 0),
- * and queue size before adding the device to the bus.
+ * Sets up the SPI timing, chip-select pin, SPI mode (CPOL = 0, CPHA = 0) and queue size before
+ * adding the device to the bus.
  *
- * @param spiBus The SPI host device (e.g., HSPI_HOST or VSPI_HOST).
- * @return ESP_OK on success, or an ESP_FAIL reason on error.
+ * @param spiBus The SPI host the MCP3208 is connected to.
+ * @return ESP_OK on success, or the error from the SPI driver.
  */
 static esp_err_t mcp3208_spi_init(spi_host_device_t spiBus)
 {
@@ -61,13 +61,13 @@ static esp_err_t mcp3208_spi_init(spi_host_device_t spiBus)
 }
 
 /**
- * Performs the MCP3208 startup sequence and initializes SPI communication.
+ * @brief Runs the MCP3208 start-up sequence and sets up SPI communication.
  *
- * Cycles the CS line in the correct timing pattern to reset the chip,
- * then calls the SPI initialization routine to prepare the device for use.
+ * Cycles the chip-select line with the timing the chip needs to reset it, then calls
+ * mcp3208_spi_init() to prepare the device for use.
  *
- * @param spiBus SPI host to initialize the MCP3208 on.
- * @return ESP_OK if initialization succeeds, otherwise an error code.
+ * @param spiBus The SPI host to initialise the MCP3208 on.
+ * @return ESP_OK if initialisation succeeds, otherwise an error code.
  */
 static esp_err_t mcp3208_init(spi_host_device_t spiBus)
 {
@@ -83,15 +83,14 @@ static esp_err_t mcp3208_init(spi_host_device_t spiBus)
 }
 
 /**
- * Reads a 12-bit ADC value from the specified MCP3208 channel.
+ * @brief Reads one 12-bit conversion from an MCP3208 channel.
  *
- * Constructs and sends a 3-byte SPI command based on the selected
- * channel and conversion type (single-ended or differential), then
- * extracts and formats the 12-bit result from the returned data.
+ * Builds the 3-byte SPI command for the channel and conversion type, sends it, and extracts the
+ * 12-bit result from the bytes that come back.
  *
- * @param channel ADC channel number (0–7).
- * @param type Conversion mode: MCP3208_SINGLE (1) or MCP3208_DIFF (0).
- * @return The 12-bit raw ADC result.
+ * @param channel ADC channel number (0 to 7).
+ * @param type    Conversion mode: MCP3208_SINGLE (1) or MCP3208_DIFF (0).
+ * @return The raw 12-bit ADC result.
  */
 static uint16_t mcp3208_read_adc_channel(uint8_t channel, uint8_t type)
 {
@@ -116,8 +115,15 @@ static uint16_t mcp3208_read_adc_channel(uint8_t channel, uint8_t type)
     return output;
 }
 
-// Waits for a notification, samples all channels selected in the channel
-// mask over SPI, and posts the results to mcpxQueue.
+/**
+ * @brief Task that samples the selected MCP3208 channels each time it is notified.
+ *
+ * Creates mcpxQueue and initialises the chip first. Then, on each notification, takes the SPI
+ * mutex, reads every channel in the channel mask and posts the set of readings to mcpxQueue. If the
+ * mutex cannot be taken it retries a few times.
+ *
+ * @param pvParams Unused task argument.
+ */
 static void mcpx_task(void *pvParams)
 {
     (void)pvParams;

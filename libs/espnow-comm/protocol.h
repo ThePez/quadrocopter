@@ -82,17 +82,17 @@ struct wifi_packet_t {
 };
 
 enum esp_now_packet_id {
-    SENSOR,
-    REMOTE,
-    POWER,
-    PID_CONFIG,
-    PID_ACK,
-    DRONE_CFG,
-    DRONE_CFG_STORE,
-    DRONE_CFG_ACK,
-    REMOTE_CFG,
-    REMOTE_CFG_STORE,
-    REMOTE_CFG_ACK,
+    SENSOR = 0,       // drone -> GUI
+    REMOTE,           // remote -> drone
+    POWER,            // drone -> remote
+    PID_CONFIG,       // GUI -> drone
+    PID_ACK,          // drone -> GUI
+    DRONE_CFG,        // GUI -> drone
+    DRONE_CFG_STORE,  // GUI -> drone
+    DRONE_CFG_ACK,    // drone -> GUI
+    REMOTE_CFG,       // GUI -> remote
+    REMOTE_CFG_STORE, // GUI -> remote
+    REMOTE_CFG_ACK,   // remote -> GUI
     DRONE_CFG_GET,    // GUI -> drone
     REMOTE_CFG_GET,   // GUI -> remote
     PID_REPORT,       // drone -> GUI, one per PID group, payload = pid_config (axis/mode say which)
