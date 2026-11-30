@@ -33,24 +33,13 @@
 #define PID_TASK_STACK 4096
 #define PID_TASK_PRIO  (tskIDLE_PRIORITY + 4)
 
-// Expected time between IMU samples (must match REPORT_FREQUENCY in imu.cpp).
-// Only used for the first cycle and to bound the measured dt.
-#define NOMINAL_DT_S 0.0025f
-#define MIN_DT_S     0.001f
-#define MAX_DT_S     0.010f
-
-// If no IMU sample arrives for this long the motors are stopped
-#define IMU_TIMEOUT_MS    50
-#define IMU_TIMEOUT_TICKS pdMS_TO_TICKS(IMU_TIMEOUT_MS)
-
-// Smallest D-term filter coefficient accepted from the ground station
-#define MIN_DTERM_ALPHA 0.01f
-
+#define NOMINAL_DT_S               0.0025f
+#define MIN_DT_S                   0.001f
+#define MAX_DT_S                   0.010f
+#define IMU_TIMEOUT_MS             50
+#define IMU_TIMEOUT_TICKS          pdMS_TO_TICKS(IMU_TIMEOUT_MS)
 #define CRITICAL_THROTTLE_FRACTION 0.5f
-
-// Past the configured fail angle, or with the remote silent, the drone levels itself and lands.
-// Past this angle it is upside down and the motors are cut instead.
-#define UPSET_ANGLE 90.0f
+#define UPSET_ANGLE                90.0f
 
 // Landing profile used by landing_ceiling_step()
 #define LANDING_HOLD_S                1.0f   // keep the throttle while it levels out
@@ -70,8 +59,6 @@ struct pid_feedback_t {
     struct pid_result_t yaw;
 };
 
-// The PID task's private copy of the values it needs from droneCfg, refreshed
-// only when the config changes so the loop never touches cfgMutex otherwise.
 struct flight_cfg_t {
     float minThrottle;
     float maxThrottle;
@@ -83,11 +70,20 @@ struct flight_cfg_t {
     int64_t comsTimeoutUs;
 };
 
+// What one control cycle needs from the shared drone state, taken once under the lock.
+struct flight_inputs_t {
+    struct target_parameters_t cmd; // the pilot's command (sticks as deg/s, throttle in us)
+    uint8_t armed;
+    uint8_t landing; // a failsafe is active on an armed drone: level out and land
+    uint16_t battery;
+    enum flight_mode_t mode;
+};
+
 static TaskHandle_t pidTaskHandle = NULL;
 
-// Set by other tasks, consumed by the PID task
+// Atomic signals that a state change occured
 static atomic_bool cfgDirty = false;
-static atomic_bool gainsDirty = false;
+static atomic_bool resetDirty = false;
 
 // Longest gap between control cycles since telemetry last asked (us)
 static atomic_uint_fast32_t loopDtMaxUs = 0;
@@ -110,9 +106,12 @@ static struct imu_packet_t attitude;
 // peek at it, so a reader always sees one consistent snapshot and nobody ever blocks.
 static QueueHandle_t pidStateQueue = NULL;
 
-// Publishes the current attitude / PID outputs / motor values for telemetry. Called at the top
-// of every control loop iteration, so every path through the loop (including the early
-// failsafe `continue`s) is covered with the previous cycle's results.
+/**
+ * @brief Publishes the current attitude, PID outputs and motor values for telemetry.
+ *
+ * Called at the top of every control-loop iteration, so every path through the loop (including the
+ * early failsafe `continue`s) is covered, with the previous cycle's results.
+ */
 static void publish_state(void)
 {
     struct pid_snapshot_t snapshot = {.attitude = attitude, .pid = outputPID, .motors = motors};
@@ -121,13 +120,29 @@ static void publish_state(void)
 
 void pid_task_get_snapshot(struct pid_snapshot_t *out)
 {
-    // The telemetry timer can fire before pid_task_init() has created the queue
     if (!pidStateQueue || xQueuePeek(pidStateQueue, out, 0) != pdTRUE) {
+        // Clear output buffer on fail
         memset(out, 0, sizeof(*out));
     }
 }
 
-// Records a control-cycle interval for the loop-timing telemetry.
+void pid_task_drone_config_changed(void)
+{
+    atomic_store(&cfgDirty, true);
+}
+
+void pid_task_reset_controllers(void)
+{
+    atomic_store(&resetDirty, true);
+}
+
+/**
+ * @brief Records a control-cycle interval for the loop-timing telemetry.
+ *
+ * Only the longest interval since telemetry last asked is kept.
+ *
+ * @param dtUs Interval between two control cycles, in microseconds.
+ */
 static void note_loop_dt(uint32_t dtUs)
 {
     if (dtUs > atomic_load(&loopDtMaxUs)) {
@@ -138,17 +153,26 @@ static void note_loop_dt(uint32_t dtUs)
 uint16_t pid_task_take_loop_dt_max_us(void)
 {
     uint32_t worst = atomic_exchange(&loopDtMaxUs, 0);
-    return (worst > UINT16_MAX) ? UINT16_MAX : (uint16_t)worst;
+    return (worst >= UINT16_MAX) ? UINT16_MAX : (uint16_t)worst;
 }
 
-// Limits one axis' PID output to the authority it is allowed over the motors.
-static float limit_authority(float output)
+/**
+ * @brief Limits one axis' PID output to the authority it is allowed over the motors.
+ *
+ * @param output PID output in microseconds.
+ * @return The output clamped to +/- MAX_MOTOR_ADJUSTMENT.
+ */
+static float limit_adjustment(float output)
 {
     return constrainf(output, -MAX_MOTOR_ADJUSTMENT, MAX_MOTOR_ADJUSTMENT);
 }
 
-// Copies everything the control loop needs out of droneCfg.
-static void load_config(struct flight_cfg_t *cfg)
+/**
+ * @brief Copies everything the control loop needs from the drone config and reloads the PID gains.
+ *
+ * @param cfg Receives the loop's private copy of the settings.
+ */
+static void load_drone_config(struct flight_cfg_t *cfg)
 {
     struct nvs_drone_cfg_t snapshot;
     drone_config_snapshot(&snapshot);
@@ -170,8 +194,10 @@ static void load_config(struct flight_cfg_t *cfg)
                     snapshot.angle_pitch_roll.ki, snapshot.angle_pitch_roll.dtermAlpha);
 }
 
-// Clears the running state of every control loop.
-static void reset_controllers(void)
+/**
+ * @brief Clears the running state of every control loop, and the PID outputs.
+ */
+static void reset_pid_controllers(void)
 {
     pid_reset(&pidRate.pitch);
     pid_reset(&pidRate.roll);
@@ -184,13 +210,18 @@ static void reset_controllers(void)
     outputPID.yaw_pid = 0.0f;
 }
 
-// Drives all 4 ESCs to minimum throttle. Also clears the controllers, so no
-// integrator can wind up while the motors are not actually being driven.
+/**
+ * @brief Drives all four ESCs to minimum throttle.
+ *
+ * Also clears the controllers, so no integrator can wind up while the motors are not being driven.
+ *
+ * @param cfg The loop's settings (for the minimum throttle).
+ */
 static void stop_motors(const struct flight_cfg_t *cfg)
 {
     uint16_t minThrottle = (uint16_t)cfg->minThrottle;
 
-    for (uint8_t i = 0; i < NUMBER_OF_MOTORS; i++) {
+    for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
         esc_pwm_set_duty_cycle((MotorIndex)i, minThrottle);
     }
 
@@ -199,12 +230,17 @@ static void stop_motors(const struct flight_cfg_t *cfg)
     motors.motorC = minThrottle;
     motors.motorD = minThrottle;
 
-    reset_controllers();
+    reset_pid_controllers();
 }
 
-// Low-pass filters the gyro rates in place (the BNO085's fused angles are
-// used as-is). `alpha` comes from the drone config (1 = unfiltered). The first
-// sample seeds the filter.
+/**
+ * @brief Low-pass filters the gyro rates in place.
+ *
+ * The BNO085's fused angles are used as they are. The first sample seeds the filter.
+ *
+ * @param sample IMU sample whose rates are filtered.
+ * @param alpha  Filter coefficient from the drone config (1 = unfiltered).
+ */
 static void filter_rates(struct imu_packet_t *sample, float alpha)
 {
     static struct imu_packet_t filtered;
@@ -225,34 +261,41 @@ static void filter_rates(struct imu_packet_t *sample, float alpha)
     sample->yawRate = filtered.yawRate;
 }
 
-// Latches the angle failsafe once pitch/roll exceeds the fail angle, but leaves the drone armed:
-// the control loop then levels it out and lands it (forced STABILISE, throttle that can only go
-// down). No-op if the failsafe is already active.
+/**
+ * @brief Latches the angle failsafe, leaving the drone armed so it can level itself and land.
+ *
+ * Once latched, the control loop forces STABILISE with a level target and a throttle that can only
+ * go down. Does nothing if the failsafe is already active.
+ */
 static void angle_failsafe_land(void)
 {
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    if (droneData.status_mask & ANGLE_FAIL) {
-        xSemaphoreGive(droneData.mutex);
+    xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+    if (droneState.status_mask & ANGLE_FAIL) {
+        xSemaphoreGive(droneState.mutex);
         return;
     }
 
-    droneData.status_mask |= ANGLE_FAIL;
-    xSemaphoreGive(droneData.mutex);
+    droneState.status_mask |= ANGLE_FAIL;
+    xSemaphoreGive(droneState.mutex);
 
     ESP_LOGE(TAG, "FAILSAFE: angles Pitch %.1f, Roll %.1f - levelling and landing",
              attitude.pitchAngle, attitude.rollAngle);
     ESP_LOGW(TAG, "FAILSAFE: Throttle down and level to reset once landed");
 }
 
-// The drone is beyond recovery (UPSET_ANGLE): latch the failsafe and disarm, which cuts the
-// motors. Applies even if a landing was already in progress.
+/**
+ * @brief Latches the angle failsafe and disarms, cutting the motors.
+ *
+ * Used when the drone is beyond recovery (UPSET_ANGLE). Applies even if a landing was already in
+ * progress.
+ */
 static void angle_failsafe_cut(void)
 {
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    uint8_t wasArmed = droneData.armed;
-    droneData.status_mask |= ANGLE_FAIL;
-    droneData.armed = 0;
-    xSemaphoreGive(droneData.mutex);
+    xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+    uint8_t wasArmed = droneState.armed;
+    droneState.status_mask |= ANGLE_FAIL;
+    droneState.armed = 0;
+    xSemaphoreGive(droneState.mutex);
 
     if (wasArmed) {
         ESP_LOGE(TAG, "FAILSAFE: upset, motors cut. Pitch %.1f, Roll %.1f", attitude.pitchAngle,
@@ -261,25 +304,45 @@ static void angle_failsafe_cut(void)
     }
 }
 
-// How the landing throttle ceiling comes down while either failsafe (angle or comms) is active.
-//
-// The pilot's throttle is capped at `ceiling` (which starts at the throttle at the moment the
-// failsafe tripped, so it can never rise above that). Each control cycle this returns the ceiling
-// for the next one; a lower ceiling means a gentler descent, and once it falls below
-// minThrottle + IDLE_OFFSET the motors stop.
-//
-//   ceiling          current ceiling (us)
-//   secondsActive    time since the failsafe tripped (s)
-//   dt               time since the previous cycle (s)
-//   cfg              minThrottle, maxThrottle, failAngle, ... for scaling
-//   (the file-local `attitude` holds the current angles, if you want to wait until it is level)
-//
-// Profile:
-//  1. Hold for LANDING_HOLD_S: the drone needs close to its hover thrust to level itself.
-//  2. Then come down at LANDING_DESCENT_US_PER_S while it is reasonably level (a gentle descent
-//     from hover to idle takes a few seconds).
-//  3. If it has NOT recovered (still tilted beyond LANDING_LEVEL_ANGLE), come down faster so a
-//     drone that cannot level out does not stay in the air, or buzz on the ground, for long.
+/**
+ * @brief Latches the comms failsafe once the remote has been silent too long, leaving the drone
+ * armed to land.
+ *
+ * Like the angle failsafe, the control loop then levels the drone and lands it. Only applies to an
+ * armed drone. Does nothing if the failsafe is already active.
+ *
+ * @param cfg The loop's settings (for the timeout shown in the log).
+ */
+static void comms_failsafe_land(const struct flight_cfg_t *cfg)
+{
+    xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+    if ((droneState.status_mask & COMS_FAIL) || !droneState.armed) {
+        xSemaphoreGive(droneState.mutex);
+        return;
+    }
+
+    droneState.status_mask |= COMS_FAIL;
+    xSemaphoreGive(droneState.mutex);
+
+    ESP_LOGE(TAG, "FAILSAFE: No wifi link for %lld ms - levelling and landing",
+             cfg->comsTimeoutUs / 1000);
+    ESP_LOGW(TAG, "FAILSAFE: Throttle down once the link is back to regain control");
+}
+
+/**
+ * @brief Works out how the landing throttle ceiling comes down while a failsafe is active.
+ *
+ * The pilot's throttle is capped at the ceiling, which starts at the throttle when the failsafe
+ * tripped, so it can never rise above that. The profile is: hold for LANDING_HOLD_S so the drone
+ * can level itself, then come down gently while it is reasonably level, or faster if it has not
+ * recovered. Once the ceiling falls below idle the motors stop.
+ *
+ * @param ceiling       Current ceiling in microseconds.
+ * @param secondsActive Time since the failsafe tripped, in seconds.
+ * @param dt            Time since the previous cycle, in seconds.
+ * @param cfg           The loop's settings (for the minimum throttle).
+ * @return The ceiling to use for the next cycle.
+ */
 static float landing_ceiling_step(float ceiling, float secondsActive, float dt,
                                   const struct flight_cfg_t *cfg)
 {
@@ -295,33 +358,18 @@ static float landing_ceiling_step(float ceiling, float secondsActive, float dt,
     return fmaxf(ceiling - rate * dt, cfg->minThrottle);
 }
 
-// Latches the comms failsafe once the link to the remote has been silent for longer than the
-// configured timeout. Like the angle failsafe it leaves the drone armed: the control loop levels
-// it out and lands it. Only applies to an armed drone (a disarmed one has nothing to land).
-static void comms_failsafe_land(const struct flight_cfg_t *cfg)
-{
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    if ((droneData.status_mask & COMS_FAIL) || !droneData.armed) {
-        xSemaphoreGive(droneData.mutex);
-        return;
-    }
-
-    droneData.status_mask |= COMS_FAIL;
-    xSemaphoreGive(droneData.mutex);
-
-    ESP_LOGE(TAG, "FAILSAFE: No wifi link for %lld ms - levelling and landing",
-             cfg->comsTimeoutUs / 1000);
-    ESP_LOGW(TAG, "FAILSAFE: Throttle down once the link is back to regain control");
-}
-
-// Decides how much throttle the pilot is allowed, given the battery voltage.
-// The returned value replaces the stick throttle for this control cycle;
-// anything below (minThrottle + IDLE_OFFSET) stops the motors.
-//
-// With a critical battery:
-//  - on the ground: take-off is refused
-//  - in the air: the motors are never cut; throttle is limited to 50% of the
-//    throttle range (CRITICAL_THROTTLE_FRACTION)
+/**
+ * @brief Decides how much throttle the pilot is allowed, given the battery voltage.
+ *
+ * The result replaces the stick throttle for this cycle, and anything below idle stops the motors.
+ * With a critical battery, take-off is refused on the ground, and in the air the motors are never
+ * cut: throttle is limited to half of the throttle range (CRITICAL_THROTTLE_FRACTION).
+ *
+ * @param throttle  Throttle from the stick, in microseconds.
+ * @param batteryMv Battery voltage in millivolts.
+ * @param cfg       The loop's settings.
+ * @return The throttle to use, in microseconds.
+ */
 static float battery_throttle_limit(float throttle, uint16_t batteryMv,
                                     const struct flight_cfg_t *cfg)
 {
@@ -330,8 +378,6 @@ static float battery_throttle_limit(float throttle, uint16_t batteryMv,
 
     if (batteryMv < cfg->criticalVoltage) {
         if (!flying) {
-            // On the ground: refuse to take off (also covers the first second
-            // after boot, before the first battery reading arrives)
             return cfg->minThrottle;
         }
 
@@ -345,8 +391,21 @@ static float battery_throttle_limit(float throttle, uint16_t batteryMv,
     return throttle;
 }
 
-// Mixes throttle with the latest PID outputs into each motor's duty cycle
-// and writes the results to the ESCs.
+/**
+ * @brief Mixes the throttle with the latest PID outputs into each motor's duty cycle and writes
+ * them to the ESCs.
+ *
+ * The static trims are added first, scaled by throttle so they fade out near idle. Each motor is
+ * clamped between idle and the maximum throttle.
+ *
+ * Sign convention: positive pitch makes the rear motors faster, so the front tips down. Positive
+ * roll makes the left motors faster, so the right side tips down. Positive yaw makes motors A and C
+ * faster, so the frame turns left (counter-clockwise from above), matching the sensor's positive
+ * yaw.
+ *
+ * @param throttle Throttle for this cycle, in microseconds.
+ * @param cfg      The loop's settings.
+ */
 static void update_escs(float throttle, const struct flight_cfg_t *cfg)
 {
     float idle = cfg->minThrottle + IDLE_OFFSET;
@@ -358,9 +417,6 @@ static void update_escs(float throttle, const struct flight_cfg_t *cfg)
     float roll = outputPID.roll_pid + ROLL_TRIM_US * trimScale;
     float yaw = outputPID.yaw_pid + YAW_TRIM_US * trimScale;
 
-    // Positive pitch = rear motors faster = front tips down. Positive roll = left motors
-    // faster = right side tips down. Positive yaw = A and C faster = the frame turns left
-    // (counter-clockwise from above), matching the sensor's positive yaw.
     // Front left
     motors.motorA = (uint16_t)constrainf(throttle - pitch + roll + yaw, idle, max);
     // Rear left
@@ -376,140 +432,80 @@ static void update_escs(float throttle, const struct flight_cfg_t *cfg)
     esc_pwm_set_duty_cycle(MOTOR_D, motors.motorD);
 }
 
-void set_flight_mode(enum flight_mode_t mode)
-{
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    uint8_t changed = (mode != droneData.mode);
-    droneData.mode = mode;
-    xSemaphoreGive(droneData.mutex);
-
-    // The PID task notices the change itself and resets its controllers
-    if (changed) {
-        ESP_LOGI(TAG, "Control mode: %s", mode == STABILISE ? "Stabilise" : "Acro");
-    }
-}
-
-void pid_task_config_changed(void)
-{
-    atomic_store(&cfgDirty, true);
-}
-
-esp_err_t pid_handle_config_update(struct pid_config_telemetry_t *packet)
-{
-
-    const char *axis_names[] = {"Pitch & Roll", "Yaw"};
-    const char *mode_names[] = {"Rate", "Angle"};
-
-    if (packet->axis > 1) {
-        ESP_LOGE(TAG, "Invalid axis: %d", packet->axis);
-        return ESP_FAIL;
-    }
-
-    if (packet->mode > 1) {
-        ESP_LOGE(TAG, "Invalid mode: %d", packet->mode);
-        return ESP_FAIL;
-    }
-
-    // Yaw only supports Rate mode
-    if (packet->axis == 1 && packet->mode != 0) {
-        ESP_LOGW(TAG, "Yaw axis only supports Rate mode, ignoring Angle request");
-        packet->mode = 0;
-    }
-
-    // Keep the filter coefficient usable (this also catches NaN)
-    float dAlpha = packet->d_alpha;
-    if (!(dAlpha >= MIN_DTERM_ALPHA)) {
-        dAlpha = MIN_DTERM_ALPHA;
-    } else if (dAlpha > 1.0f) {
-        dAlpha = 1.0f;
-    }
-
-    ESP_LOGI(TAG, "PID Update - %s %s: Kp=%.4f Ki=%.4f Kd=%.4f D-alpha=%.3f",
-             axis_names[packet->axis], mode_names[packet->mode], packet->kp, packet->ki, packet->kd,
-             dAlpha);
-
-    // The drone config is the single source of truth: write the gains there (so a later
-    // CONFIG_SAVE persists them) and let the PID task pick them up.
-    drone_config_set_pid(packet, dAlpha);
-
-    // New gains also clear the integrators
-    atomic_store(&gainsDirty, true);
-    atomic_store(&cfgDirty, true);
-    return ESP_OK;
-}
-
-// What one control cycle needs from the shared drone state, taken once under the lock.
-struct flight_inputs_t {
-    struct target_parameters_t cmd; // the pilot's command (sticks as deg/s, throttle in us)
-    uint8_t armed;
-    uint8_t landing; // a failsafe is active on an armed drone: level out and land
-    uint16_t battery;
-    enum flight_mode_t mode;
-};
-
-// Angle limits. Past UPSET_ANGLE the drone is beyond recovery: the motors are cut and this returns
-// true so the caller skips the cycle. Past the fail angle it only latches the failsafe, and the
-// drone then levels itself and lands (see update_failsafes / limit_throttle).
-static bool check_upset(const struct flight_cfg_t *cfg)
+/**
+ * @brief Checks the pitch and roll angle limits.
+ *
+ * Past UPSET_ANGLE the drone is beyond recovery: the motors are cut. Past the fail angle the
+ * landing failsafe is only latched.
+ *
+ * @param cfg The loop's settings (for the fail angle).
+ * @return true if the motors were cut and the caller should skip this cycle, false otherwise.
+ */
+static uint8_t check_upset(const struct flight_cfg_t *cfg)
 {
     float worstAngle = fmaxf(fabsf(attitude.pitchAngle), fabsf(attitude.rollAngle));
 
     if (worstAngle > UPSET_ANGLE) {
         angle_failsafe_cut();
         stop_motors(cfg);
-        return true;
+        return 1;
     }
 
     if (worstAngle > cfg->failAngle) {
         angle_failsafe_land();
     }
 
-    return false;
+    return 0;
 }
 
-// Takes the shared drone state, then latches and clears the angle and comms failsafes.
-//  - angle: clears once the throttle stick is down and the drone is level
-//  - comms: latches when the remote goes silent; clears only once the link is back AND the
-//    throttle stick is down, so a stale or returning stick cannot take over mid-descent
-// `landing` in the result is set when either failsafe is active on an armed drone. (A disarmed
-// drone, such as after the motors were cut for an upset, stays off.)
+/**
+ * @brief Takes the shared drone state, then latches and clears the angle and comms failsafes.
+ *
+ * The angle failsafe clears once the throttle stick is down and the drone is level. The comms
+ * failsafe latches when the remote goes silent and clears only once the link is back and the
+ * throttle stick is down, so a stale or returning stick cannot take over mid-descent. `landing` in
+ * the result is set when either is active on an armed drone.
+ *
+ * @param now Current time in microseconds.
+ * @param cfg The loop's settings.
+ * @return The inputs for this control cycle, including whether to land.
+ */
 static struct flight_inputs_t update_failsafes(int64_t now, const struct flight_cfg_t *cfg)
 {
-    // Snapshot the shared fields once per cycle under the lock, then decide off the local
-    // copies so the mutex isn't held for the whole control cycle
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    uint8_t statusMask = droneData.status_mask;
-    int64_t lastRemoteTime = droneData.lastRemoteTime;
+    xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+    uint8_t statusMask = droneState.status_mask;
+    int64_t lastRemoteTime = droneState.lastRemoteTime;
     struct flight_inputs_t in = {
-        .armed = droneData.armed, .battery = droneData.battery, .mode = droneData.mode};
-    xSemaphoreGive(droneData.mutex);
+        .armed = droneState.armed, .battery = droneState.battery, .mode = droneState.mode};
+    xSemaphoreGive(droneState.mutex);
 
-    // One consistent snapshot of the pilot's command for the whole cycle
-    input_task_get_command(&in.cmd);
+    input_task_get_commands(&in.cmd);
 
     float idle = cfg->minThrottle + IDLE_OFFSET;
 
+    // Check Angle Failsafe
     if (statusMask & ANGLE_FAIL) {
         uint8_t throttle_safe = in.cmd.throttle < idle;
         uint8_t level = (fabsf(attitude.pitchAngle) < 5) && (fabsf(attitude.rollAngle) < 5);
         if (throttle_safe && level) {
             ESP_LOGI(TAG, "Angle Failsafe cleared");
-            xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-            droneData.status_mask &= ~ANGLE_FAIL;
-            xSemaphoreGive(droneData.mutex);
+            xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+            droneState.status_mask &= ~ANGLE_FAIL;
+            xSemaphoreGive(droneState.mutex);
             statusMask &= ~ANGLE_FAIL;
         }
     }
 
+    // Check Comms Failsafe
     if (now - lastRemoteTime > cfg->comsTimeoutUs) {
         if (in.armed && !(statusMask & COMS_FAIL)) {
             comms_failsafe_land(cfg);
             statusMask |= COMS_FAIL;
         }
     } else if ((statusMask & COMS_FAIL) && in.cmd.throttle < idle) {
-        xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-        droneData.status_mask &= ~COMS_FAIL;
-        xSemaphoreGive(droneData.mutex);
+        xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+        droneState.status_mask &= ~COMS_FAIL;
+        xSemaphoreGive(droneState.mutex);
         statusMask &= ~COMS_FAIL;
         ESP_LOGI(TAG, "Comms failsafe cleared - link restored");
     }
@@ -518,9 +514,19 @@ static struct flight_inputs_t update_failsafes(int64_t now, const struct flight_
     return in;
 }
 
-// The throttle for this cycle: the stick, limited by the battery and, while landing, by a ceiling.
-// The ceiling starts at the throttle in use when the failsafe tripped, so the pilot can lower the
-// throttle but never raise it, and it then comes down on its own (landing_ceiling_step).
+/**
+ * @brief Works out the throttle for this cycle: the stick, limited by the battery and, while
+ * landing, by a ceiling.
+ *
+ * The ceiling starts at the throttle in use when the failsafe tripped, so the pilot can lower the
+ * throttle but never raise it, and it then comes down on its own.
+ *
+ * @param in  This cycle's inputs.
+ * @param now Current time in microseconds.
+ * @param dt  Time since the previous cycle, in seconds.
+ * @param cfg The loop's settings.
+ * @return The throttle to use, in microseconds.
+ */
 static float limit_throttle(const struct flight_inputs_t *in, int64_t now, float dt,
                             const struct flight_cfg_t *cfg)
 {
@@ -546,8 +552,18 @@ static float limit_throttle(const struct flight_inputs_t *in, int64_t now, float
     return fminf(throttle, landingCeiling);
 }
 
-// One pass of the rate/angle controllers for the current mode, then out to the ESCs. While
-// landing, the sticks are ignored: the target is level, with no yaw, whatever mode the pilot is in.
+/**
+ * @brief Runs one pass of the rate and angle controllers for the current mode, then writes the
+ * result to the ESCs.
+ *
+ * While landing, the sticks are ignored: the target is level with no yaw, whatever mode the pilot
+ * is in. The controllers are reset when the mode changes.
+ *
+ * @param in       This cycle's inputs.
+ * @param throttle Throttle for this cycle, in microseconds.
+ * @param dt       Time since the previous cycle, in seconds.
+ * @param cfg      The loop's settings.
+ */
 static void run_controllers(const struct flight_inputs_t *in, float throttle, float dt,
                             const struct flight_cfg_t *cfg)
 {
@@ -557,7 +573,7 @@ static void run_controllers(const struct flight_inputs_t *in, float throttle, fl
 
     // Start from a clean slate when the flight mode changes
     if (mode != lastMode) {
-        reset_controllers();
+        reset_pid_controllers();
         lastMode = mode;
     }
 
@@ -591,19 +607,25 @@ static void run_controllers(const struct flight_inputs_t *in, float throttle, fl
 
     // Each axis may only move a motor by MAX_MOTOR_ADJUSTMENT, so a bad
     // gain can't swing the motors across their whole range
-    outputPID.pitch_pid = limit_authority(
+    outputPID.pitch_pid = limit_adjustment(
         pid_update(&ratePid, &pidRate.pitch, pitchRateSetpoint, attitude.pitchRate, dt));
-    outputPID.roll_pid = limit_authority(
+    outputPID.roll_pid = limit_adjustment(
         pid_update(&ratePid, &pidRate.roll, rollRateSetpoint, attitude.rollRate, dt));
-    outputPID.yaw_pid =
-        limit_authority(pid_update(&rateZPid, &pidRate.yaw, yawRateSetpoint, attitude.yawRate, dt));
+    outputPID.yaw_pid = limit_adjustment(
+        pid_update(&rateZPid, &pidRate.yaw, yawRateSetpoint, attitude.yawRate, dt));
 
     update_escs(throttle, cfg);
 }
 
-// Main PID task loop: runs once per IMU sample. Each cycle picks up config changes, filters the
-// gyro, checks the angle limits and failsafes, then (if armed and the stick is up) runs the
-// controllers and updates the ESCs.
+/**
+ * @brief Main PID task loop, run once per IMU sample.
+ *
+ * Each cycle picks up config changes, filters the gyro, checks the angle limits and failsafes, then
+ * (if armed and the stick is up) runs the controllers and updates the ESCs. If the IMU stops
+ * reporting, the motors are stopped.
+ *
+ * @param pvParams Unused task argument.
+ */
 static void pid_control(void *pvParams)
 {
     ARG_UNUSED(pvParams);
@@ -614,8 +636,8 @@ static void pid_control(void *pvParams)
     }
 
     struct flight_cfg_t cfg;
-    load_config(&cfg);
-    reset_controllers();
+    load_drone_config(&cfg);
+    reset_pid_controllers();
 
     ESP_LOGI(TAG, "PID Task Setup");
 
@@ -641,7 +663,6 @@ static void pid_control(void *pvParams)
         }
 
         imuStalled = 0;
-
         int64_t now = esp_timer_get_time();
         float dt = NOMINAL_DT_S;
         if (lastSampleUs != 0) {
@@ -651,13 +672,12 @@ static void pid_control(void *pvParams)
 
         lastSampleUs = now;
 
-        // Pick up any config/gain changes made by the input task
         if (atomic_exchange(&cfgDirty, false)) {
-            load_config(&cfg);
+            load_drone_config(&cfg);
         }
 
-        if (atomic_exchange(&gainsDirty, false)) {
-            reset_controllers();
+        if (atomic_exchange(&resetDirty, false)) {
+            reset_pid_controllers();
         }
 
         filter_rates(&sample, cfg.gyroAlpha);
@@ -670,8 +690,7 @@ static void pid_control(void *pvParams)
         struct flight_inputs_t in = update_failsafes(now, &cfg);
         float throttle = limit_throttle(&in, now, dt, &cfg);
 
-        // Only run control if armed and the stick is up. Sitting on the ground must not
-        // accumulate any controller state.
+        // Halt Motors if idle or not armed
         if (!in.armed || throttle < cfg.minThrottle + IDLE_OFFSET) {
             stop_motors(&cfg);
             continue;

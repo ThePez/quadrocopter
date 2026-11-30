@@ -10,8 +10,8 @@
 #ifndef PID_TASK_H
 #define PID_TASK_H
 
-#include "common_functions.h"
-#include "espnow_comm.h"
+// #include "common_functions.h"
+#include "protocol.h"
 #include "imu.h"
 
 #include <esp_err.h>
@@ -60,36 +60,21 @@ esp_err_t pid_task_init(void);
 void pid_task_get_snapshot(struct pid_snapshot_t *out);
 
 /**
- * @brief Switches the active flight mode (ACRO vs STABILISE).
- *
- * No-op if mode already matches droneData.mode. On an actual change the PID
- * task resets all rate and angle controllers on its next cycle, to avoid
- * windup carrying over between modes.
- *
- * @param mode New flight mode to apply.
- */
-void set_flight_mode(enum flight_mode_t mode);
-
-/**
- * @brief Applies a PID gain update received from the ground-station over ESP-NOW/UART.
- *
- * Validates packet->axis (0 = Pitch & Roll, 1 = Yaw) and packet->mode
- * (0 = Rate, 1 = Angle), forcing Yaw back to Rate mode since Angle mode is
- * only supported for Pitch/Roll. Writes the new kp/ki/kd and D-term filter
- * coefficient (clamped to a usable range) into droneCfg; the
- * PID task then reloads its gains and resets its controllers on its next cycle.
- *
- * @param packet Gain update to apply; packet->mode may be corrected in place.
- */
-esp_err_t pid_handle_config_update(struct pid_config_telemetry_t *packet);
-
-/**
  * @brief Tells the PID task that droneCfg has changed.
  *
  * The PID task works from its own copy of the config; call this after
  * writing droneCfg so it re-reads the values on its next cycle.
  */
-void pid_task_config_changed(void);
+void pid_task_drone_config_changed(void);
+
+/**
+ * @brief Tells the PID task to clear its controllers on its next cycle.
+ *
+ * Called when the flight mode changes and when PID gains are updated, so no integrator or
+ * derivative state from the old mode or old gains carries over. If both a config reload and a
+ * reset are pending, the reload happens first.
+ */
+void pid_task_reset_controllers(void);
 
 /**
  * @brief Returns the longest gap between control cycles since the last call.

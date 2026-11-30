@@ -21,19 +21,6 @@ struct target_parameters_t {
 };
 
 /**
- * @brief Starts the task that consumes incoming ESP-NOW packets from wifiQueue.
- *
- * Handles REMOTE packets by mapping raw joystick/throttle ADC values into
- * the pilot's command (read it with input_task_get_command()) and updating the flight mode;
- * PID_CONFIG packets via pid_handle_config_update(); DRONE_CONFIG packets via
- * drone_config_handle_update(); and CONFIG_SAVE via drone_config_handle_save().
- * Pinned to core 0.
- *
- * @return ESP_OK if the task was created, ESP_FAIL otherwise.
- */
-esp_err_t input_task_init(void);
-
-/**
  * @brief Copies the pilot's latest command (sticks as deg/s, throttle in us) into `out`.
  *
  * The command travels through a one-deep queue, so the copy is always one consistent set from a
@@ -42,6 +29,20 @@ esp_err_t input_task_init(void);
  *
  * @param out Receives the command.
  */
-void input_task_get_command(struct target_parameters_t *out);
+void input_task_get_commands(struct target_parameters_t *out);
+
+/**
+ * @brief Starts the task that consumes incoming ESP-NOW packets from wifiQueue.
+ *
+ * Handles REMOTE packets by mapping raw joystick/throttle ADC values into the pilot's command
+ * (read it with input_task_get_commands()) and updating the flight mode; PID_CONFIG packets via
+ * drone_config_pid_update(); DRONE_CFG packets via drone_config_general_update(); DRONE_CFG_STORE
+ * via drone_config_flash_save(); and DRONE_CFG_GET by sending the current config back. Also starts
+ * the task that sends the replies to the bridge. Pinned to core 0.
+ *
+ * @return ESP_OK if the tasks were created, ESP_ERR_NO_MEM if a queue could not be created, or
+ *         ESP_FAIL if a task could not be created.
+ */
+esp_err_t input_task_init(void);
 
 #endif

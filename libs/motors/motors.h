@@ -22,6 +22,7 @@
 
 // Throttle speeds / Duty cycle's in us
 #define MOTOR_SPEED_MIN   1000
+#define MOTOR_SPEED_HALF  1500
 #define MOTOR_SPEED_MAX   2000
 // ESC update period in us: 4000 = 250 Hz. Must stay above MOTOR_SPEED_MAX with
 // some low time left over. Use 20000 (50 Hz) for ESCs that reject faster PWM.

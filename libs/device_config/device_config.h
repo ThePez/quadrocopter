@@ -62,9 +62,6 @@ struct __packed nvs_remote_cfg_t {
     struct nvs_joystick_cal_t throttle, pitch, roll, yaw;
 };
 
-// Protects the config data during operations
-extern SemaphoreHandle_t cfgMutex;
-
 /**
  * @brief Initializes the NVS flash partition.
  *
@@ -82,7 +79,7 @@ esp_err_t nvs_init(void);
  *
  * Falls back to defaults if the read fails for any reason (not found, size
  * mismatch from a layout change) or if the stored blob's version field
- * doesn't match `version`. Creates cfgMutex on this call. Only the first
+ * doesn't match `version`. Only the first
  * call actually loads anything - subsequent calls are a no-op that just
  * return ESP_OK.
  *

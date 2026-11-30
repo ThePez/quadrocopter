@@ -21,8 +21,6 @@ static const char *const key = "cfg";
 static uint8_t initialised = 0;
 static uint8_t cfgLoaded = 0;
 
-SemaphoreHandle_t cfgMutex = NULL;
-
 esp_err_t nvs_init(void)
 {
 
@@ -121,7 +119,6 @@ esp_err_t device_config_load(const char *namespace, void *cfg, size_t len, uint1
 
     // Here only on first call (ie during boot process).
     cfgLoaded = 1;
-    cfgMutex = xSemaphoreCreateMutex();
     esp_err_t err = blob_read(namespace, key, cfg, len);
 
     // Config data was either found but stale or no data was found -> Store defaults
@@ -137,7 +134,7 @@ esp_err_t device_config_load(const char *namespace, void *cfg, size_t len, uint1
 
 esp_err_t device_config_save(const char *namespace, const void *new_data, size_t len)
 {
-    if (!cfgMutex || !cfgLoaded) {
+    if (!cfgLoaded) {
         return ESP_ERR_NVS_NOT_INITIALIZED;
     }
 

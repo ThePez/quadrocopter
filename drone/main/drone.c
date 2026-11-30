@@ -30,26 +30,27 @@
 
 #define TAG "DRONE"
 
-#define BATTERY_ADC_CHANNEL ADC_CHANNEL_7
-
-// 50 Hz - fast enough to see oscillations on the config-app plots
-#define TELEMETRY_PERIOD_US 20000
-
-// Low-battery alerts to the remote are blocked if it hasn't been heard from for this long
+#define BATTERY_ADC_CHANNEL     ADC_CHANNEL_7
+#define TELEMETRY_PERIOD_US     20000    // 50 Hz
 #define REMOTE_ALERT_TIMEOUT_US 10000000 // 10 seconds
-
-// Not a multiple of TELEMETRY_PERIOD_US
-#define BATTERY_PERIOD_US 1010000
+#define BATTERY_PERIOD_US       1010000  // slightly offset from TELEMETRY_PERIOD
+#define FORCE_AFTER             30       // Force a battery status send after this many skiped
+#define MIN_DTERM_ALPHA         0.01f
+#define MAX_PID_GAIN            100.0f // largest Kp, Ki or Kd accepted from the ground station
 
 ////////////////////////////// Global Variables //////////////////////////////
 
-struct drone_config_t droneData = {.mode = ACRO};
-// The live drone config (also what is saved to flash). Private: other files go through
-// drone_config_snapshot() / drone_config_set_pid(), which take cfgMutex.
+// Active State of the drone
+struct drone_state_t droneState = {.mode = ACRO};
+
+//////////////////////////// File Global Variables ///////////////////////////
+
+// Current Snapshot of the hardware configuration
 static struct nvs_drone_cfg_t droneCfg;
+static SemaphoreHandle_t droneCfgMutex = NULL;
 
 // Default drone config
-static struct nvs_drone_cfg_t droneDefaults = {
+static const struct nvs_drone_cfg_t droneDefaults = {
     .version = NVS_DRONE_CFG_VERSION,
     .rate_pitch_roll = {.kp = RATE_PITCH_ROLL_KP,
                         .ki = RATE_PITCH_ROLL_KI,
@@ -79,9 +80,15 @@ static adc_cali_handle_t adcCaliHandle;
 
 //////////////////////////////////////////////////////////////////////////////
 
-/* Setup Functions */
-
-// Sets up ADC calibration for the battery channel.
+/**
+ * @brief Sets up ADC calibration for the battery channel.
+ *
+ * Tries the curve-fitting scheme, then line-fitting, whichever the chip supports. The result is
+ * stored in adcCaliHandle; if it stays NULL, battery_callback() falls back to the uncalibrated
+ * conversion.
+ *
+ * @return ESP_OK if a calibration scheme was created, otherwise ESP_ERR_NOT_SUPPORTED.
+ */
 static esp_err_t adc_calibration_init(void)
 {
     adc_cali_handle_t handle = NULL;
@@ -133,7 +140,13 @@ static esp_err_t adc_calibration_init(void)
     return ESP_ERR_NOT_SUPPORTED;
 }
 
-// Configures the oneshot ADC unit/channel used for battery voltage sensing.
+/**
+ * @brief Configures the one-shot ADC unit and channel used to sense the battery voltage.
+ *
+ * Calibration is optional: a chip without it is still accepted.
+ *
+ * @return ESP_OK on success, or an error code if the unit or channel could not be set up.
+ */
 static esp_err_t adc_init(void)
 {
 
@@ -156,7 +169,12 @@ static esp_err_t adc_init(void)
     return ESP_OK;
 }
 
-// Creates and starts a periodic esp_timer that invokes cb every periodUS microseconds.
+/**
+ * @brief Creates and starts a periodic timer that calls `callback` from the esp_timer task.
+ *
+ * @param periodUS Period in microseconds.
+ * @param callback Function to call every period.
+ */
 static void timer_task_callback_init(int periodUS, void (*callback)(void *))
 {
 
@@ -167,13 +185,27 @@ static void timer_task_callback_init(int periodUS, void (*callback)(void *))
     };
 
     esp_timer_handle_t timerHandle = NULL;
-    esp_timer_create(&config, &timerHandle);
-    esp_timer_start_periodic(timerHandle, periodUS);
+    if (esp_timer_create(&config, &timerHandle)) {
+        ESP_LOGE(TAG, "Time create failed");
+        return;
+    }
+
+    if (esp_timer_start_periodic(timerHandle, periodUS)) {
+        ESP_LOGE(TAG, "Timer start failed");
+    }
 }
 
 /* Functions run in the ESP-TIMER-TASK */
 
-// TimerTask Callback: Periodically reads and stores the battery voltage
+/**
+ * @brief Timer callback that reads the battery voltage and stores it in droneState.
+ *
+ * Uses the calibrated reading when available. If the voltage is below the configured low-battery
+ * threshold and the remote has been heard recently, it also queues a low-battery alert for the
+ * remote (skipped if the previous send has not finished).
+ *
+ * @param args Unused timer argument.
+ */
 static void battery_callback(void *args)
 {
     ARG_UNUSED(args);
@@ -199,41 +231,26 @@ static void battery_callback(void *args)
     }
 
     // Store as millivolts
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    droneData.battery = (uint16_t)battery_voltage; // mV
-    int64_t lastRemoteTime = droneData.lastRemoteTime;
-    xSemaphoreGive(droneData.mutex);
+    xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+    droneState.battery = (uint16_t)battery_voltage; // mV
+    int64_t lastRemoteTime = droneState.lastRemoteTime;
+    xSemaphoreGive(droneState.mutex);
 
     // If battery volatage is too low -> send a signal to the remote
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
+    xSemaphoreTake(droneCfgMutex, portMAX_DELAY);
     uint16_t lowVoltage = droneCfg.low_voltage;
-    xSemaphoreGive(cfgMutex);
+    xSemaphoreGive(droneCfgMutex);
 
-    // Only worth alerting if the remote is there to hear it. A send to a remote that
-    // is off is never acknowledged, and the radio retries it for ~50 ms, holding
-    // the send slot that telemetry needs. (lastRemoteTime is 0 until first contact.)
     uint8_t remoteHeard =
         (lastRemoteTime != 0) && (esp_timer_get_time() - lastRemoteTime < REMOTE_ALERT_TIMEOUT_US);
 
     if (battery_voltage < lowVoltage && remoteHeard) {
         struct wifi_packet_t packet = {.packet_id = POWER};
         packet.data.power.battery = battery_voltage;
-
-        static uint32_t attempts = 0;
-        static uint32_t skipped = 0;
         static uint32_t missedInARow = 0;
-        const uint32_t REPORT_EVERY = 30;
-        const uint32_t FORCE_AFTER = 30;
-
-        attempts++;
-
-        // Normally only send if the previous message has finished. If every
-        // attempt for FORCE_AFTER seconds was skipped, the alert must get
-        // through: wait briefly for the slot, then send regardless.
         uint8_t force = (missedInARow >= FORCE_AFTER);
         uint8_t haveSlot =
             (xSemaphoreTake(wifiSendSemaphore, force ? pdMS_TO_TICKS(100) : 0) == pdTRUE);
-
         if (haveSlot || force) {
             if (force) {
                 ESP_LOGW(TAG, "Low battery alert: forcing send after %lu skipped attempts",
@@ -249,24 +266,21 @@ static void battery_callback(void *args)
             }
 
             missedInARow = 0;
-        } else {
-            skipped++;
-            missedInARow++;
-        }
 
-        if (attempts >= REPORT_EVERY) {
-            if (skipped > 0) {
-                ESP_LOGW(TAG,
-                         "Low battery alert: skipped %lu of %lu sends (previous send not finished)",
-                         (unsigned long)skipped, (unsigned long)attempts);
-            }
-            attempts = 0;
-            skipped = 0;
+        } else {
+            missedInARow++;
         }
     }
 }
 
-// TimerTask Callback: Periodically sends bridge a snapshot of the drone's state
+/**
+ * @brief Timer callback that sends the bridge a telemetry packet describing the drone's state.
+ *
+ * Gathers the PID task's snapshot, the flight mode and battery, and the pilot's command, and sends
+ * it only if the previous packet has finished sending.
+ *
+ * @param args Unused timer argument.
+ */
 static void system_data_callback(void *args)
 {
     ARG_UNUSED(args);
@@ -283,10 +297,10 @@ static void system_data_callback(void *args)
     telemetry->pitch_rate = state.attitude.pitchRate;
     telemetry->roll_rate = state.attitude.rollRate;
     telemetry->yaw_rate = state.attitude.yawRate;
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    telemetry->mode = droneData.mode;
-    telemetry->battery = droneData.battery;
-    xSemaphoreGive(droneData.mutex);
+    xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+    telemetry->mode = droneState.mode;
+    telemetry->battery = droneState.battery;
+    xSemaphoreGive(droneState.mutex);
     telemetry->pid_pitch = state.pid.pitch_pid;
     telemetry->pid_roll = state.pid.roll_pid;
     telemetry->pid_yaw = state.pid.yaw_pid;
@@ -296,46 +310,28 @@ static void system_data_callback(void *args)
     telemetry->motor_d = state.motors.motorD;
     telemetry->loop_dt_max_us = pid_task_take_loop_dt_max_us();
     struct target_parameters_t cmd;
-    input_task_get_command(&cmd);
+    input_task_get_commands(&cmd);
     telemetry->cmd_pitch = cmd.pitch;
     telemetry->cmd_roll = cmd.roll;
     telemetry->cmd_yaw = cmd.yaw;
     telemetry->cmd_throttle = (uint16_t)cmd.throttle;
 
-    // Only allow sending after the previous message was sent.
-    static uint32_t attempts = 0;
-    static uint32_t skipped = 0;
-    static int64_t lastReportUs = 0;
-
-    attempts++;
     if (xSemaphoreTake(wifiSendSemaphore, 0) == pdTRUE) {
         esp_err_t result = esp_now_send_packet(bridge_mac, &packet);
         if (result != ESP_OK) {
             ESP_LOGW(TAG, "data callback send failed: %s", esp_err_to_name(result));
             xSemaphoreGive(wifiSendSemaphore);
         }
-    } else {
-        skipped++;
-    }
-
-    int64_t now = esp_timer_get_time();
-    if (now - lastReportUs >= 5000000) {
-        if (skipped > 0) {
-            ESP_LOGW(TAG, "Telemetry: skipped %lu of %lu packets (previous send not finished)",
-                     (unsigned long)skipped, (unsigned long)attempts);
-        }
-        attempts = 0;
-        skipped = 0;
-        lastReportUs = now;
     }
 }
 
-// Logs the currently loaded droneCfg.
+/**
+ * @brief Logs the drone config that was loaded at boot.
+ */
 static void print_config(void)
 {
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    struct nvs_drone_cfg_t cfg = droneCfg;
-    xSemaphoreGive(cfgMutex);
+    struct nvs_drone_cfg_t cfg;
+    drone_config_snapshot(&cfg);
 
     ESP_LOGI(TAG, "==== Drone Config (v%u) ====", cfg.version);
     ESP_LOGI(TAG, "== PID Gains ==");
@@ -357,10 +353,206 @@ static void print_config(void)
     ESP_LOGI(TAG, "Battery: low=%u mV critical=%u mV", cfg.low_voltage, cfg.critical_voltage);
 }
 
-/* Initialisation and public functions */
+/**
+ * @brief Range-checks a drone config update before it is applied.
+ *
+ * The checks are written as `!(x >= lo)` so that a NaN fails every one. The first field found out
+ * of range is logged.
+ *
+ * @param p The update to check.
+ * @return ESP_OK if every field is acceptable, ESP_FAIL otherwise.
+ */
+static esp_err_t drone_config_valid(const struct drone_config_telemetry_t *p)
+{
+    if (!(p->min_throttle >= MOTOR_SPEED_MIN && p->min_throttle <= MOTOR_SPEED_HALF)) {
+        ESP_LOGE(TAG, "Config rejected: min_throttle %.0f not in 1000-1500", p->min_throttle);
+        return ESP_FAIL;
+    }
+
+    if (!(p->max_throttle >= p->min_throttle + 200.0f && p->max_throttle <= MOTOR_SPEED_MAX)) {
+        ESP_LOGE(TAG, "Config rejected: max_throttle %.0f must be 200+ above min and <= 2000",
+                 p->max_throttle);
+        return ESP_FAIL;
+    }
+
+    if (!(p->max_rate > 0.0f && p->max_rate <= 1000.0f)) {
+        ESP_LOGE(TAG, "Config rejected: max_rate %.1f not in 0-1000", p->max_rate);
+        return ESP_FAIL;
+    }
+
+    if (!(p->max_angle > 0.0f && p->max_angle <= 45.0f)) {
+        ESP_LOGE(TAG, "Config rejected: max_angle %.1f not in 0-45", p->max_angle);
+        return ESP_FAIL;
+    }
+
+    if (!(p->fail_angle > p->max_angle && p->fail_angle <= 80.0f)) {
+        ESP_LOGE(TAG, "Config rejected: fail_angle %.1f must be above max_angle and <= 80",
+                 p->fail_angle);
+        return ESP_FAIL;
+    }
+
+    if (!(p->gyro_alpha >= 0.05f && p->gyro_alpha <= 1.0f)) {
+        ESP_LOGE(TAG, "Config rejected: gyro_alpha %.3f not in 0.05-1", p->gyro_alpha);
+        return ESP_FAIL;
+    }
+
+    if (p->coms_timeout_us < 100000 || p->coms_timeout_us > 10000000) {
+        ESP_LOGE(TAG, "Config rejected: coms_timeout %lu us not in 0.1-10 s",
+                 (unsigned long)p->coms_timeout_us);
+        return ESP_FAIL;
+    }
+
+    if (p->critical_voltage > p->low_voltage) {
+        ESP_LOGE(TAG, "Config rejected: critical voltage %u mV is above low voltage %u mV",
+                 p->critical_voltage, p->low_voltage);
+        return ESP_FAIL;
+    }
+
+    if (!(p->low_voltage >= 13800 && p->low_voltage <= 14200)) {
+        ESP_LOGE(TAG, "Config rejected: low voltage %u mV not in 13800-14200", p->low_voltage);
+        return ESP_FAIL;
+    }
+
+    if (!(p->critical_voltage >= 13400 && p->critical_voltage <= 13799)) {
+        ESP_LOGE(TAG, "Config rejected: critical voltage %u mV not in 13800-14200",
+                 p->critical_voltage);
+        return ESP_FAIL;
+    }
+
+    return ESP_OK;
+}
+
+/**
+ * @brief Range-checks a PID gain update before it is applied.
+ *
+ * The group must exist (yaw has no angle loop), the D-term filter coefficient must be in
+ * MIN_DTERM_ALPHA to 1, and each gain in 0 to MAX_PID_GAIN. The checks are written as
+ * `!(x >= lo && x <= hi)` so that a NaN fails every one, and a negative gain, which would invert
+ * the control, is rejected. The first problem found is logged.
+ *
+ * @param p The update to check.
+ * @return ESP_OK if every field is acceptable, ESP_FAIL otherwise.
+ */
+static esp_err_t drone_config_pid_valid(const struct pid_config_telemetry_t *p)
+{
+    if (p->mode > 1) {
+        ESP_LOGE(TAG, "PID Config rejected: mode %u not in 0-1", p->mode);
+        return ESP_FAIL;
+    }
+
+    if (p->axis > 1) {
+        ESP_LOGE(TAG, "PID Config rejected: axis %u not in 0-1", p->axis);
+        return ESP_FAIL;
+    }
+
+    if (p->mode == 1 && p->axis > 0) {
+        ESP_LOGE(TAG, "PID Config rejected: yaw (axis %u) has no angle gains (mode %u)", p->axis,
+                 p->mode);
+        return ESP_FAIL;
+    }
+
+    if (!(p->d_alpha >= MIN_DTERM_ALPHA && p->d_alpha <= 1.0f)) {
+        ESP_LOGE(TAG, "PID Config rejected: d_alpha %.3f not in %.2f-1", p->d_alpha,
+                 MIN_DTERM_ALPHA);
+        return ESP_FAIL;
+    }
+
+    if (!(p->kp >= 0.0f && p->kp <= MAX_PID_GAIN)) {
+        ESP_LOGE(TAG, "PID Config rejected: kp %.3f not in 0-%.0f", p->kp, MAX_PID_GAIN);
+        return ESP_FAIL;
+    }
+
+    if (!(p->ki >= 0.0f && p->ki <= MAX_PID_GAIN)) {
+        ESP_LOGE(TAG, "PID Config rejected: ki %.3f not in 0-%.0f", p->ki, MAX_PID_GAIN);
+        return ESP_FAIL;
+    }
+
+    if (!(p->kd >= 0.0f && p->kd <= MAX_PID_GAIN)) {
+        ESP_LOGE(TAG, "PID Config rejected: kd %.3f not in 0-%.0f", p->kd, MAX_PID_GAIN);
+        return ESP_FAIL;
+    }
+
+    return ESP_OK;
+}
+
+void drone_config_snapshot(struct nvs_drone_cfg_t *out)
+{
+    xSemaphoreTake(droneCfgMutex, portMAX_DELAY);
+    *out = droneCfg;
+    xSemaphoreGive(droneCfgMutex);
+}
+
+esp_err_t drone_config_general_update(struct drone_config_telemetry_t *packet)
+{
+    if (drone_config_valid(packet)) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    xSemaphoreTake(droneCfgMutex, portMAX_DELAY);
+    droneCfg.max_rate = packet->max_rate;
+    droneCfg.max_angle = packet->max_angle;
+    droneCfg.fail_angle = packet->fail_angle;
+    droneCfg.min_throttle = packet->min_throttle;
+    droneCfg.max_throttle = packet->max_throttle;
+    droneCfg.coms_timeout_us = packet->coms_timeout_us;
+    droneCfg.low_voltage = packet->low_voltage;
+    droneCfg.critical_voltage = packet->critical_voltage;
+    droneCfg.gyro_alpha = packet->gyro_alpha;
+    xSemaphoreGive(droneCfgMutex);
+
+    pid_task_drone_config_changed();
+
+    ESP_LOGI(TAG, "Drone config updated live (not yet saved to flash)");
+    return ESP_OK;
+}
+
+esp_err_t drone_config_pid_update(const struct pid_config_telemetry_t *packet)
+{
+    if (drone_config_pid_valid(packet)) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    xSemaphoreTake(droneCfgMutex, portMAX_DELAY);
+    struct nvs_pid_cfg_t *gains;
+    if (packet->mode) {
+        gains = &droneCfg.angle_pitch_roll;
+    } else {
+        gains = (packet->axis == 1) ? &droneCfg.rate_yaw : &droneCfg.rate_pitch_roll;
+    }
+
+    gains->kp = packet->kp;
+    gains->ki = packet->ki;
+    gains->kd = packet->kd;
+    gains->dtermAlpha = packet->d_alpha;
+    xSemaphoreGive(droneCfgMutex);
+
+    pid_task_drone_config_changed();
+    pid_task_reset_controllers();
+
+    ESP_LOGI(TAG, "Drone PID updated live (not yet saved to flash)");
+    return ESP_OK;
+}
+
+esp_err_t drone_config_flash_save(void)
+{
+    // Get snapshot
+    struct nvs_drone_cfg_t snapshot;
+    drone_config_snapshot(&snapshot);
+    CHECK_ERR(device_config_save("droneCfg", &snapshot, sizeof(struct nvs_drone_cfg_t)),
+              "Failed to update cfg to NVS");
+    return ESP_OK;
+}
 
 esp_err_t init_drone(void)
 {
+    droneCfgMutex = xSemaphoreCreateMutex();
+    if (!droneCfgMutex) {
+        ESP_LOGE(TAG, "Failed to create droneCfg Mutex");
+        return ESP_ERR_NO_MEM;
+    }
+
+    // Take mutex while we setup the config state
+    xSemaphoreTake(droneCfgMutex, portMAX_DELAY);
 
     CHECK_ERR(nvs_init(), "NVS init failed");
 
@@ -374,6 +566,9 @@ esp_err_t init_drone(void)
         ESP_LOGE(TAG, "Unable to load drone config from flash");
         esp_restart(); // This function doesn't return
     }
+
+    // Done with mutex for now
+    xSemaphoreGive(droneCfgMutex);
 
     // Display loaded config
     print_config();
@@ -399,20 +594,17 @@ esp_err_t init_drone(void)
     // Setup PWM - motors off until the flight loop takes over
     CHECK_ERR_NO_LOG(esc_pwm_init(MOTOR_SPEED_MIN));
 
-    // Mutex protecting droneData - must exist before task startup
-    droneData.mutex = xSemaphoreCreateMutex();
-    if (droneData.mutex == NULL) {
-        ESP_LOGE(TAG, "Failed to create droneData mutex");
-        return ESP_FAIL;
+    // Mutex protecting droneState - must exist before task startup
+    droneState.mutex = xSemaphoreCreateMutex();
+    if (droneState.mutex == NULL) {
+        ESP_LOGE(TAG, "Failed to create droneState mutex");
+        return ESP_ERR_NO_MEM;
     }
 
     // Initialise a callback for returning info back to the PC app
     timer_task_callback_init(TELEMETRY_PERIOD_US, system_data_callback);
 
     // Initialise a callback for checking battery voltage
-    // Roughly once a second. Deliberately NOT exactly 1 s: that is a whole number of
-    // telemetry periods, so both callbacks would fire together every time and the
-    // telemetry send (which runs first) would always hold the send slot.
     timer_task_callback_init(BATTERY_PERIOD_US, battery_callback);
 
     // Create the 2 control Tasks
@@ -422,137 +614,35 @@ esp_err_t init_drone(void)
     return ESP_OK;
 }
 
-// Range-checks a DRONE_CFG update before it is applied. Written as !(x >= lo) style so
-// a NaN fails every check. Logs the first field that is out of range.
-static uint8_t drone_config_valid(const struct drone_config_telemetry_t *p)
-{
-    if (!(p->min_throttle >= MOTOR_SPEED_MIN && p->min_throttle <= 1500.0f)) {
-        ESP_LOGE(TAG, "Config rejected: min_throttle %.0f not in 1000-1500", p->min_throttle);
-        return 0;
-    }
-
-    if (!(p->max_throttle >= p->min_throttle + 200.0f && p->max_throttle <= MOTOR_SPEED_MAX)) {
-        ESP_LOGE(TAG, "Config rejected: max_throttle %.0f must be 200+ above min and <= 2000",
-                 p->max_throttle);
-        return 0;
-    }
-
-    if (!(p->max_rate > 0.0f && p->max_rate <= 1000.0f)) {
-        ESP_LOGE(TAG, "Config rejected: max_rate %.1f not in 0-1000", p->max_rate);
-        return 0;
-    }
-
-    if (!(p->max_angle > 0.0f && p->max_angle <= 45.0f)) {
-        ESP_LOGE(TAG, "Config rejected: max_angle %.1f not in 0-45", p->max_angle);
-        return 0;
-    }
-
-    if (!(p->fail_angle > p->max_angle && p->fail_angle <= 80.0f)) {
-        ESP_LOGE(TAG, "Config rejected: fail_angle %.1f must be above max_angle and <= 80",
-                 p->fail_angle);
-        return 0;
-    }
-
-    if (!(p->gyro_alpha >= 0.05f && p->gyro_alpha <= 1.0f)) {
-        ESP_LOGE(TAG, "Config rejected: gyro_alpha %.3f not in 0.05-1", p->gyro_alpha);
-        return 0;
-    }
-
-    if (p->coms_timeout_us < 100000 || p->coms_timeout_us > 10000000) {
-        ESP_LOGE(TAG, "Config rejected: coms_timeout %lu us not in 0.1-10 s",
-                 (unsigned long)p->coms_timeout_us);
-        return 0;
-    }
-
-    if (p->critical_voltage > p->low_voltage) {
-        ESP_LOGE(TAG, "Config rejected: critical voltage %u mV is above low voltage %u mV",
-                 p->critical_voltage, p->low_voltage);
-        return 0;
-    }
-
-    return 1;
-}
-
-esp_err_t drone_config_handle_update(struct drone_config_telemetry_t *packet)
-{
-    if (!drone_config_valid(packet)) {
-        return ESP_ERR_INVALID_ARG;
-    }
-
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    droneCfg.max_rate = packet->max_rate;
-    droneCfg.max_angle = packet->max_angle;
-    droneCfg.fail_angle = packet->fail_angle;
-    droneCfg.min_throttle = packet->min_throttle;
-    droneCfg.max_throttle = packet->max_throttle;
-    droneCfg.coms_timeout_us = packet->coms_timeout_us;
-    droneCfg.low_voltage = packet->low_voltage;
-    droneCfg.critical_voltage = packet->critical_voltage;
-    droneCfg.gyro_alpha = packet->gyro_alpha;
-    xSemaphoreGive(cfgMutex);
-
-    // The PID task flies from its own copy of the config
-    pid_task_config_changed();
-
-    ESP_LOGI(TAG, "Drone config updated live (not yet saved to flash)");
-    return ESP_OK;
-}
-
-void drone_config_set_pid(const struct pid_config_telemetry_t *packet, float dAlpha)
-{
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    struct nvs_pid_cfg_t *gains;
-    if (packet->mode) {
-        gains = &droneCfg.angle_pitch_roll;
-    } else {
-        gains = (packet->axis == 1) ? &droneCfg.rate_yaw : &droneCfg.rate_pitch_roll;
-    }
-
-    gains->kp = packet->kp;
-    gains->ki = packet->ki;
-    gains->kd = packet->kd;
-    gains->dtermAlpha = dAlpha;
-    xSemaphoreGive(cfgMutex);
-}
-
-void drone_config_snapshot(struct nvs_drone_cfg_t *out)
-{
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    *out = droneCfg;
-    xSemaphoreGive(cfgMutex);
-}
-
-esp_err_t drone_config_handle_save(void)
-{
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    struct nvs_drone_cfg_t snapshot = droneCfg;
-    xSemaphoreGive(cfgMutex);
-    CHECK_ERR(device_config_save("droneCfg", &snapshot, sizeof(struct nvs_drone_cfg_t)),
-              "Failed to update cfg to NVS");
-    return ESP_OK;
-}
-
 /* ESC programming mode - bypasses flight control entirely so the throttle
  * channel drives all 4 ESCs directly, allowing entry to the ESC's own
  * programming menu (which requires seeing max throttle on power-up). */
 
+/**
+ * @brief Task for ESC programming mode: copies the throttle stick straight to all four ESCs.
+ *
+ * Does nothing until the remote has been heard once, so the max-throttle signal the ESCs need to
+ * see at power-up is not overwritten.
+ *
+ * @param pvParams Unused task argument.
+ */
 static void esc_program_task(void *pvParams)
 {
     ARG_UNUSED(pvParams);
 
     while (1) {
-        xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-        int64_t lastRemoteTime = droneData.lastRemoteTime;
-        xSemaphoreGive(droneData.mutex);
+        xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+        int64_t lastRemoteTime = droneState.lastRemoteTime;
+        xSemaphoreGive(droneState.mutex);
 
         // Leave the startup duty cycle untouched until the remote actually
         // connects - otherwise the command's zeroed default would
         // immediately stomp the max-throttle signal the ESCs need to see.
         if (lastRemoteTime != 0) {
             struct target_parameters_t cmd;
-            input_task_get_command(&cmd);
+            input_task_get_commands(&cmd);
             uint16_t duty = (uint16_t)cmd.throttle;
-            for (uint8_t i = 0; i < NUMBER_OF_MOTORS; i++) {
+            for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
                 esc_pwm_set_duty_cycle((MotorIndex)i, duty);
             }
         }
@@ -576,9 +666,19 @@ esp_err_t init_esc_programming(void)
         vTaskDelay(pdMS_TO_TICKS(20));
     }
 
-    droneData.mutex = xSemaphoreCreateMutex();
-    if (droneData.mutex == NULL) {
-        ESP_LOGE(TAG, "Failed to create droneData mutex");
+    droneCfgMutex = xSemaphoreCreateMutex();
+    if (droneCfgMutex == NULL) {
+        ESP_LOGE(TAG, "Failed to create droneCfg Mutex");
+        return ESP_ERR_NO_MEM;
+    }
+
+    droneCfg = droneDefaults;
+    droneCfg.min_throttle = MOTOR_SPEED_MIN;
+    droneCfg.max_throttle = MOTOR_SPEED_MAX;
+
+    droneState.mutex = xSemaphoreCreateMutex();
+    if (droneState.mutex == NULL) {
+        ESP_LOGE(TAG, "Failed to create droneState mutex");
         return ESP_FAIL;
     }
 

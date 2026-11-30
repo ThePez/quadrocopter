@@ -14,6 +14,12 @@
 
 #define TAG "MAIN"
 
+/**
+ * @brief Drone entry point.
+ *
+ * Starts the drone (or ESC programming mode when built that way) and restarts the chip if
+ * initialisation fails.
+ */
 void app_main(void)
 {
 #ifdef ESC_PROGRAMMING_MODE

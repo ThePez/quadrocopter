@@ -26,26 +26,53 @@
 
 #define TAG "INPUT_TASK"
 
-#define INPUT_TASK_STACK (configMINIMAL_STACK_SIZE * 2)
+#define INPUT_TASK_STACK (configMINIMAL_STACK_SIZE * 4)
+#define ACK_TASK_STACK   (configMINIMAL_STACK_SIZE * 2)
 #define INPUT_TASK_PRIO  (tskIDLE_PRIORITY + 2)
+
+struct pid_group {
+    struct nvs_pid_cfg_t gains;
+    uint16_t axis; // 0 = Pitch & Roll, 1 = Yaw
+    uint16_t mode; // 0 = Rate, 1 = Angle
+};
 
 static TaskHandle_t inputTaskHandle = NULL;
 static TaskHandle_t ackTaskHandle = NULL;
 
 static QueueHandle_t ackQueue = NULL;
-
-// The pilot's latest command, as one consistent set. input_task publishes it, everyone else peeks.
 static QueueHandle_t commandQueue = NULL;
 
-void input_task_get_command(struct target_parameters_t *out)
+static struct target_parameters_t cmdState;
+
+void input_task_get_commands(struct target_parameters_t *out)
 {
-    // The telemetry timer can fire before input_task_init() has created the queue
     if (!commandQueue || xQueuePeek(commandQueue, out, 0) != pdTRUE) {
+        // Clear output buffer on fail
         memset(out, 0, sizeof(*out));
     }
 }
 
-// Handles a remote data update
+/**
+ * @brief Publishes the pilot's latest command for the other tasks.
+ *
+ * Copies the command this task has just worked out into the one-deep commandQueue, replacing the
+ * previous one, so readers always see one consistent set from a single remote packet.
+ */
+static void publish_state(void)
+{
+    struct target_parameters_t snapshot = cmdState;
+    xQueueOverwrite(commandQueue, &snapshot);
+}
+
+/**
+ * @brief Handles a control packet from the remote.
+ *
+ * Maps the raw stick and throttle readings into the pilot's command (with a small dead zone) and
+ * publishes it, records when the remote was last heard, arms the drone if the throttle stick is
+ * down, and applies the requested flight mode.
+ *
+ * @param remote The control packet from the remote.
+ */
 static void handle_remote_update(struct remote_telemetry_t *remote)
 {
     struct nvs_drone_cfg_t cfg;
@@ -54,43 +81,57 @@ static void handle_remote_update(struct remote_telemetry_t *remote)
     float maxThrottle = (float)cfg.max_throttle;
     float maxRate = (float)cfg.max_rate;
 
-    struct target_parameters_t cmd;
+    // Throttle Input
     float reading = mapf(remote->throttle, ADC_MIN, ADC_MAX, minThrottle, maxThrottle);
-    cmd.throttle = (reading < minThrottle + 20) ? minThrottle : reading;
+    cmdState.throttle = (reading < minThrottle + 20) ? minThrottle : reading;
     // Pitch Input
     reading = mapf(remote->pitch, ADC_MIN, ADC_MAX, -maxRate, maxRate);
-    cmd.pitch = (fabsf(reading) < 5) ? 0 : reading;
+    cmdState.pitch = (fabsf(reading) < 5) ? 0 : reading;
     // Roll Input
     reading = mapf(remote->roll, ADC_MIN, ADC_MAX, -maxRate, maxRate);
-    cmd.roll = (fabsf(reading) < 5) ? 0 : reading;
+    cmdState.roll = (fabsf(reading) < 5) ? 0 : reading;
     // Yaw Input (inverted due to physical position of joystick on remote)
     reading = -mapf(remote->yaw, ADC_MIN, ADC_MAX, -maxRate, maxRate);
-    cmd.yaw = (fabsf(reading) < 5) ? 0 : reading;
+    cmdState.yaw = (fabsf(reading) < 5) ? 0 : reading;
 
     // Publish the whole command at once (replaces the previous one)
-    xQueueOverwrite(commandQueue, &cmd);
+    publish_state();
 
-    // Arm only with the throttle stick down, and never while the angle failsafe is
-    // active. This also applies after a lost link: when packets resume the drone
-    // stays disarmed until the stick is lowered, so it can't spin up on its own.
     uint8_t justArmed = 0;
-    xSemaphoreTake(droneData.mutex, portMAX_DELAY);
-    droneData.lastRemoteTime = esp_timer_get_time();
-    if (!droneData.armed && !(droneData.status_mask & ANGLE_FAIL) &&
-        cmd.throttle < minThrottle + IDLE_OFFSET) {
-        droneData.armed = 1;
+    xSemaphoreTake(droneState.mutex, portMAX_DELAY);
+    droneState.lastRemoteTime = esp_timer_get_time();
+    if (!droneState.armed && !(droneState.status_mask & ANGLE_FAIL) &&
+        cmdState.throttle < minThrottle + IDLE_OFFSET) {
+        droneState.armed = 1;
         justArmed = 1;
     }
 
-    xSemaphoreGive(droneData.mutex);
+    // Anything that is not ACRO counts as STABILISE, so a stray value cannot become a third mode
+    enum flight_mode_t requestedMode = (remote->flight_mode == ACRO) ? ACRO : STABILISE;
+    uint8_t swapped = 0;
+    if (droneState.mode != requestedMode) {
+        // Swap flight modes
+        swapped = 1;
+        droneState.mode = requestedMode;
+        ESP_LOGI(TAG, "Control mode: %s", droneState.mode == STABILISE ? "Stabilise" : "Acro");
+    }
+
+    xSemaphoreGive(droneState.mutex);
     if (justArmed) {
         ESP_LOGI(TAG, "Armed");
     }
 
-    // Flight mode
-    set_flight_mode((remote->flight_mode == ACRO) ? ACRO : STABILISE);
+    if (swapped) {
+        pid_task_reset_controllers();
+    }
 }
 
+/**
+ * @brief Queues an acknowledgement for the bridge.
+ *
+ * @param type   Acknowledgement packet id to send (for example DRONE_CFG_ACK).
+ * @param status 0 on success, otherwise the error code to report.
+ */
 static void send_bridge_ack(enum esp_now_packet_id type, uint16_t status)
 {
     struct wifi_packet_t packet = {.packet_id = type};
@@ -98,19 +139,19 @@ static void send_bridge_ack(enum esp_now_packet_id type, uint16_t status)
     xQueueSendToBack(ackQueue, &packet, 0);
 }
 
-// Replies to a DRONE_CFG_GET: the three PID groups and the drone config as reports, then the
-// DRONE_CFG_ACK that tells the GUI the reply is complete. Everything goes through ackQueue, so the
-// packets leave in this order.
+/**
+ * @brief Answers a DRONE_CFG_GET request.
+ *
+ * Queues the three PID groups and the drone config as reports. Everything goes through ackQueue,
+ * so the packets leave in this
+ * order.
+ */
 static void send_config_reports(void)
 {
     struct nvs_drone_cfg_t cfg;
     drone_config_snapshot(&cfg);
 
-    const struct {
-        struct nvs_pid_cfg_t gains;
-        uint16_t axis; // 0 = Pitch & Roll, 1 = Yaw
-        uint16_t mode; // 0 = Rate, 1 = Angle
-    } groups[3] = {
+    const struct pid_group groups[3] = {
         {cfg.rate_pitch_roll, 0, 0},
         {cfg.rate_yaw, 1, 0},
         {cfg.angle_pitch_roll, 0, 1},
@@ -141,10 +182,15 @@ static void send_config_reports(void)
         .gyro_alpha = cfg.gyro_alpha,
     };
     xQueueSendToBack(ackQueue, &packet, 0);
-
-    send_bridge_ack(DRONE_CFG_ACK, ESP_OK);
 }
 
+/**
+ * @brief Task that sends the queued acknowledgements and reports to the bridge, one at a time.
+ *
+ * Waits for wifiSendSemaphore before each send so the radio is never overrun.
+ *
+ * @param pvParams Unused task argument.
+ */
 static void ack_task(void *pvParams)
 {
     ARG_UNUSED(pvParams);
@@ -161,8 +207,14 @@ static void ack_task(void *pvParams)
     }
 }
 
-// Main input task loop: blocks on wifiQueue and dispatches REMOTE, PID_CONFIG,
-// DRONE_CONFIG, CONFIG_SAVE and DRONE_CFG_GET packets to their respective handlers.
+/**
+ * @brief Main input task loop.
+ *
+ * Blocks on wifiQueue and dispatches REMOTE, PID_CONFIG, DRONE_CFG, DRONE_CFG_STORE and
+ * DRONE_CFG_GET packets to their handlers, replying with an acknowledgement where one is expected.
+ *
+ * @param pvParams Unused task argument.
+ */
 static void input_control(void *pvParams)
 {
     ARG_UNUSED(pvParams);
@@ -189,24 +241,25 @@ static void input_control(void *pvParams)
 
         case PID_CONFIG:
             ESP_LOGI(TAG, "PID Coefficient update");
-            err = pid_handle_config_update(&packet.data.pid_config);
+            err = drone_config_pid_update(&packet.data.pid_config);
             send_bridge_ack(PID_ACK, err);
             break;
 
         case DRONE_CFG:
             ESP_LOGI(TAG, "Drone config update");
-            err = drone_config_handle_update(&packet.data.drone_config);
+            err = drone_config_general_update(&packet.data.drone_config);
             send_bridge_ack(DRONE_CFG_ACK, err);
             break;
 
         case DRONE_CFG_STORE:
-            err = drone_config_handle_save();
+            err = drone_config_flash_save();
             send_bridge_ack(DRONE_CFG_ACK, err);
             break;
 
         case DRONE_CFG_GET:
             ESP_LOGI(TAG, "Drone config requested");
             send_config_reports();
+            send_bridge_ack(DRONE_CFG_ACK, ESP_OK);
             break;
 
         default:
@@ -220,9 +273,13 @@ esp_err_t input_task_init(void)
 {
     ackQueue = xQueueCreate(10, sizeof(struct wifi_packet_t));
     commandQueue = xQueueCreate(1, sizeof(struct target_parameters_t));
+    if (!ackQueue || !commandQueue) {
+        return ESP_ERR_NO_MEM;
+    }
+
     BaseType_t result = xTaskCreatePinnedToCore(input_control, "INPUT_TASK", INPUT_TASK_STACK, NULL,
                                                 INPUT_TASK_PRIO, &inputTaskHandle, (BaseType_t)0);
-    BaseType_t res2 = xTaskCreatePinnedToCore(ack_task, "ACK_TASK", INPUT_TASK_STACK, NULL,
+    BaseType_t res2 = xTaskCreatePinnedToCore(ack_task, "ACK_TASK", ACK_TASK_STACK, NULL,
                                               INPUT_TASK_PRIO, &ackTaskHandle, (BaseType_t)0);
-    return (result == pdPASS && res2 == pdPASS && ackQueue && commandQueue) ? ESP_OK : ESP_FAIL;
+    return (result == pdPASS && res2 == pdPASS) ? ESP_OK : ESP_FAIL;
 }

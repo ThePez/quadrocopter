@@ -33,10 +33,11 @@ case "$role" in
 esac
 
 # Prints a role's MAC as lower case aa:bb:cc:dd:ee:ff, taken from the C array
-# `const uint8_t <role>_mac[6] = {0x.., ...};` (works across line breaks).
+# `const uint8_t <role>_mac[<size>] = {0x.., ...};` (any array size, such as 6 or
+# ESP_NOW_ETH_ALEN, and it works across line breaks).
 mac_of() {
     tr '\n' ' ' <"$source_file" \
-        | grep -oE "$1_mac\[6\] *= *\{[^}]*\}" \
+        | grep -oE "$1_mac\[[^]]*\] *= *\{[^}]*\}" \
         | sed -E 's/.*\{([^}]*)\}.*/\1/; s/0[xX]//g; s/[ ,]+/:/g; s/^:+//; s/:+$//' \
         | tr 'A-F' 'a-f'
 }

@@ -47,6 +47,7 @@ static struct button_state_t emergency_button = {
 
 // Live remote config
 static struct nvs_remote_cfg_t remoteCfg;
+static SemaphoreHandle_t remoteCfgMutex = NULL;
 
 // Default remote config
 static struct nvs_remote_cfg_t remoteDefaults = {
@@ -173,7 +174,7 @@ static struct nvs_joystick_cal_t to_nvs_cal(struct joystick_cal_telemetry_t cal)
 
 esp_err_t remote_config_handle_update(struct remote_config_telemetry_t *packet)
 {
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
+    xSemaphoreTake(remoteCfgMutex, portMAX_DELAY);
     remoteCfg.voltage_cal_multiplier = packet->voltage_cal_multiplier;
     remoteCfg.low_voltage = packet->low_voltage;
     remoteCfg.critical_voltage = packet->critical_voltage;
@@ -181,7 +182,7 @@ esp_err_t remote_config_handle_update(struct remote_config_telemetry_t *packet)
     remoteCfg.pitch = to_nvs_cal(packet->pitch);
     remoteCfg.roll = to_nvs_cal(packet->roll);
     remoteCfg.yaw = to_nvs_cal(packet->yaw);
-    xSemaphoreGive(cfgMutex);
+    xSemaphoreGive(remoteCfgMutex);
 
     ESP_LOGI(TAG, "Remote config updated live (not yet saved to flash)");
     return ESP_OK;
@@ -189,18 +190,17 @@ esp_err_t remote_config_handle_update(struct remote_config_telemetry_t *packet)
 
 void remote_config_snapshot(struct nvs_remote_cfg_t *out)
 {
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
+    xSemaphoreTake(remoteCfgMutex, portMAX_DELAY);
     *out = remoteCfg;
-    xSemaphoreGive(cfgMutex);
+    xSemaphoreGive(remoteCfgMutex);
 }
 
 esp_err_t remote_config_handle_save(void)
 {
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    struct nvs_remote_cfg_t snapshot = remoteCfg;
-    xSemaphoreGive(cfgMutex);
+    struct nvs_remote_cfg_t cfg;
+    remote_config_snapshot(&cfg);
 
-    CHECK_ERR(device_config_save("remoteCfg", &snapshot, sizeof(struct nvs_remote_cfg_t)),
+    CHECK_ERR(device_config_save("remoteCfg", &cfg, sizeof(struct nvs_remote_cfg_t)),
               "Failed to save remote config to flash");
     ESP_LOGI(TAG, "Remote config saved to flash");
     return ESP_OK;
@@ -211,9 +211,8 @@ esp_err_t remote_config_handle_save(void)
  */
 static void print_config(void)
 {
-    xSemaphoreTake(cfgMutex, portMAX_DELAY);
-    struct nvs_remote_cfg_t cfg = remoteCfg;
-    xSemaphoreGive(cfgMutex);
+    struct nvs_remote_cfg_t cfg;
+    remote_config_snapshot(&cfg);
 
     ESP_LOGI(TAG, "==== Remote Config (v%u) ====", cfg.version);
     ESP_LOGI(TAG, "== Battery ==");
@@ -230,6 +229,13 @@ static void print_config(void)
 
 esp_err_t init_remote(void)
 {
+    remoteCfgMutex = xSemaphoreCreateMutex();
+    if (!remoteCfgMutex) {
+        return ESP_ERR_NO_MEM;
+    }
+
+    xSemaphoreTake(remoteCfgMutex, portMAX_DELAY);
+
     CHECK_ERR(nvs_init(), "NVS init failed");
 
     esp_err_t err = device_config_load("remoteCfg", &remoteCfg, sizeof(struct nvs_remote_cfg_t),
@@ -241,6 +247,8 @@ esp_err_t init_remote(void)
         ESP_LOGE(TAG, "Unable to load remote config from flash");
         return err;
     }
+
+    xSemaphoreGive(remoteCfgMutex);
 
     // Display loaded config
     print_config();

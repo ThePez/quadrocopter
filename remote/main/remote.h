@@ -21,7 +21,7 @@
 /**
  * @brief Applies a REMOTE_CFG update (joystick calibration/battery constants) live.
  *
- * Writes straight into remoteCfg under cfgMutex; does not touch flash. A
+ * Writes straight into remoteCfg under the config mutex; does not touch flash. A
  * later remote_config_handle_save() is what persists the change.
  *
  * @param packet New values to apply.
@@ -30,7 +30,7 @@
 esp_err_t remote_config_handle_update(struct remote_config_telemetry_t *packet);
 
 /**
- * @brief Copies the currently-live remoteCfg into `out`, taken under cfgMutex.
+ * @brief Copies the currently-live remoteCfg into `out`, taken under the config mutex.
  *
  * This is what the remote is running now, which equals what is in flash unless a live update has
  * not been saved yet.
@@ -42,7 +42,7 @@ void remote_config_snapshot(struct nvs_remote_cfg_t *out);
 /**
  * @brief Persists the currently-live remoteCfg to flash.
  *
- * Snapshots remoteCfg under cfgMutex, then hands that snapshot to
+ * Snapshots remoteCfg under the config mutex, then hands that snapshot to
  * device_config_save() as the new flash contents.
  *
  * @return ESP_OK on success, or the error from the flash write.
