@@ -259,7 +259,7 @@ esp_err_t init_remote(void)
     CHECK_ERR_NO_LOG(interrupt_init(intr_handler, &mode_button));
     CHECK_ERR_NO_LOG(interrupt_init(intr_handler, &emergency_button));
     CHECK_ERR(spi_bus_setup(VSPI_HOST), "SPI bus failed init");
-    // Remote MCP3208 cs pin is 25
+    // Remote MCP3208 CS pin is MCPx_CS_PIN_REMOTE (GPIO 22)
     CHECK_ERR(mcpx_task_init(&spiVMutex, 0x1F, VSPI_HOST, MCPx_CS_PIN_REMOTE),
               "MCPx Task creation failed");
 

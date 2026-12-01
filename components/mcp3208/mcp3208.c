@@ -33,7 +33,7 @@ struct params_t {
 TaskHandle_t mcpxTaskHandle = NULL;
 QueueHandle_t mcpxQueue = NULL;
 
-static uint8_t MCP3208_CS_PIN = 25;
+static uint8_t MCP3208_CS_PIN;
 static struct params_t params = {0};
 static spi_device_handle_t mcpxSpiHandle = NULL;
 
