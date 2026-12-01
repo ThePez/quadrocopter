@@ -31,6 +31,16 @@
 /* Setup                                                                     */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * @brief Sets up the parts of a plot shared by live and static plots.
+ *
+ * @param p       The plot.
+ * @param title   Title shown on the card.
+ * @param ylabel  Label for the y axis.
+ * @param nseries Number of series.
+ * @param names   Series names.
+ * @param colors  Series colours.
+ */
 static void init_common(Plot *p, const char *title, const char *ylabel, int nseries,
                         const char *const *names, const Color *colors)
 {
@@ -120,12 +130,6 @@ void plot_bind(Plot *p, int series, const double *t, const float *y, int count)
 
 static double nice_step(double raw);
 
-/*
- * Frames the data with limits that are round numbers. Because the limits snap
- * to multiples of a "nice" step, they only move in whole steps - so the axis
- * stays put while a signal wiggles and only jumps when it genuinely leaves
- * the frame, instead of rescaling every sample.
- */
 void plot_pick_y_range(double data_lo, double data_hi, double *out_lo, double *out_hi)
 {
     double lo = data_lo, hi = data_hi;
@@ -161,7 +165,12 @@ void plot_pick_y_range(double data_lo, double data_hi, double *out_lo, double *o
     *out_hi = ceil(hi / step) * step;
 }
 
-/* Rounds a raw tick spacing to 1, 2, 5 x 10^n. */
+/**
+ * @brief Rounds a raw tick spacing to 1, 2 or 5 times a power of ten.
+ *
+ * @param raw Raw spacing.
+ * @return The rounded spacing.
+ */
 static double nice_step(double raw)
 {
     if (raw <= 0 || !isfinite(raw)) {
@@ -174,6 +183,14 @@ static double nice_step(double raw)
     return nf * pow(10.0, e);
 }
 
+/**
+ * @brief Formats a tick label with just enough decimals for the tick spacing.
+ *
+ * @param buf  Receives the label.
+ * @param cap  Size of `buf` in bytes.
+ * @param v    Tick value.
+ * @param step Spacing between ticks.
+ */
 static void format_tick(char *buf, size_t cap, double v, double step)
 {
     int dec = step >= 1.0 ? 0 : (int)ceil(-log10(step));
@@ -188,7 +205,14 @@ static void format_tick(char *buf, size_t cap, double v, double step)
     snprintf(buf, cap, "%.*f", dec, v);
 }
 
-/* First index with t[i] >= x. */
+/**
+ * @brief Binary-searches a sorted time array.
+ *
+ * @param t Sorted times.
+ * @param n Number of times.
+ * @param x Time to look for.
+ * @return The first index with t[i] >= x (n if there is none).
+ */
 static int lower_bound(const double *t, int n, double x)
 {
     int lo = 0, hi = n;
@@ -208,6 +232,15 @@ static int lower_bound(const double *t, int n, double x)
 /* Interaction (static plots)                                                */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * @brief Handles the zoom and pan input of a static plot.
+ *
+ * The wheel zooms around the cursor, a drag pans, and a double-click resets the view. The window is
+ * kept inside the recording.
+ *
+ * @param p    The plot.
+ * @param area The plotting area, in pixels.
+ */
 static void handle_view_input(Plot *p, Rectangle area)
 {
     PlotView *v = p->view;
@@ -285,11 +318,16 @@ static void handle_view_input(Plot *p, Rectangle area)
 /* Extra height a header needs when its legend wraps onto a second row. */
 #define LEGEND_ROW_H 22
 
-/*
- * Series names may be "Group|Leaf" (e.g. "Front|Left"). Consecutive series
- * that share a group print the group once and then just their leaves:
- *     Front  o Left  o Right     Back  o Left  o Right
- * Names without a '|' are plain.
+/**
+ * @brief Splits a series name into its group and its leaf.
+ *
+ * Names may be "Group|Leaf" (for example "Front|Left"). Consecutive series that share a group print
+ * the group once and then just their leaves. Names without a '|' are plain.
+ *
+ * @param name  The series name.
+ * @param group Receives the group (empty for plain names).
+ * @param cap   Size of `group` in bytes.
+ * @return The leaf part of the name.
  */
 static const char *split_name(const char *name, char *group, size_t cap)
 {
@@ -309,7 +347,15 @@ static const char *split_name(const char *name, char *group, size_t cap)
     return bar + 1;
 }
 
-/* "Front|Left" -> "Front Left" (for the hover read-out). */
+/**
+ * @brief Turns a series name into text for the hover read-out.
+ *
+ * "Front|Left" becomes "Front Left".
+ *
+ * @param name The series name.
+ * @param out  Receives the result.
+ * @param cap  Size of `out` in bytes.
+ */
 static void display_name(const char *name, char *out, size_t cap)
 {
     char group[24];
@@ -317,8 +363,15 @@ static void display_name(const char *name, char *out, size_t cap)
     snprintf(out, cap, "%s%s%s", group, group[0] ? " " : "", leaf);
 }
 
-/* Lays the legend out from x; draws it when `draw`. Returns its width
- * (including one trailing gap). */
+/**
+ * @brief Lays the legend out in one row.
+ *
+ * @param p    The plot.
+ * @param x    Left edge.
+ * @param y    Top edge.
+ * @param draw true to draw it, false to only measure it.
+ * @return Width of the legend, including one trailing gap.
+ */
 static float legend_layout(const Plot *p, float x, float y, bool draw)
 {
     const float x_start = x;
@@ -353,8 +406,17 @@ static float legend_layout(const Plot *p, float x, float y, bool draw)
     return x - x_start;
 }
 
-/* Draws one row per group ("Front o Left o Right" / "Back o Left o Right").
- * Returns the number of rows. Used when the whole legend is too wide for one row. */
+/**
+ * @brief Draws one legend row per group ("Front o Left o Right" / "Back o Left o Right").
+ *
+ * Used when the whole legend is too wide for one row.
+ *
+ * @param p    The plot.
+ * @param x    Left edge.
+ * @param y    Top edge.
+ * @param draw true to draw it, false to only measure it.
+ * @return Number of rows.
+ */
 static int legend_stacked(const Plot *p, float x, float y, bool draw)
 {
     int rows = 0;
@@ -391,6 +453,12 @@ static int legend_stacked(const Plot *p, float x, float y, bool draw)
     return rows;
 }
 
+/**
+ * @brief Checks whether any series name has a group.
+ *
+ * @param p The plot.
+ * @return true if a name contains '|'.
+ */
 static bool has_groups(const Plot *p)
 {
     for (int s = 0; s < p->nseries; s++) {
@@ -402,7 +470,13 @@ static bool has_groups(const Plot *p)
     return false;
 }
 
-/* True when the legend's names fit on the card at all, but not beside the title. */
+/**
+ * @brief Checks whether the legend has to move to a second row.
+ *
+ * @param p          The plot.
+ * @param card_width Width of the card.
+ * @return true when the legend's names fit on the card at all, but not beside the title.
+ */
 static bool legend_wraps(const Plot *p, float card_width)
 {
     float avail = card_width - 2 * UI_PAD;
@@ -411,7 +485,13 @@ static bool legend_wraps(const Plot *p, float card_width)
     return title_w + 16 + full > avail && full <= avail + 16;
 }
 
-/* Draws the header and returns how much extra height it used. */
+/**
+ * @brief Draws the title and the legend.
+ *
+ * @param p The plot.
+ * @param b Bounds of the card.
+ * @return How much extra height the header needed for a wrapped legend.
+ */
 static float draw_header(const Plot *p, Rectangle b)
 {
     float x = b.x + UI_PAD;
@@ -466,7 +546,6 @@ static float draw_header(const Plot *p, Rectangle b)
     return 0;
 }
 
-/* Draws the whole plot card into `b` and (for static plots) handles zoom / pan input. */
 void plot_draw(Plot *p, Rectangle b)
 {
     ui_card(b, NULL);

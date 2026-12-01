@@ -50,14 +50,17 @@ typedef struct {
 } DroneField;
 
 static const DroneField FIELDS[DRONE_FIELDS] = {
-    [D_MAX_RATE] = {"Max Rate (deg/s)", "MAX_RATE", 1.0, 1.0, 0, 1000000, 2},
-    [D_MAX_ANGLE] = {"Max Angle (deg)", "MAX_ANGLE", 1.0, 1.0, 0, 1000000, 2},
-    [D_FAIL_ANGLE] = {"Fail Angle (deg)", "FAIL_ANGLE", 1.0, 1.0, 0, 1000000, 2},
-    [D_MIN_THROTTLE] = {"Min Throttle (us)", "MIN_THROTTLE", 1.0, 1.0, 0, 1000000, 2},
-    [D_MAX_THROTTLE] = {"Max Throttle (us)", "MAX_THROTTLE", 1.0, 1.0, 0, 1000000, 2},
-    [D_COMS_TIMEOUT_S] = {"Coms Timeout (s)", "FAILSAFE_TIMEOUT_US", 1e6, 1.0, 0, 1000000, 2},
-    [D_LOW_VOLTAGE] = {"Low Voltage (mV)", "LOW_VOLTAGE", 1.0, 1.0, 0, 1000000, 2},
-    [D_CRITICAL_VOLTAGE] = {"Critical Voltage (mV)", "CRITICAL_VOLTAGE", 1.0, 1.0, 0, 1000000, 2},
+    /* The limits are the ones the drone enforces (drone_config_valid() in drone.c), so a value it
+     * would reject cannot be typed in. */
+    [D_MAX_RATE] = {"Max Rate (deg/s)", "MAX_RATE", 1.0, 1.0, 1, 1000, 2},
+    [D_MAX_ANGLE] = {"Max Angle (deg)", "MAX_ANGLE", 1.0, 1.0, 1, 45, 2},
+    [D_FAIL_ANGLE] = {"Fail Angle (deg)", "FAIL_ANGLE", 1.0, 1.0, 1, 80, 2},
+    [D_MIN_THROTTLE] = {"Min Throttle (us)", "MIN_THROTTLE", 1.0, 1.0, 1000, 1500, 2},
+    [D_MAX_THROTTLE] = {"Max Throttle (us)", "MAX_THROTTLE", 1.0, 1.0, 1200, 2000, 2},
+    [D_COMS_TIMEOUT_S] = {"Coms Timeout (s)", "FAILSAFE_TIMEOUT_US", 1e6, 0.1, 0.1, 10, 2},
+    [D_LOW_VOLTAGE] = {"Low Voltage (mV)", "LOW_VOLTAGE", 1.0, 10.0, 13800, 14200, 2},
+    [D_CRITICAL_VOLTAGE] = {"Critical Voltage (mV)", "CRITICAL_VOLTAGE", 1.0, 10.0, 13400, 13799,
+                            2},
     [D_GYRO_ALPHA] = {"Gyro filter alpha", "GYRO_FILTER_ALPHA", 1.0, 0.05, 0.05, 1.0, 2},
 };
 
@@ -80,6 +83,8 @@ void drone_tab_init(DroneTab *t, App *app)
 
         numfield_init(&t->f[i], v, FIELDS[i].step, FIELDS[i].min, FIELDS[i].max,
                       FIELDS[i].decimals);
+        numfield_set(&t->f[i],
+                     v); /* a saved value outside the drone's limits is pulled into range */
     }
 }
 
@@ -121,6 +126,12 @@ void drone_tab_apply_report(DroneTab *t, const struct drone_config_telemetry_t *
     t->sent_valid = true;
 }
 
+/**
+ * @brief Rounds a value to a 16-bit unsigned integer, clamping it to the range.
+ *
+ * @param v Value to convert.
+ * @return The value as a uint16_t.
+ */
 static uint16_t to_u16(double v)
 {
     if (v < 0) {
@@ -134,6 +145,12 @@ static uint16_t to_u16(double v)
     return (uint16_t)llround(v);
 }
 
+/**
+ * @brief Reads the current value of every field.
+ *
+ * @param t   The tab's state.
+ * @param out Receives one value per field.
+ */
 static void current_values(const DroneTab *t, double out[DRONE_FIELDS])
 {
     for (int i = 0; i < DRONE_FIELDS; i++) {
@@ -148,6 +165,15 @@ typedef struct {
     bool then_save; /* follow with the flash save once this update is confirmed */
 } DroneSnap;
 
+/**
+ * @brief Completion callback for the flash save.
+ *
+ * Once the drone confirms it has saved, the values are remembered as this GUI's defaults.
+ *
+ * @param app  The application state.
+ * @param user The snapshot passed to app_send_then().
+ * @param ok   Whether the device confirmed the request.
+ */
 static void on_store_done(App *app, const void *user, bool ok)
 {
     const DroneSnap *s = user;
@@ -170,6 +196,13 @@ static void on_store_done(App *app, const void *user, bool ok)
     }
 }
 
+/**
+ * @brief Asks the drone to persist its config to flash.
+ *
+ * @param app The application state.
+ * @param s   The values being saved (remembered as defaults once the drone confirms).
+ * @return true if the request was sent or queued.
+ */
 static bool send_store(App *app, const DroneSnap *s)
 {
     if (!app_send_then(app, DRONE_CFG_STORE, NULL, 0, on_store_done, s, sizeof(*s))) {
@@ -180,6 +213,16 @@ static bool send_store(App *app, const DroneSnap *s)
     return true;
 }
 
+/**
+ * @brief Completion callback for a live config update.
+ *
+ * Only once the drone confirms does the update count as what the drone is running. If a save was
+ * requested it follows now.
+ *
+ * @param app  The application state.
+ * @param user The snapshot passed to app_send_then().
+ * @param ok   Whether the device confirmed the request.
+ */
 static void on_config_done(App *app, const void *user, bool ok)
 {
     DroneSnap s =
@@ -203,7 +246,44 @@ static void on_config_done(App *app, const void *user, bool ok)
     }
 }
 
-/* Sends the config live (RAM only). It only counts as sent once the drone confirms. */
+/**
+ * @brief Sends the config live (drone RAM only).
+ *
+ * It only counts as sent once the drone confirms.
+ *
+ * @param t         The tab's state.
+ * @param then_save true to follow with a flash save once the update is confirmed.
+ * @return true if the request was sent or queued.
+ */
+/** The drone needs max throttle at least this far above min throttle (microseconds). */
+#define MIN_THROTTLE_SPAN 200.0
+
+/**
+ * @brief Checks the relationships between fields that the drone also enforces.
+ *
+ * Each field is already limited to its own range, but some limits depend on another field. The
+ * drone would reject these, so they are caught here with a clear message before anything is sent.
+ *
+ * @param v Current value of every field.
+ * @return NULL if the values are consistent, otherwise a message describing the first problem.
+ */
+static const char *check_relations(const double v[DRONE_FIELDS])
+{
+    if (!(v[D_FAIL_ANGLE] > v[D_MAX_ANGLE])) {
+        return "Fail angle must be above the max angle.";
+    }
+
+    if (!(v[D_MAX_THROTTLE] >= v[D_MIN_THROTTLE] + MIN_THROTTLE_SPAN)) {
+        return "Max throttle must be at least 200 us above the min throttle.";
+    }
+
+    if (v[D_CRITICAL_VOLTAGE] > v[D_LOW_VOLTAGE]) {
+        return "Critical voltage must not be above the low voltage.";
+    }
+
+    return NULL;
+}
+
 static bool send_config(DroneTab *t, bool then_save)
 {
     App *app = t->app;
@@ -213,6 +293,12 @@ static bool send_config(DroneTab *t, bool then_save)
 
     double v[DRONE_FIELDS];
     current_values(t, v);
+
+    const char *problem = check_relations(v);
+    if (problem) {
+        app_error("Invalid Config", "%s", problem);
+        return false;
+    }
 
     struct drone_config_telemetry_t p = {
         .max_rate = (float)v[D_MAX_RATE],
@@ -235,8 +321,13 @@ static bool send_config(DroneTab *t, bool then_save)
     return true;
 }
 
-/* Saving writes flash on the drone: the update goes first if the values changed, the save follows
- * once the drone confirms it, and the values become this GUI's defaults once the save is confirmed.
+/**
+ * @brief Saves the config to the drone's flash.
+ *
+ * The update goes first if the values changed, the save follows once the drone confirms it, and the
+ * values become this GUI's defaults once the save is confirmed.
+ *
+ * @param t The tab's state.
  */
 static void do_save(DroneTab *t)
 {
@@ -254,6 +345,12 @@ static void do_save(DroneTab *t)
     send_store(app, &snap);
 }
 
+/**
+ * @brief Dialog callback: carries out the save if the user chose Yes.
+ *
+ * @param ctx    The tab state passed to ui_modal_open().
+ * @param button Index of the button that was pressed (0 = Yes).
+ */
 static void on_save_confirmed(void *ctx, int button)
 {
     if (button == 0) {
@@ -261,7 +358,15 @@ static void on_save_confirmed(void *ctx, int button)
     }
 }
 
-/* Draws one card of label/field rows, taking fields from `first`. */
+/**
+ * @brief Draws one card of label and field rows.
+ *
+ * @param t     The tab's state.
+ * @param r     Bounds of the card.
+ * @param title Title of the card.
+ * @param idx   Indexes of the fields to show, in order.
+ * @param n     Number of fields.
+ */
 static void field_card(DroneTab *t, Rectangle r, const char *title, const int *idx, int n)
 {
     ui_card(r, title);

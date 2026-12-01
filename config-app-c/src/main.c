@@ -42,8 +42,16 @@ typedef struct {
     Rectangle port, baud;
 } DropdownRects;
 
-/* Connection card, tab navigation, the config-ack status line and the recording badge. The two
- * dropdowns are only *positioned* here (returned in `dd`); they are drawn later, on top. */
+/**
+ * @brief Draws the sidebar: the connection card, the tab navigation, the config status and the
+ * recording badge.
+ *
+ * The two dropdowns are only positioned here (returned in `dd`); they are drawn later, on top.
+ *
+ * @param app    The application state.
+ * @param height Window height in pixels.
+ * @param dd     Receives the bounds of the port and baud dropdowns.
+ */
 static void draw_sidebar(App *app, float height, DropdownRects *dd)
 {
     DrawRectangle(0, 0, SIDEBAR_W, (int)height, UI_SIDEBAR);
@@ -165,8 +173,17 @@ static void draw_sidebar(App *app, float height, DropdownRects *dd)
     }
 }
 
-/* The two dropdown boxes. Only one list may take input at a time (the other is locked while one
- * is open), and the port can't change mid-session. */
+/**
+ * @brief Draws the port dropdown.
+ *
+ * Only one list may take input at a time: the other is locked while one is open, and the port
+ * cannot change while connected.
+ *
+ * @param app   The application state.
+ * @param dd    Bounds of the dropdowns.
+ * @param items Semicolon-separated port names.
+ * @param modal Whether a dialog is open (input is locked).
+ */
 static void draw_port_box(App *app, const DropdownRects *dd, const char *items, bool modal)
 {
     if (modal || app->baud_edit || app->connected) {
@@ -180,6 +197,16 @@ static void draw_port_box(App *app, const DropdownRects *dd, const char *items, 
     GuiUnlock();
 }
 
+/**
+ * @brief Draws the baud rate dropdown.
+ *
+ * Only one list may take input at a time: the other is locked while one is open, and the baud rate
+ * cannot change while connected.
+ *
+ * @param app   The application state.
+ * @param dd    Bounds of the dropdowns.
+ * @param modal Whether a dialog is open (input is locked).
+ */
 static void draw_baud_box(App *app, const DropdownRects *dd, bool modal)
 {
     if (modal || app->port_edit || app->connected) {
@@ -193,9 +220,16 @@ static void draw_baud_box(App *app, const DropdownRects *dd, bool modal)
     GuiUnlock();
 }
 
-/* Dropdowns are drawn after everything else so their open lists sit on top. Between the two, the
- * one that is open is drawn last: its list opens downward over the other box, and whatever is
- * drawn later paints over it. */
+/**
+ * @brief Draws the port and baud dropdowns.
+ *
+ * They are drawn after everything else so their open lists sit on top. Of the two, the one that is
+ * open is drawn last: its list opens downward over the other box, and whatever is drawn later
+ * paints over it.
+ *
+ * @param app The application state.
+ * @param dd  Bounds of the dropdowns.
+ */
 static void draw_dropdowns(App *app, const DropdownRects *dd)
 {
     char items[UART_MAX_PORTS * 48];
@@ -230,7 +264,13 @@ static void draw_dropdowns(App *app, const DropdownRects *dd)
     }
 }
 
-/* Draws a page title and shrinks `content` to the area below it. */
+/**
+ * @brief Draws a page title and shrinks the content area to what is below it.
+ *
+ * @param title    Page title.
+ * @param subtitle Line of explanation under the title.
+ * @param content  The content area; moved down below the header.
+ */
 static void page_header(const char *title, const char *subtitle, Rectangle *content)
 {
     ui_text_bold(title, content->x + 2, content->y + 2, 24, UI_TEXT);
@@ -239,8 +279,14 @@ static void page_header(const char *title, const char *subtitle, Rectangle *cont
     content->height -= 64;
 }
 
-/* One frame of UI. GuiLock() makes raygui ignore input; it is held while a modal or an open
- * dropdown list owns the mouse, and released before the dropdowns themselves are drawn. */
+/**
+ * @brief Draws one frame of the UI.
+ *
+ * GuiLock() makes raygui ignore input; it is held while a dialog or an open dropdown list owns the
+ * mouse, and released before the dropdowns themselves are drawn.
+ *
+ * @param app The application state.
+ */
 static void draw_frame(App *app)
 {
     float w = (float)GetScreenWidth(), h = (float)GetScreenHeight();
@@ -292,6 +338,13 @@ static void draw_frame(App *app)
     ui_modal_draw();
 }
 
+/**
+ * @brief Program entry point: opens the window and runs the main loop.
+ *
+ * Each frame it runs app_update(), then draws. It cleans up when the window is closed.
+ *
+ * @return 0 on a normal exit, 1 if memory for the application state could not be allocated.
+ */
 int main(void)
 {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT);

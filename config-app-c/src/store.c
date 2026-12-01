@@ -34,6 +34,13 @@
 /* KVSet                                                                     */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * @brief Finds an entry by name.
+ *
+ * @param s    The table.
+ * @param name Name to look up.
+ * @return The entry, or NULL.
+ */
 static KV *kv_find(const KVSet *s, const char *name)
 {
     for (int i = 0; i < s->n; i++) {
@@ -83,7 +90,15 @@ void kv_merge(KVSet *dst, const KVSet *src)
 /* #define scraping                                                          */
 /* ------------------------------------------------------------------------ */
 
-/* Parses a whole token as a C numeric literal (optional f/F/u/U/l/L suffix). */
+/**
+ * @brief Parses a whole token as a C numeric literal.
+ *
+ * An optional f, F, u, U, l or L suffix is accepted.
+ *
+ * @param tok The token.
+ * @param out Receives the result.
+ * @return true if the whole token was a number.
+ */
 static bool parse_literal(const char *tok, double *out)
 {
     char *end;
@@ -182,6 +197,11 @@ typedef struct {
     const char *end;
 } Cursor;
 
+/**
+ * @brief Skips whitespace.
+ *
+ * @param c The parser's cursor.
+ */
 static void skip_ws(Cursor *c)
 {
     while (c->p < c->end && isspace((unsigned char)*c->p)) {
@@ -189,6 +209,13 @@ static void skip_ws(Cursor *c)
     }
 }
 
+/**
+ * @brief Skips whitespace and consumes a character if it is the next one.
+ *
+ * @param c  The parser's cursor.
+ * @param ch Character to look for.
+ * @return true if it was consumed.
+ */
 static bool expect(Cursor *c, char ch)
 {
     skip_ws(c);
@@ -200,12 +227,29 @@ static bool expect(Cursor *c, char ch)
     return false;
 }
 
+/**
+ * @brief Skips whitespace and checks the next character without consuming it.
+ *
+ * @param c  The parser's cursor.
+ * @param ch Character to look for.
+ * @return true if it is the one given.
+ */
 static bool peek_is(Cursor *c, char ch)
 {
     skip_ws(c);
     return c->p < c->end && *c->p == ch;
 }
 
+/**
+ * @brief Parses a JSON string.
+ *
+ * Keys never contain anything fancier than \" or \\.
+ *
+ * @param c   The parser's cursor.
+ * @param out Receives the text.
+ * @param cap Size of `out` in bytes.
+ * @return true on success.
+ */
 static bool parse_string(Cursor *c, char *out, size_t cap)
 {
     if (!expect(c, '"')) {
@@ -233,6 +277,13 @@ static bool parse_string(Cursor *c, char *out, size_t cap)
     return true;
 }
 
+/**
+ * @brief Parses a JSON number.
+ *
+ * @param c   The parser's cursor.
+ * @param out Receives the number.
+ * @return true on success.
+ */
 static bool parse_number(Cursor *c, double *out)
 {
     skip_ws(c);
@@ -342,11 +393,25 @@ int overrides_load(Overrides *o, const char *path, char *err, size_t errlen)
     return 0;
 }
 
+/**
+ * @brief qsort comparator that orders entries by name.
+ *
+ * @param a First entry.
+ * @param b Second entry.
+ * @return Negative, zero or positive, as strcmp() on the names.
+ */
 static int cmp_kv(const void *a, const void *b)
 {
     return strcmp(((const KV *)a)->name, ((const KV *)b)->name);
 }
 
+/**
+ * @brief qsort comparator that orders sections by name.
+ *
+ * @param a First section.
+ * @param b Second section.
+ * @return Negative, zero or positive, as strcmp() on the names.
+ */
 static int cmp_sec(const void *a, const void *b)
 {
     return strcmp(((const OverrideSection *)a)->name, ((const OverrideSection *)b)->name);

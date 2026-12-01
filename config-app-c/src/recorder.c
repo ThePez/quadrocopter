@@ -138,6 +138,15 @@ bool recorder_stop(Recorder *r)
 /* Loading                                                                   */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * @brief Doubles the capacity of a session's arrays (starting at 1024 rows).
+ *
+ * On failure the arrays are left as they were.
+ *
+ * @param s   The session.
+ * @param cap Current capacity; updated on success.
+ * @return true on success.
+ */
 static bool grow(Session *s, int *cap)
 {
     int ncap = *cap ? *cap * 2 : 1024;
@@ -175,7 +184,14 @@ void session_free(Session *s)
     memset(s, 0, sizeof(*s));
 }
 
-/* Splits `line` in place on commas. Returns the number of cells. */
+/**
+ * @brief Splits a line on commas, in place.
+ *
+ * @param line  The line; commas are replaced by terminators.
+ * @param cells Receives the start of each cell.
+ * @param max   Capacity of `cells`.
+ * @return The number of cells.
+ */
 static int split_csv(char *line, char **cells, int max)
 {
     int n = 0;

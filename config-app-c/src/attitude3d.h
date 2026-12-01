@@ -23,10 +23,37 @@ typedef struct {
     float pitch, roll, yaw;             /* degrees */
 } Attitude3D;
 
+/**
+ * @brief Creates the offscreen render target for the 3D view.
+ *
+ * @param a The 3D view.
+ */
 void att_init(Attitude3D *a);
+
+/**
+ * @brief Frees the render target.
+ *
+ * @param a The 3D view.
+ */
 void att_free(Attitude3D *a);
+
+/**
+ * @brief Sets the orientation to show.
+ *
+ * @param a     The 3D view.
+ * @param pitch Pitch in degrees.
+ * @param roll  Roll in degrees.
+ * @param yaw   Yaw in degrees.
+ */
 void att_set(Attitude3D *a, float pitch, float roll, float yaw);
-/* Draws a titled card with the 3D view inside it. */
+
+/**
+ * @brief Draws a titled card with the 3D view inside it.
+ *
+ * @param a     The 3D view.
+ * @param card  Bounds of the card.
+ * @param title Title of the card.
+ */
 void att_draw(Attitude3D *a, Rectangle card, const char *title);
 
 #endif

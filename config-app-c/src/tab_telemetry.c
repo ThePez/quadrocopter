@@ -66,6 +66,14 @@ void telemetry_tab_free(TelemetryTab *t)
     att_free(&t->att);
 }
 
+/**
+ * @brief Maps a value to a percentage of a range.
+ *
+ * @param value The value.
+ * @param lo    Value that maps to 0.
+ * @param hi    Value that maps to 100.
+ * @return The percentage, or 0 if the range is empty.
+ */
 static float percent(float value, float lo, float hi)
 {
     return hi > lo ? (value - lo) / (hi - lo) * 100.0f : 0.0f;
@@ -92,6 +100,12 @@ void telemetry_tab_push(TelemetryTab *t, const Sample *s, StickScale scale)
     att_set(&t->att, v[F_PITCH_ANGLE], v[F_ROLL_ANGLE], v[F_YAW_ANGLE]);
 }
 
+/**
+ * @brief File picker callback: opens the chosen session.
+ *
+ * @param ctx  The application state.
+ * @param path Chosen file, or NULL if cancelled.
+ */
 static void on_session_picked(void *ctx, const char *path)
 {
     if (path) {
@@ -127,6 +141,15 @@ static const ValueRow VALUES[] = {
 };
 #define N_VALUES ((int)(sizeof(VALUES) / sizeof(VALUES[0])))
 
+/**
+ * @brief Formats one live value as text.
+ *
+ * @param app The application state.
+ * @param row Which value to format.
+ * @param out Receives the text.
+ * @param cap Size of `out` in bytes.
+ * @return The colour to draw it in (muted when there is no data yet).
+ */
 static Color format_value(const App *app, const ValueRow *row, char *out, size_t cap)
 {
     if (!app->have_last) {
@@ -153,6 +176,12 @@ static Color format_value(const App *app, const ValueRow *row, char *out, size_t
     return UI_TEXT;
 }
 
+/**
+ * @brief Draws the card of live values with the telemetry status.
+ *
+ * @param app The application state.
+ * @param r   Bounds of the card.
+ */
 static void draw_values_card(App *app, Rectangle r)
 {
     ui_card(r, "Live values");
@@ -190,6 +219,12 @@ static void draw_values_card(App *app, Rectangle r)
 /* Page                                                                      */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * @brief Works out the width of a toolbar button.
+ *
+ * @param text Button label.
+ * @return Width in pixels.
+ */
 static float btn_w(const char *text)
 {
     return ui_text_width(text, UI_TEXT_SIZE) + 32;

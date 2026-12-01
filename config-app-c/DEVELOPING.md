@@ -309,6 +309,7 @@ time_s,pitch_angle,roll_angle,...            <- one column per enum Field
   100 columns, braces on every `if/for/while`, and **a blank line after every closing `}` of an
   `if/for/while` block** (clang-format cannot do that last one, so do it by hand).
 - **`sizeof(x)` always with parentheses.**
+- **Function comments** use the Doxygen form (`/** @brief ... @param ... @return ... */`). A public function is documented once, on its prototype in the header; a `static` function is documented at its definition. Describe what the function guarantees (and what it does on failure), not how it is written.
 - Prefer `static` for anything not declared in a header. Public names are prefixed by module
   (`app_`, `ui_`, `plot_`, `numfield_`).
 - Strings: use `str_copy()` (always NUL-terminates) and `snprintf` with `sizeof(buf)`.
@@ -328,6 +329,9 @@ time_s,pitch_angle,roll_angle,...            <- one column per enum Field
 3. `tab_drone.c`: add an enum entry (e.g. `D_FOO`), a row in `FIELDS[]`, bump `DRONE_FIELDS` in
    `tabs.h`, add it to one of the card index arrays in `drone_tab_draw()` and set
    `.foo = (float)v[D_FOO]` in `send_config()`.
+   Give the row the same limits the drone enforces (`drone_config_valid()` in `drone/main/drone.c`), and
+   add any rule that involves another field to `check_relations()`, so a value the drone would reject
+   cannot be sent.
 4. Rebuild and flash the drone. If you changed the stored config layout bump
    `NVS_DRONE_CFG_VERSION` (`libs/device_config/device_config.h`); note that this resets the
    drone's stored config to compiled defaults, so re-send and save afterwards.

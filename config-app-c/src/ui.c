@@ -34,6 +34,9 @@ static const char *const FONT_PATHS[] = {
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
 };
 
+/**
+ * @brief Applies the dark theme colours to raygui's default style.
+ */
 static void apply_raygui_theme(void)
 {
     static const struct {
@@ -176,17 +179,39 @@ void ui_dot(float cx, float cy, float radius, Color c)
 static Rectangle g_armed;
 static bool g_armed_valid;
 
+/**
+ * @brief Reports whether the mouse is over a rectangle and input is not locked.
+ *
+ * @param r Bounds of the control.
+ * @return true if the mouse is over `r` and raygui is not locked.
+ */
 static bool is_hover(Rectangle r)
 {
     return !GuiIsLocked() && CheckCollisionPointRec(GetMousePosition(), r);
 }
 
+/**
+ * @brief Compares two rectangles for equality.
+ *
+ * @param a First rectangle.
+ * @param b Second rectangle.
+ * @return true if they have the same position and size.
+ */
 static bool same_rect(Rectangle a, Rectangle b)
 {
     return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
 }
 
-/* True on the frame a click completes (release) on a widget that also received the press. */
+/**
+ * @brief Detects a click on a widget.
+ *
+ * A click needs the press and the release to happen inside the same widget: the press remembers the
+ * widget's rectangle, and the release only counts if it is over that same rectangle.
+ *
+ * @param r     Bounds of the control.
+ * @param hover Whether the mouse is over the widget this frame.
+ * @return true on the frame the click completes.
+ */
 static bool clicked(Rectangle r, bool hover)
 {
     if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -203,6 +228,13 @@ static bool clicked(Rectangle r, bool hover)
     return hit;
 }
 
+/**
+ * @brief Reports whether a widget is being held down.
+ *
+ * @param r     Bounds of the control.
+ * @param hover Whether the mouse is over the widget this frame.
+ * @return true while the mouse button is down on a widget that received the press.
+ */
 static bool held(Rectangle r, bool hover)
 {
     return hover && IsMouseButtonDown(MOUSE_BUTTON_LEFT) && g_armed_valid && same_rect(g_armed, r);
@@ -273,6 +305,13 @@ bool ui_nav_item(Rectangle r, const char *label, bool active)
 
 #define SEG_MAX 8
 
+/**
+ * @brief Splits a semicolon-separated label list into separate strings.
+ *
+ * @param labels The list, for example "Angles;Rates".
+ * @param out    Receives the labels (31 characters each).
+ * @return Number of labels found.
+ */
 static int split_labels(const char *labels, char out[][32])
 {
     int n = 0;
@@ -401,6 +440,11 @@ void numfield_set(NumField *f, double value)
     }
 }
 
+/**
+ * @brief Clamps a field's value to its range.
+ *
+ * @param f The number field.
+ */
 static void field_clamp(NumField *f)
 {
     if (f->value < f->min) {
@@ -412,6 +456,14 @@ static void field_clamp(NumField *f)
     }
 }
 
+/**
+ * @brief Ends an edit.
+ *
+ * Parses the typed text and, if it is a valid number, stores it clamped to the field's range.
+ * Invalid text keeps the old value.
+ *
+ * @param f The number field.
+ */
 static void field_commit(NumField *f)
 {
     if (!f->editing) {
@@ -431,6 +483,14 @@ static void field_commit(NumField *f)
     }
 }
 
+/**
+ * @brief Starts editing a field.
+ *
+ * Commits any other field that is being edited, loads the field's value into the edit buffer and
+ * puts the caret at the end.
+ *
+ * @param f The number field.
+ */
 static void field_begin(NumField *f)
 {
     if (g_editing && g_editing != f) {
@@ -443,7 +503,13 @@ static void field_begin(NumField *f)
     g_editing = f;
 }
 
-/* Which gap between characters a click at `x` (relative to the start of the text) is closest to. */
+/**
+ * @brief Finds which gap between characters a click is closest to.
+ *
+ * @param buf Text being edited.
+ * @param x   Click position, relative to the start of the text.
+ * @return Caret position, from 0 to the length of the text.
+ */
 static int caret_from_x(const char *buf, float x)
 {
     int len = (int)strlen(buf);
@@ -470,6 +536,13 @@ void ui_commit_edit(void)
     }
 }
 
+/**
+ * @brief Draws an up or down chevron.
+ *
+ * @param r  Bounds of the control.
+ * @param up true for an up chevron, false for down.
+ * @param c  Colour to draw with.
+ */
 static void draw_chevron(Rectangle r, bool up, Color c)
 {
     float cx = r.x + r.width / 2, cy = r.y + r.height / 2, s = 3.5f;
@@ -479,15 +552,6 @@ static void draw_chevron(Rectangle r, bool up, Color c)
     DrawLineEx(b, d, 1.6f, c);
 }
 
-/* Handles input and draws one number box, in this order each frame:
- *   1. mouse: click in the text area starts editing / places the caret; click on a chevron
- *      steps the value; click anywhere else commits an edit in progress
- *   2. wheel (not while typing): steps the value
- *   3. keyboard (only while editing): typed characters, Backspace/Delete, arrows, Home/End,
- *      Enter = commit, Esc = cancel
- *   4. draw: border (accent while editing), text, caret, chevrons
- * While editing, the text shown is `buf` (the raw string); otherwise it is `value` formatted
- * to `decimals`. The value is only parsed and clamped when the edit is committed. */
 void numfield_draw(NumField *f, Rectangle b)
 {
     const float step_w = 24;
@@ -671,6 +735,13 @@ void ui_modal_open(const char *title, const char *msg, const char *buttons, Moda
     M.ctx = ctx;
 }
 
+/**
+ * @brief qsort comparator that sorts strings in descending order.
+ *
+ * @param a First string.
+ * @param b Second string.
+ * @return Negative, zero or positive, as strcmp() with the arguments swapped.
+ */
 static int cmp_desc(const void *a, const void *b)
 {
     return strcmp((const char *)b, (const char *)a);
@@ -703,7 +774,16 @@ void ui_file_picker_open(const char *title, const char *dir, const char *ext, Fi
     M.last_click_idx = -1;
 }
 
-/* Greedy word wrap honouring explicit newlines. */
+/**
+ * @brief Word-wraps a message to a width, honouring explicit newlines.
+ *
+ * @param msg       Text to wrap.
+ * @param max_w     Maximum line width in pixels.
+ * @param size      Font size in pixels.
+ * @param out       Receives the lines.
+ * @param max_lines Capacity of `out`.
+ * @return Number of lines produced.
+ */
 static int wrap_text(const char *msg, float max_w, float size, char out[][200], int max_lines)
 {
     int n = 0;
@@ -746,6 +826,12 @@ static int wrap_text(const char *msg, float max_w, float size, char out[][200], 
     return n;
 }
 
+/**
+ * @brief Draws the dimmed backdrop, the dialog panel and its title.
+ *
+ * @param r     Bounds of the panel.
+ * @param title Title text.
+ */
 static void draw_panel(Rectangle r, const char *title)
 {
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
@@ -753,6 +839,12 @@ static void draw_panel(Rectangle r, const char *title)
     ui_text_bold(title, r.x + 24, r.y + 20, 18, UI_TEXT);
 }
 
+/**
+ * @brief Draws and handles the message dialog.
+ *
+ * The buttons are right-aligned with the primary one rightmost. The dialog is closed before its
+ * callback runs, so the callback may open another dialog.
+ */
 static void draw_message_modal(void)
 {
     enum {
@@ -813,6 +905,11 @@ static void draw_message_modal(void)
     }
 }
 
+/**
+ * @brief Closes the file picker and reports the choice.
+ *
+ * @param chosen The chosen path, or NULL if it was cancelled.
+ */
 static void close_picker(const char *chosen)
 {
     FilePickCb cb = M.pick_cb;
@@ -828,6 +925,11 @@ static void close_picker(const char *chosen)
     }
 }
 
+/**
+ * @brief Draws and handles the file picker dialog.
+ *
+ * Handles scrolling, selection, double-click to open, and the Open and Cancel buttons.
+ */
 static void draw_file_modal(void)
 {
     const float w = 640, h = 480;

@@ -39,9 +39,14 @@ const int BAUD_RATES[4] = {9600, 115200, 230400, 460800};
 /* Init / shutdown                                                           */
 /* ------------------------------------------------------------------------ */
 
-/* Fills the three default tables the tabs read their starting values from. For each of the
- * pid / drone / remote groups: scrape the firmware's *_defaults.h (#define NAME number), then
- * overlay whatever the user saved earlier in user_defaults.json. */
+/**
+ * @brief Fills the three tables the tabs read their starting values from.
+ *
+ * For each of the pid, drone and remote groups: scrape the firmware's *_defaults.h (#define NAME
+ * number), then overlay whatever the user saved earlier in user_defaults.json.
+ *
+ * @param app The application state.
+ */
 static void load_defaults(App *app)
 {
     struct {
@@ -77,8 +82,6 @@ static void load_defaults(App *app)
     free(ov);
 }
 
-/* Zeroes the App and initialises every tab. Call once, after the window exists (some tabs
- * create GPU resources). `app` must be heap-allocated: it is large. */
 void app_init(App *app)
 {
     memset(app, 0, sizeof(*app));
@@ -110,7 +113,6 @@ void app_shutdown(App *app)
 /* Messages                                                                  */
 /* ------------------------------------------------------------------------ */
 
-/* printf-style line into the Console tab, prefixed with a wall-clock time. */
 void app_log(App *app, const char *fmt, ...)
 {
     char msg[LOG_LEN - 24]; /* room for the "[HH:MM:SS.mmm] " prefix */
@@ -125,7 +127,6 @@ void app_log(App *app, const char *fmt, ...)
     console_tab_add(&app->ctab, line);
 }
 
-/* printf-style error shown as a modal dialog (does not touch the Console). */
 void app_error(const char *title, const char *fmt, ...)
 {
     char msg[768];
@@ -162,8 +163,6 @@ void app_refresh_ports(App *app)
     }
 }
 
-/* Opens the selected port and starts the reader thread. On any failure nothing is left open and
- * the user is told why. */
 void app_connect(App *app)
 {
     if (app->nports == 0) {
@@ -197,9 +196,6 @@ void app_connect(App *app)
 
 static void ack_fail_all(App *app);
 
-/* Safe to call when already disconnected. Order matters: the reader thread is joined BEFORE the
- * fd is closed, otherwise it could read from a closed (or reused) descriptor. Also stops any
- * recording and fails every pending config request. */
 void app_disconnect(App *app)
 {
     if (!app->connected && !app->tel) {
@@ -228,7 +224,15 @@ void app_disconnect(App *app)
 /* Per-frame update                                                          */
 /* ------------------------------------------------------------------------ */
 
-/* One decoded telemetry sample, on the main thread. */
+/**
+ * @brief Handles one decoded telemetry sample, on the main thread.
+ *
+ * Every sample is recorded; if live plots are on it also updates the last-seen values and feeds the
+ * plots and the 3D view.
+ *
+ * @param app The application state.
+ * @param s   The sample.
+ */
 static void handle_sample(App *app, const Sample *s)
 {
     /* Recording takes every packet, whatever the plots are doing. */
@@ -245,6 +249,11 @@ static void handle_sample(App *app, const Sample *s)
     telemetry_tab_push(&app->ttab, s, drone_tab_stick_scale(&app->dtab));
 }
 
+/**
+ * @brief Opens a .csv file that was dropped on the window as a session.
+ *
+ * @param app The application state.
+ */
 static void open_dropped_session(App *app)
 {
     if (!IsFileDropped()) {
@@ -286,9 +295,16 @@ typedef struct {
     int attempts;
 } AckRule;
 
-/* Which channel a packet id belongs to and how patient to be. Returns false for packets that are
- * not tracked (sent fire-and-forget). Saving writes flash on the device, so it gets a longer
- * wait and fewer repeats. */
+/**
+ * @brief Works out which channel a packet id belongs to and how patient to be with it.
+ *
+ * Saving writes flash on the device, so it gets a longer wait and fewer repeats. Packets that are
+ * not tracked are sent fire-and-forget.
+ *
+ * @param id Packet id.
+ * @param r  Receives the channel, label, timeout and number of tries.
+ * @return true if the packet is tracked, false for fire-and-forget packets.
+ */
 static bool ack_rule(uint8_t id, AckRule *r)
 {
     switch (id) {
@@ -318,11 +334,26 @@ static bool ack_rule(uint8_t id, AckRule *r)
     }
 }
 
+/**
+ * @brief Names the device an ack channel talks to.
+ *
+ * @param ch Channel index (CH_PID, CH_DRONE or CH_REMOTE).
+ * @return "remote" or "drone".
+ */
 static const char *channel_device(int ch)
 {
     return ch == CH_REMOTE ? "remote" : "drone";
 }
 
+/**
+ * @brief Sets the result line shown in the sidebar and writes it to the Console.
+ *
+ * @param app  The application state.
+ * @param ok   Whether the request succeeded.
+ * @param what What the request was (for example "Drone config").
+ * @param fmt  printf-style format string for the result text.
+ * @param ...  Values for the format string.
+ */
 static void set_cfg_status(App *app, bool ok, const char *what, const char *fmt, ...)
 {
     va_list ap;
@@ -336,6 +367,14 @@ static void set_cfg_status(App *app, bool ok, const char *what, const char *fmt,
     app_log(app, "%s: %s", app->cfg_what, app->cfg_result);
 }
 
+/**
+ * @brief Turns a device status code into short text.
+ *
+ * @param status Status code from the device.
+ * @param buf    Scratch buffer for codes without a name.
+ * @param cap    Size of `buf` in bytes.
+ * @return "invalid value" for the range-check error, otherwise "error 0x.." in `buf`.
+ */
 static const char *status_text(uint16_t status, char *buf, size_t cap)
 {
     if (status == 0x102) { /* ESP_ERR_INVALID_ARG: the drone range-checks config values */
@@ -346,6 +385,13 @@ static const char *status_text(uint16_t status, char *buf, size_t cap)
     return buf;
 }
 
+/**
+ * @brief Writes the in-flight request's frame to the port and starts its timer.
+ *
+ * @param app The application state.
+ * @param c   The channel whose current request is sent.
+ * @return true if the write succeeded.
+ */
 static bool ack_transmit(App *app, AckChannel *c)
 {
     if (uart_write_all(app->fd, c->cur.frame, c->cur.len) != 0) {
@@ -357,7 +403,13 @@ static bool ack_transmit(App *app, AckChannel *c)
     return true;
 }
 
-/* Reports a request's outcome to whoever asked for it. */
+/**
+ * @brief Reports a request's outcome to whoever asked for it.
+ *
+ * @param app The application state.
+ * @param r   The finished request.
+ * @param ok  Whether the device confirmed it.
+ */
 static void ack_finish(App *app, const AckRequest *r, bool ok)
 {
     if (r->done) {
@@ -365,6 +417,14 @@ static void ack_finish(App *app, const AckRequest *r, bool ok)
     }
 }
 
+/**
+ * @brief Makes a request the one in flight on its channel and sends it.
+ *
+ * @param app The application state.
+ * @param c   The channel.
+ * @param r   The request to start.
+ * @return true if it was sent, false if the write failed.
+ */
 static bool ack_start(App *app, AckChannel *c, const AckRequest *r)
 {
     c->cur = *r;
@@ -379,7 +439,12 @@ static bool ack_start(App *app, AckChannel *c, const AckRequest *r)
     return true;
 }
 
-/* Starts the next waiting request once the channel is free and quiet. */
+/**
+ * @brief Starts the next waiting request once the channel is free and quiet.
+ *
+ * @param app The application state.
+ * @param c   The channel.
+ */
 static void ack_pump(App *app, AckChannel *c)
 {
     if (c->in_flight || now_s() < c->quiet_until || c->qcount == 0) {
@@ -396,8 +461,16 @@ static void ack_pump(App *app, AckChannel *c)
 
 /* An ack arrived from the bridge: complete the request in flight on its channel, then start the
  * next queued one. Acks with nothing in flight (late duplicates) are ignored. */
-/* A device sent back its settings after a *_GET request: show them. These arrive before the ack
- * that closes the request, and are applied whether or not a request is still pending. */
+
+/**
+ * @brief Shows the settings a device sent back after a *_GET request.
+ *
+ * Reports arrive before the ack that closes the request, and are applied whether or not a request
+ * is still pending. A report is shown unless the read was made by the recording.
+ *
+ * @param app The application state.
+ * @param ev  The report.
+ */
 static void handle_report(App *app, const AckEvent *ev)
 {
     switch (ev->id) {
@@ -425,11 +498,27 @@ static void handle_report(App *app, const AckEvent *ev)
     }
 }
 
+/**
+ * @brief Tells a config report from other frames.
+ *
+ * @param id Packet id.
+ * @return true for PID_REPORT, DRONE_CFG_REPORT and REMOTE_CFG_REPORT.
+ */
 static bool is_report_id(uint8_t id)
 {
     return id == PID_REPORT || id == DRONE_CFG_REPORT || id == REMOTE_CFG_REPORT;
 }
 
+/**
+ * @brief Handles an ack or report that arrived from the bridge.
+ *
+ * An ack completes the request in flight on its channel and starts the next queued one; acks with
+ * nothing in flight (late duplicates) are ignored. After a retry, the first attempt's ack may still
+ * be on its way, so the channel stays quiet briefly.
+ *
+ * @param app The application state.
+ * @param ev  The event from the reader thread.
+ */
 static void handle_ack(App *app, const AckEvent *ev)
 {
     if (is_report_id(ev->id)) {
@@ -467,8 +556,14 @@ static void handle_ack(App *app, const AckEvent *ev)
     }
 }
 
-/* Per-frame timer work for every channel: re-send a request whose ack is overdue, give up when it
- * is out of tries, and start queued requests. */
+/**
+ * @brief Per-frame timer work for every channel.
+ *
+ * Re-sends a request whose ack is overdue, gives up when it is out of tries, and starts queued
+ * requests.
+ *
+ * @param app The application state.
+ */
 static void ack_tick(App *app)
 {
     for (int ch = 0; ch < ACK_CHANNELS; ch++) {
@@ -501,7 +596,14 @@ static void ack_tick(App *app)
     }
 }
 
-/* On disconnect every waiting request is reported as unconfirmed, then the tracker is cleared. */
+/**
+ * @brief Fails every waiting request and clears the tracker.
+ *
+ * Called on disconnect, when nothing can be answered any more: each request is reported as
+ * unconfirmed.
+ *
+ * @param app The application state.
+ */
 static void ack_fail_all(App *app)
 {
     for (int ch = 0; ch < ACK_CHANNELS; ch++) {
@@ -523,7 +625,6 @@ static void ack_fail_all(App *app)
     memset(app->ack, 0, sizeof(app->ack));
 }
 
-/* The per-frame "model" step; the drawing code runs after it. Safe to call when disconnected. */
 void app_update(App *app)
 {
     if (app->tel) {
@@ -563,9 +664,6 @@ void app_update(App *app)
 /* Sending / saving                                                          */
 /* ------------------------------------------------------------------------ */
 
-/* See app.h for the contract. Internally: untracked packet ids are written straight away;
- * tracked ones become an AckRequest that is started now if the device's channel is idle and
- * otherwise appended to that channel's queue. */
 bool app_send_then(App *app, uint8_t id, const void *payload, size_t len, AckDone done,
                    const void *user, size_t user_len)
 {
@@ -643,8 +741,16 @@ typedef struct {
     bool record_only; /* asked for by the recording, not the user: the fields are left alone */
 } ReadRequest;
 
-/* The request is closed by the device's normal ack, which it sends after its reports. Reports can
- * still be lost on the radio though, so on completion check that all of them arrived. */
+/**
+ * @brief Completion callback for a read request.
+ *
+ * The request is closed by the device's normal ack, which it sends after its reports. Reports can
+ * still be lost on the radio, so this checks that all of them arrived and logs the outcome.
+ *
+ * @param app  The application state.
+ * @param user The ReadRequest that was sent.
+ * @param ok   Whether the device acknowledged the request.
+ */
 static void on_read_done(App *app, const void *user, bool ok)
 {
     ReadRequest req = *(const ReadRequest *)user;
@@ -667,6 +773,14 @@ static void on_read_done(App *app, const void *user, bool ok)
     }
 }
 
+/**
+ * @brief Sends a read request to the drone or remote.
+ *
+ * @param app         The application state.
+ * @param device      CFG_DEVICE_DRONE or CFG_DEVICE_REMOTE.
+ * @param record_only true to note the reply in the recording without changing the fields.
+ * @return true if the request was sent or queued.
+ */
 static bool read_config(App *app, int device, bool record_only)
 {
     bool drone = device == CFG_DEVICE_DRONE;
@@ -700,9 +814,6 @@ void app_record_config(App *app)
     read_config(app, CFG_DEVICE_REMOTE, true);
 }
 
-/* Read-modify-write of user_defaults.json: the file is re-read first so edits made by anything
- * else are kept. If the file exists but cannot be parsed nothing is written (so it is never
- * clobbered). The live table is only updated once the file write succeeded. */
 bool app_save_defaults(App *app, const char *section, const KVSet *updates, KVSet *live)
 {
     Overrides *ov = malloc(sizeof(*ov));

@@ -50,7 +50,15 @@ typedef struct {
     float v[F_COUNT]; /* indexed by enum Field */
 } Sample;
 
-/* motor_a..d on the wire are FL, BL, BR, FR. */
+/**
+ * @brief Converts a telemetry packet from the wire into a Sample.
+ *
+ * On the wire motor_a..d are FL, BL, BR, FR.
+ *
+ * @param s Receives the sample.
+ * @param w The packet payload.
+ * @param t Time the packet arrived, in seconds.
+ */
 void sample_from_wire(Sample *s, const struct sensor_telemetry_t *w, double t);
 
 /* A config acknowledgement or config report relayed by the bridge. */
@@ -63,19 +71,55 @@ typedef struct {
 
 typedef struct Telemetry Telemetry;
 
-/* Starts a reader thread on `fd`. The caller keeps ownership of the fd and must
- * call telemetry_stop() before closing it. Returns NULL on failure. */
+/**
+ * @brief Starts a reader thread on a serial port.
+ *
+ * The caller keeps ownership of the descriptor and must call telemetry_stop() before closing it.
+ *
+ * @param fd The open serial port.
+ * @return The reader state, or NULL on failure.
+ */
 Telemetry *telemetry_start(int fd);
+
+/**
+ * @brief Stops the reader thread and frees its state.
+ *
+ * Joins the thread, so call it before closing the descriptor.
+ *
+ * @param t The telemetry state.
+ */
 void telemetry_stop(Telemetry *t);
 
-/* Moves up to `max` queued samples into `out` (oldest first). Returns the count. */
+/**
+ * @brief Moves queued samples out of the reader's queue, oldest first.
+ *
+ * @param t   The telemetry state.
+ * @param out Receives the samples.
+ * @param max Capacity of `out`.
+ * @return The number of samples.
+ */
 int telemetry_poll(Telemetry *t, Sample *out, int max);
 
-/* Moves up to `max` queued acks into `out` (oldest first). Returns the count. */
+/**
+ * @brief Moves queued acks and reports out of the reader's queue, oldest first.
+ *
+ * @param t   The telemetry state.
+ * @param out Receives the events.
+ * @param max Capacity of `out`.
+ * @return The number of events.
+ */
 int telemetry_poll_acks(Telemetry *t, AckEvent *out, int max);
 
-/* True exactly once if the serial read failed (e.g. USB unplugged); the reason
- * is copied into `err`. */
+/**
+ * @brief Reports that the serial read failed (for example the USB cable was unplugged).
+ *
+ * Returns true exactly once per failure; the reason is copied into `err`.
+ *
+ * @param t      The telemetry state.
+ * @param err    Receives a message describing the failure.
+ * @param errlen Size of `err` in bytes.
+ * @return true if the link was lost since the last call.
+ */
 bool telemetry_lost(Telemetry *t, char *err, size_t errlen);
 
 #endif

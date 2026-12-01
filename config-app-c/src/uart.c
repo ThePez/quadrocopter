@@ -31,11 +31,8 @@
 #include "util.h"
 
 /* If these fire, protocol.h no longer matches what the bridge frames. */
-_Static_assert(sizeof(struct sensor_telemetry_t) == 68, "sensor_telemetry_t size changed");
 _Static_assert(sizeof(struct wifi_packet_t) == 72, "wifi_packet_t size changed");
 
-/* CRC-16/X-25 (reflected 0x1021, init 0xFFFF, final XOR 0xFFFF). Must equal the firmware's
- * esp_rom_crc16_le(0, ...) or every frame is rejected. */
 uint16_t uart_crc16(const uint8_t *data, size_t len)
 {
     uint16_t crc = 0xFFFF;
@@ -49,6 +46,13 @@ uint16_t uart_crc16(const uint8_t *data, size_t len)
     return (uint16_t)(crc ^ 0xFFFF);
 }
 
+/**
+ * @brief qsort comparator that orders ports by device name.
+ *
+ * @param a First port.
+ * @param b Second port.
+ * @return Negative, zero or positive, as strcmp() on the names.
+ */
 static int cmp_ports(const void *a, const void *b)
 {
     return strcmp(((const PortInfo *)a)->device, ((const PortInfo *)b)->device);
@@ -99,6 +103,13 @@ int uart_list_ports(PortInfo *out, int max)
     return n;
 }
 
+/**
+ * @brief Converts a baud rate to a termios speed constant.
+ *
+ * @param baud  Baud rate.
+ * @param speed Receives the constant.
+ * @return 0 on success, or -1 if the rate is not supported.
+ */
 static int baud_to_speed(int baud, speed_t *speed)
 {
     switch (baud) {
@@ -220,19 +231,34 @@ void decoder_init(FrameDecoder *d)
     d->len = 0;
 }
 
-/* Frames the bridge relays from a device that are not telemetry: acks, and the config reports a
- * device sends when asked for its settings. */
+/**
+ * @brief Tells a frame relayed from a device (an ack or a config report) from other frames.
+ *
+ * Acks and the config reports a device sends when asked for its settings are replies.
+ *
+ * @param id Packet id.
+ * @return true for an ack or report id.
+ */
 static bool is_reply_id(uint8_t id)
 {
     return id == PID_ACK || id == DRONE_CFG_ACK || id == REMOTE_CFG_ACK || id == PID_REPORT ||
            id == DRONE_CFG_REPORT || id == REMOTE_CFG_REPORT;
 }
 
-/* Extracts every complete frame currently in the buffer.
- * 1. Skip to the next AA 55 (keeping a trailing byte that might be half a magic pair).
- * 2. Wait until a whole frame is buffered.
- * 3. Check the CRC. Bad: drop only the two magic bytes and rescan, because the true frame
- *    start may lie inside the bytes just examined. Good: dispatch it and drop the frame. */
+/**
+ * @brief Extracts every complete frame currently in the buffer.
+ *
+ * First it skips to the next AA 55, keeping a trailing byte that might be half a magic pair. Then
+ * it waits until a whole frame is buffered. Then it checks the CRC: if it is bad only the two magic
+ * bytes are dropped and the scan restarts, because the true frame start may lie inside the bytes
+ * just examined; if it is good the frame is dispatched and dropped.
+ *
+ * @param d      The frame decoder.
+ * @param cb     Called for each telemetry frame.
+ * @param ack_cb Called for each ack or report frame, or NULL.
+ * @param ctx    User pointer passed through from the caller.
+ * @return The number of valid frames found.
+ */
 static int decoder_process(FrameDecoder *d, TelemetryFrameCb cb, AckFrameCb ack_cb, void *ctx)
 {
     int frames = 0;

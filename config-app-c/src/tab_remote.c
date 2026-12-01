@@ -39,7 +39,16 @@ static const char *const CHANNEL_TITLES[4] = {"Throttle calibration", "Pitch cal
 static const char *const CAL_LABELS[3] = {"Min", "Centre", "Max"};
 static const char *const CAL_SUFFIX[3] = {"MIN", "CENTRE", "MAX"};
 
-/* "JOYSTICK_THROTTLE_MIN" */
+/**
+ * @brief Builds the defaults name of a joystick calibration value.
+ *
+ * For example "JOYSTICK_THROTTLE_MIN".
+ *
+ * @param out     Receives the name.
+ * @param cap     Size of `out` in bytes.
+ * @param channel Channel index (throttle, pitch, roll, yaw).
+ * @param which   0 = min, 1 = centre, 2 = max.
+ */
 static void joystick_define(char *out, size_t cap, int channel, int which)
 {
     char up[16];
@@ -120,6 +129,13 @@ void remote_tab_apply_report(RemoteTab *t, const struct remote_config_telemetry_
     t->sent_valid = true;
 }
 
+/**
+ * @brief Reads the current value of every field.
+ *
+ * @param t The tab's state.
+ * @param v Receives the voltage fields.
+ * @param j Receives the joystick fields.
+ */
 static void snapshot(const RemoteTab *t, double v[3], double j[4][3])
 {
     for (int i = 0; i < 3; i++) {
@@ -133,6 +149,12 @@ static void snapshot(const RemoteTab *t, double v[3], double j[4][3])
     }
 }
 
+/**
+ * @brief Rounds a value to a 16-bit unsigned integer, clamping it to the range.
+ *
+ * @param v Value to convert.
+ * @return The value as a uint16_t.
+ */
 static uint16_t to_u16(double v)
 {
     if (v < 0) {
@@ -146,6 +168,12 @@ static uint16_t to_u16(double v)
     return (uint16_t)llround(v);
 }
 
+/**
+ * @brief Builds a wire-format joystick calibration.
+ *
+ * @param j Minimum, centre and maximum.
+ * @return The calibration.
+ */
 static struct joystick_cal_telemetry_t cal(const double j[3])
 {
     return (struct joystick_cal_telemetry_t){to_u16(j[0]), to_u16(j[1]), to_u16(j[2])};
@@ -159,6 +187,15 @@ typedef struct {
     bool then_save; /* follow with the flash save once this update is confirmed */
 } RemoteSnap;
 
+/**
+ * @brief Completion callback for the flash save.
+ *
+ * Once the remote confirms it has saved, the values are remembered as this GUI's defaults.
+ *
+ * @param app  The application state.
+ * @param user The snapshot passed to app_send_then().
+ * @param ok   Whether the device confirmed the request.
+ */
 static void on_store_done(App *app, const void *user, bool ok)
 {
     const RemoteSnap *s = user;
@@ -189,6 +226,13 @@ static void on_store_done(App *app, const void *user, bool ok)
     }
 }
 
+/**
+ * @brief Asks the remote to persist its config to flash.
+ *
+ * @param app The application state.
+ * @param s   The values being saved.
+ * @return true if the request was sent or queued.
+ */
 static bool send_store(App *app, const RemoteSnap *s)
 {
     if (!app_send_then(app, REMOTE_CFG_STORE, NULL, 0, on_store_done, s, sizeof(*s))) {
@@ -199,6 +243,16 @@ static bool send_store(App *app, const RemoteSnap *s)
     return true;
 }
 
+/**
+ * @brief Completion callback for a live config update.
+ *
+ * Only once the remote confirms does the update count as what the remote is running. If a save was
+ * requested it follows now.
+ *
+ * @param app  The application state.
+ * @param user The snapshot passed to app_send_then().
+ * @param ok   Whether the device confirmed the request.
+ */
 static void on_config_done(App *app, const void *user, bool ok)
 {
     RemoteSnap s =
@@ -223,7 +277,15 @@ static void on_config_done(App *app, const void *user, bool ok)
     }
 }
 
-/* Sends the config live (RAM only). It only counts as sent once the remote confirms. */
+/**
+ * @brief Sends the config live (remote RAM only).
+ *
+ * It only counts as sent once the remote confirms.
+ *
+ * @param t         The tab's state.
+ * @param then_save true to follow with a flash save once the update is confirmed.
+ * @return true if the request was sent or queued.
+ */
 static bool send_config(RemoteTab *t, bool then_save)
 {
     App *app = t->app;
@@ -233,6 +295,16 @@ static bool send_config(RemoteTab *t, bool then_save)
 
     double v[3], j[4][3];
     snapshot(t, v, j);
+
+    /* A calibration with its min, centre and max out of order would give nonsense readings */
+    for (int c = 0; c < 4; c++) {
+        if (!(j[c][0] < j[c][1] && j[c][1] < j[c][2])) {
+            app_error("Invalid Config",
+                      "Joystick %s calibration: min must be below centre, and centre below max.",
+                      CHANNELS[c]);
+            return false;
+        }
+    }
 
     struct remote_config_telemetry_t p = {
         .voltage_cal_multiplier = (float)v[V_CAL_MULT],
@@ -254,9 +326,14 @@ static bool send_config(RemoteTab *t, bool then_save)
     return true;
 }
 
-/* Saving writes flash on the remote: the update goes first if the values changed, the save follows
- * once the remote confirms it, and the values become this GUI's defaults once the save is
- * confirmed. */
+/**
+ * @brief Saves the config to the remote's flash.
+ *
+ * The update goes first if the values changed, the save follows once the remote confirms it, and
+ * the values become this GUI's defaults once the save is confirmed.
+ *
+ * @param t The tab's state.
+ */
 static void do_save(RemoteTab *t)
 {
     App *app = t->app;
@@ -276,6 +353,12 @@ static void do_save(RemoteTab *t)
     send_store(app, &snap);
 }
 
+/**
+ * @brief Dialog callback: carries out the save if the user chose Yes.
+ *
+ * @param ctx    The tab state passed to ui_modal_open().
+ * @param button Index of the button that was pressed (0 = Yes).
+ */
 static void on_save_confirmed(void *ctx, int button)
 {
     if (button == 0) {

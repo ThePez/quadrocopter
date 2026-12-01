@@ -81,6 +81,14 @@ struct Telemetry {
     char err[160];
 };
 
+/**
+ * @brief Decoder callback for a telemetry frame, run on the reader thread.
+ *
+ * Converts it to a Sample and queues it; if the UI has stalled the oldest sample is dropped.
+ *
+ * @param payload The telemetry payload.
+ * @param ctx     User pointer passed through from the caller.
+ */
 static void on_frame(const struct sensor_telemetry_t *payload, void *ctx)
 {
     Telemetry *t = ctx;
@@ -98,6 +106,14 @@ static void on_frame(const struct sensor_telemetry_t *payload, void *ctx)
     pthread_mutex_unlock(&t->mutex);
 }
 
+/**
+ * @brief Decoder callback for an ack or config report, run on the reader thread.
+ *
+ * Queues it; if the UI has stalled the oldest event is dropped.
+ *
+ * @param pkt The packet.
+ * @param ctx User pointer passed through from the caller.
+ */
 static void on_ack(const struct wifi_packet_t *pkt, void *ctx)
 {
     Telemetry *t = ctx;
@@ -114,8 +130,15 @@ static void on_ack(const struct wifi_packet_t *pkt, void *ctx)
     pthread_mutex_unlock(&t->mutex);
 }
 
-/* Thread body. read() has a 100 ms timeout (set in uart_open) so the loop notices `running`
- * going false promptly; a real read error marks the link lost and ends the thread. */
+/**
+ * @brief Body of the reader thread.
+ *
+ * read() has a 100 ms timeout (set in uart_open), so the loop notices `running` going false
+ * promptly. A real read error marks the link lost and ends the thread.
+ *
+ * @param arg The Telemetry state.
+ * @return Always NULL.
+ */
 static void *reader_main(void *arg)
 {
     Telemetry *t = arg;

@@ -36,8 +36,12 @@
 static const char *const AXIS_NAMES[2] = {"Pitch / Roll", "Yaw"};
 static const char *const MODE_NAMES[2] = {"Rate", "Angle"};
 
-/* Cutoff of the drone's first-order D-term filter, or a negative value when
- * the filter is off (alpha = 1). */
+/**
+ * @brief Works out the cutoff of the drone's first-order D-term filter.
+ *
+ * @param alpha D filter coefficient (1 = filter off).
+ * @return Cutoff in Hz, or a negative value when the filter is off.
+ */
 static double d_alpha_to_hz(double alpha)
 {
     if (alpha >= 1.0) {
@@ -47,6 +51,13 @@ static double d_alpha_to_hz(double alpha)
     return alpha / (1.0 - alpha) * LOOP_RATE_HZ / (2.0 * M_PI);
 }
 
+/**
+ * @brief Describes the D filter's cutoff as text.
+ *
+ * @param alpha D filter coefficient.
+ * @param out   Receives the text.
+ * @param cap   Size of `out` in bytes.
+ */
 static void d_filter_text(double alpha, char *out, size_t cap)
 {
     double hz = d_alpha_to_hz(alpha);
@@ -61,6 +72,19 @@ static void d_filter_text(double alpha, char *out, size_t cap)
 /* Setup                                                                     */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * @brief Sets up one PID group with its starting values from the defaults.
+ *
+ * @param g      The PID group.
+ * @param app    The application state.
+ * @param axis   0 = pitch/roll, 1 = yaw.
+ * @param mode   0 = rate, 1 = angle.
+ * @param title  Title of the group.
+ * @param prefix Prefix of the group's names in the defaults (for example "RATE_YAW").
+ */
+/** Largest Kp, Ki or Kd the drone accepts (drone_config_pid_valid() in drone.c). */
+#define PID_GAIN_MAX 30.0
+
 static void init_group(PidGroup *g, App *app, int axis, int mode, const char *title,
                        const char *prefix)
 {
@@ -73,13 +97,19 @@ static void init_group(PidGroup *g, App *app, int axis, int mode, const char *ti
 
     char key[64];
     snprintf(key, sizeof(key), "%s_KP", prefix);
-    numfield_init(&g->kp, kv_get(&app->pid_defaults, key, 0.0), 0.001, 0, 100, 4);
+    numfield_init(&g->kp, kv_get(&app->pid_defaults, key, 0.0), 0.001, 0, PID_GAIN_MAX, 4);
     snprintf(key, sizeof(key), "%s_KI", prefix);
-    numfield_init(&g->ki, kv_get(&app->pid_defaults, key, 0.0), 0.001, 0, 100, 4);
+    numfield_init(&g->ki, kv_get(&app->pid_defaults, key, 0.0), 0.001, 0, PID_GAIN_MAX, 4);
     snprintf(key, sizeof(key), "%s_KD", prefix);
-    numfield_init(&g->kd, kv_get(&app->pid_defaults, key, 0.0), 0.001, 0, 100, 4);
+    numfield_init(&g->kd, kv_get(&app->pid_defaults, key, 0.0), 0.001, 0, PID_GAIN_MAX, 4);
     snprintf(key, sizeof(key), "%s_KD_ALPHA", prefix);
     numfield_init(&g->alpha, kv_get(&app->pid_defaults, key, 1.0), 0.05, 0.01, 1.0, 2);
+
+    /* Saved values outside the drone's limits are pulled into range */
+    numfield_set(&g->kp, g->kp.value);
+    numfield_set(&g->ki, g->ki.value);
+    numfield_set(&g->kd, g->kd.value);
+    numfield_set(&g->alpha, g->alpha.value);
 }
 
 void pid_tab_init(PidTab *t, App *app)
@@ -101,11 +131,27 @@ typedef struct {
     bool then_save; /* follow with the flash save once this update is confirmed */
 } PidSnap;
 
+/**
+ * @brief Formats a snapshot's gains as text.
+ *
+ * @param s   The snapshot.
+ * @param out Receives the text.
+ * @param cap Size of `out` in bytes.
+ */
 static void snap_text(const PidSnap *s, char *out, size_t cap)
 {
     snprintf(out, cap, "Kp %.4g  Ki %.4g  Kd %.4g  a %.2g", s->kp, s->ki, s->kd, s->alpha);
 }
 
+/**
+ * @brief Completion callback for the flash save.
+ *
+ * Once the drone confirms it has saved, the gains are remembered as this GUI's working defaults.
+ *
+ * @param app  The application state.
+ * @param user The snapshot passed to app_send_then().
+ * @param ok   Whether the device confirmed the request.
+ */
 static void on_store_done(App *app, const void *user, bool ok)
 {
     const PidSnap *s = user;
@@ -137,6 +183,13 @@ static void on_store_done(App *app, const void *user, bool ok)
     }
 }
 
+/**
+ * @brief Asks the drone to persist its config to flash.
+ *
+ * @param app The application state.
+ * @param s   The gains being saved.
+ * @return true if the request was sent or queued.
+ */
 static bool send_store(App *app, const PidSnap *s)
 {
     if (!app_send_then(app, DRONE_CFG_STORE, NULL, 0, on_store_done, s, sizeof(*s))) {
@@ -147,6 +200,16 @@ static bool send_store(App *app, const PidSnap *s)
     return true;
 }
 
+/**
+ * @brief Completion callback for a live gain update.
+ *
+ * Only once the drone confirms do the gains count as what the drone is running. The send is also
+ * noted in the recording, and a requested save follows now.
+ *
+ * @param app  The application state.
+ * @param user The snapshot passed to app_send_then().
+ * @param ok   Whether the device confirmed the request.
+ */
 static void on_pid_done(App *app, const void *user, bool ok)
 {
     PidSnap s = *(const PidSnap *)user; /* a copy: send_store() below may start another request */
@@ -183,8 +246,15 @@ static void on_pid_done(App *app, const void *user, bool ok)
     }
 }
 
-/* Sends the group's gains live (RAM only). They only count as sent, and only show as the
- * drone's current gains, once the drone confirms. */
+/**
+ * @brief Sends the group's gains live (drone RAM only).
+ *
+ * They only count as sent, and only show as the drone's current gains, once the drone confirms.
+ *
+ * @param g         The PID group.
+ * @param then_save true to follow with a flash save once the update is confirmed.
+ * @return true if the request was sent or queued.
+ */
 static bool send_pid(PidGroup *g, bool then_save)
 {
     App *app = g->app;
@@ -228,15 +298,27 @@ static bool send_pid(PidGroup *g, bool then_save)
     return true;
 }
 
+/**
+ * @brief Checks whether the gains on screen are the ones the drone last confirmed.
+ *
+ * @param g The PID group.
+ * @return true if they match.
+ */
 static bool values_match_sent(const PidGroup *g)
 {
     return g->sent_valid && g->sent_kp == g->kp.value && g->sent_ki == g->ki.value &&
            g->sent_kd == g->kd.value && g->sent_alpha == g->alpha.value;
 }
 
-/* The drone keeps PID gains inside its own config, so "save" means: make sure the live gains are
- * what's on screen (and confirmed), tell the drone to persist its config, and, once that is
- * confirmed too, remember the gains as this GUI's working defaults. */
+/**
+ * @brief Saves a group's gains to the drone's flash.
+ *
+ * The drone keeps PID gains inside its own config, so "save" means: make sure the live gains are
+ * what is on screen (and confirmed), tell the drone to persist its config, and, once that is
+ * confirmed too, remember the gains as this GUI's working defaults.
+ *
+ * @param g The PID group.
+ */
 static void do_save(PidGroup *g)
 {
     App *app = g->app;
@@ -254,6 +336,12 @@ static void do_save(PidGroup *g)
     send_store(app, &s);
 }
 
+/**
+ * @brief Dialog callback: carries out the save if the user chose Yes.
+ *
+ * @param ctx    The tab state passed to ui_modal_open().
+ * @param button Index of the button that was pressed (0 = Yes).
+ */
 static void on_save_confirmed(void *ctx, int button)
 {
     if (button == 0) {
@@ -261,6 +349,11 @@ static void on_save_confirmed(void *ctx, int button)
     }
 }
 
+/**
+ * @brief Asks the user to confirm saving a group to flash and to the defaults.
+ *
+ * @param g The PID group.
+ */
 static void request_save(PidGroup *g)
 {
     if (!app_require_connection(g->app)) {
@@ -322,8 +415,14 @@ int pid_tab_apply_report(PidTab *t, const struct pid_config_telemetry_t *r, bool
     return index;
 }
 
-/* Writes all three groups' on-screen gains to the defaults file. No drone needed: they are
- * loaded back into the fields on the next start, ready for "Send all to drone". */
+/**
+ * @brief Writes all three groups' on-screen gains to the defaults file.
+ *
+ * No drone is needed: they are loaded back into the fields on the next start, ready for "Send all
+ * to drone".
+ *
+ * @param app The application state.
+ */
 static void save_all_to_file(App *app)
 {
     KVSet updates = {0};
@@ -348,7 +447,13 @@ static void save_all_to_file(App *app)
     }
 }
 
-/* Sends every group's gains live (RAM only). Each is confirmed by its own ack. */
+/**
+ * @brief Sends every group's gains live (drone RAM only).
+ *
+ * Each group is confirmed by its own ack.
+ *
+ * @param app The application state.
+ */
 static void send_all(App *app)
 {
     if (!app_require_connection(app)) {
@@ -369,6 +474,13 @@ static void send_all(App *app)
 static const char *const CARD_TITLES[3] = {"Rate  -  Pitch / Roll", "Rate  -  Yaw",
                                            "Angle  -  Pitch / Roll"};
 
+/**
+ * @brief Draws one PID group's card: its status, its fields and its buttons.
+ *
+ * @param g     The PID group.
+ * @param title Title of the card.
+ * @param r     Bounds of the card.
+ */
 static void draw_group(PidGroup *g, const char *title, Rectangle r)
 {
     ui_card(r, title);

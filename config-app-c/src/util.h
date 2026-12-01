@@ -12,14 +12,31 @@
 
 #include <stddef.h>
 
-/* Seconds on a monotonic clock, measured from the first call. Safe to call
- * from any thread (used to timestamp telemetry in the reader thread). */
+/**
+ * @brief Reads a monotonic clock.
+ *
+ * Measured from the first call. Safe to call from any thread (it timestamps telemetry in the reader
+ * thread).
+ *
+ * @return Seconds since the first call.
+ */
 double now_s(void);
 
-/* strncpy that always NUL-terminates. */
+/**
+ * @brief Copies a string like strncpy, but always NUL-terminates.
+ *
+ * @param dst Destination buffer.
+ * @param cap Size of `dst` in bytes.
+ * @param src String to copy.
+ */
 void str_copy(char *dst, size_t cap, const char *src);
 
-/* Wall-clock "HH:MM:SS.mmm" into buf (cap >= 16). */
+/**
+ * @brief Formats the wall-clock time as "HH:MM:SS.mmm".
+ *
+ * @param buf Receives the text.
+ * @param cap Size of `buf` in bytes (at least 16).
+ */
 void format_clock(char *buf, size_t cap);
 
 #endif

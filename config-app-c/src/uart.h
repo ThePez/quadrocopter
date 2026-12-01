@@ -47,23 +47,70 @@ typedef struct {
     char description[64];
 } PortInfo;
 
-/* Fills `out` with detected USB serial ports (ttyUSB*, ttyACM*), sorted by name.
- * Returns the number found. */
+/**
+ * @brief Finds the USB serial ports (ttyUSB*, ttyACM*), sorted by name.
+ *
+ * @param out Receives the ports.
+ * @param max Capacity of `out`.
+ * @return Number of ports found.
+ */
 int uart_list_ports(PortInfo *out, int max);
 
-/* Opens `device` raw 8N1 at `baud` (9600/57600/115200/230400/460800/921600).
- * Returns the fd, or -1 with a message in `err`. Reads time out after 100 ms. */
+/**
+ * @brief Opens a serial port as raw 8N1.
+ *
+ * Reads time out after 100 ms, so a reader thread can notice when it is told to stop.
+ *
+ * @param device Device path, for example "/dev/ttyUSB0".
+ * @param baud   Baud rate (9600, 57600, 115200, 230400, 460800 or 921600).
+ * @param err    Receives a message describing the failure.
+ * @param errlen Size of `err` in bytes.
+ * @return The file descriptor, or -1 with a message in `err`.
+ */
 int uart_open(const char *device, int baud, char *err, size_t errlen);
+
+/**
+ * @brief Closes a serial port.
+ *
+ * @param fd The file descriptor.
+ */
 void uart_close(int fd);
 
-/* Writes every byte and waits for them to drain. Returns 0 or -1 (errno set). */
+/**
+ * @brief Writes every byte and waits for them to drain.
+ *
+ * @param fd   The file descriptor.
+ * @param data Bytes to write.
+ * @param len  Number of bytes.
+ * @return 0 on success, or -1 with errno set.
+ */
 int uart_write_all(int fd, const uint8_t *data, size_t len);
 
-/* CRC-16/X-25, matching esp_rom_crc16_le(0, ...) on the firmware. */
+/**
+ * @brief Calculates a CRC-16/X-25.
+ *
+ * Reflected polynomial 0x1021, initial value 0xFFFF and final XOR 0xFFFF. It must equal the
+ * firmware's esp_rom_crc16_le(0, ...), or every frame is rejected.
+ *
+ * @param data Bytes to check.
+ * @param len  Number of bytes.
+ * @return The checksum.
+ */
 uint16_t uart_crc16(const uint8_t *data, size_t len);
 
-/* Builds a GUI -> bridge frame carrying `payload` (zero-padded into the packet
- * union). Returns the frame length, or 0 if it doesn't fit. */
+/**
+ * @brief Builds a frame for the bridge carrying a payload.
+ *
+ * The payload is zero-padded into the packet's data union, the CRC is added, and the two magic
+ * bytes go in front.
+ *
+ * @param packet_id   Packet id.
+ * @param payload     Payload bytes, or NULL for none.
+ * @param payload_len Payload length in bytes.
+ * @param out         Receives the frame.
+ * @param out_cap     Capacity of `out` in bytes.
+ * @return The frame length, or 0 if it does not fit.
+ */
 size_t uart_encode_config_packet(uint8_t packet_id, const void *payload, size_t payload_len,
                                  uint8_t *out, size_t out_cap);
 
@@ -77,13 +124,28 @@ typedef struct {
     size_t len;
 } FrameDecoder;
 
+/**
+ * @brief Resets a frame decoder.
+ *
+ * @param d The frame decoder.
+ */
 void decoder_init(FrameDecoder *d);
 
-/* Feeds raw bytes and invokes `cb` once per CRC-valid SENSOR frame and `ack_cb` (may be
- * NULL) once per CRC-valid ack or config-report frame; any other packet id is consumed and
- * ignored. Resyncs
- * after corruption by discarding only the two magic bytes of a bad candidate frame.
- * Returns the number of valid frames decoded. */
+/**
+ * @brief Feeds raw bytes into a frame decoder.
+ *
+ * `cb` is called once per CRC-valid SENSOR frame and `ack_cb` (which may be NULL) once per
+ * CRC-valid ack or config-report frame; any other packet id is consumed and ignored. The decoder
+ * resyncs after corruption by discarding only the two magic bytes of a bad candidate frame.
+ *
+ * @param d      The frame decoder.
+ * @param data   Bytes read from the port.
+ * @param n      Number of bytes.
+ * @param cb     Called for each telemetry frame.
+ * @param ack_cb Called for each ack or report frame, or NULL.
+ * @param ctx    User pointer passed through from the caller.
+ * @return The number of valid frames decoded.
+ */
 int decoder_feed(FrameDecoder *d, const uint8_t *data, size_t n, TelemetryFrameCb cb,
                  AckFrameCb ack_cb, void *ctx);
 

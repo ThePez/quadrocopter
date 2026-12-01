@@ -148,56 +148,203 @@ typedef struct App {
     SessionTab stab;
 } App;
 
+/**
+ * @brief Zeroes the application state and initialises every tab.
+ *
+ * Call once, after the window exists (some tabs create GPU resources). `app` must be heap-allocated
+ * because it is large.
+ *
+ * @param app The application state.
+ */
 void app_init(App *app);
+
+/**
+ * @brief Disconnects and frees what the tabs allocated.
+ *
+ * @param app The application state.
+ */
 void app_shutdown(App *app);
 
-/* Per-frame, before drawing: drains telemetry, watches for timeouts and
- * dropped files. */
+/**
+ * @brief Per-frame model step, run before drawing.
+ *
+ * Drains the telemetry thread's queues, advances the config-ack tracker, notices a lost connection
+ * and a telemetry timeout, and opens a session file dropped on the window. Safe to call when
+ * disconnected.
+ *
+ * @param app The application state.
+ */
 void app_update(App *app);
 
 /* ---- Connection ---- */
+
+/**
+ * @brief Re-scans for USB serial ports.
+ *
+ * @param app The application state.
+ */
 void app_refresh_ports(App *app);
+
+/**
+ * @brief Opens the selected port and starts the reader thread.
+ *
+ * On any failure nothing is left open and the user is told why.
+ *
+ * @param app The application state.
+ */
 void app_connect(App *app);
+
+/**
+ * @brief Stops the reader thread, closes the port and fails every pending request.
+ *
+ * Safe to call when already disconnected. The order matters: the reader thread is joined before the
+ * descriptor is closed, otherwise it could read from a closed (or reused) descriptor. Any recording
+ * is stopped too.
+ *
+ * @param app The application state.
+ */
 void app_disconnect(App *app);
 
 /* ---- Messages ---- */
+
+/**
+ * @brief Adds a printf-style line to the Console tab, prefixed with the wall-clock time.
+ *
+ * @param app The application state.
+ * @param fmt printf-style format string.
+ * @param ... Values for the format string.
+ */
 void app_log(App *app, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+
+/**
+ * @brief Shows a printf-style error in a modal dialog.
+ *
+ * This does not write to the Console.
+ *
+ * @param title Dialog title.
+ * @param fmt   printf-style format string.
+ * @param ...   Values for the format string.
+ */
 void app_error(const char *title, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
-/* Shows "Not Connected" and returns false when there's no open port. */
+
+/**
+ * @brief Checks that a port is open.
+ *
+ * Shows a "Not Connected" dialog when there is none.
+ *
+ * @param app The application state.
+ * @return true if connected, false otherwise.
+ */
 bool app_require_connection(App *app);
 
 /* ---- Sending ---- */
 
-/* Frames `payload` as packet `id` and writes it to the bridge. Shows an error
- * dialog and returns false on failure. Config packets are then tracked until the ack
- * arrives (or retried / reported as unconfirmed); one for a device that is still waiting
- * on an earlier request is queued behind it. */
+/**
+ * @brief Frames a payload as a packet and writes it to the bridge.
+ *
+ * Shows an error dialog and returns false on failure. Config packets are then tracked until the
+ * device acknowledges them (or they are retried and reported as unconfirmed); one for a device that
+ * is still waiting on an earlier request is queued behind it.
+ *
+ * @param app     The application state.
+ * @param id      Packet id (see enum esp_now_packet_id).
+ * @param payload Payload bytes, or NULL for none.
+ * @param len     Payload length in bytes.
+ * @return true if the packet was sent or queued.
+ */
 bool app_send(App *app, uint8_t id, const void *payload, size_t len);
 
-/* As app_send(), but `done` is called once with the outcome (from app_update() or
- * app_disconnect(), never from inside this call), and `user_len` bytes of `user` are copied
- * for it. Returns false, without calling `done`, if the request could not be started or queued.
- * `done` may itself call app_send_then(), e.g. to follow an update with a flash save. */
+/**
+ * @brief As app_send(), but calls `done` once when the request finishes.
+ *
+ * `done` is called with the outcome from app_update() or app_disconnect(), never from inside this
+ * call, and `user_len` bytes of `user` are copied for it. Returns false, without calling `done`, if
+ * the request could not be started or queued. `done` may itself call app_send_then(), for example
+ * to follow an update with a flash save. Internally, untracked packet ids are written straight
+ * away; tracked ones become a request that starts now if the device's channel is idle and otherwise
+ * joins its queue.
+ *
+ * @param app      The application state.
+ * @param id       Packet id (see enum esp_now_packet_id).
+ * @param payload  Payload bytes, or NULL for none.
+ * @param len      Payload length in bytes.
+ * @param done     Called once with the outcome (true = the device confirmed), or NULL.
+ * @param user     Context copied for `done`, or NULL.
+ * @param user_len Size of `user` in bytes (at most ACK_USER_MAX).
+ * @return true if the request was started or queued.
+ */
 bool app_send_then(App *app, uint8_t id, const void *payload, size_t len, AckDone done,
                    const void *user, size_t user_len);
 
-/* Merges `updates` into the given section of user_defaults.json (re-reading
- * the file first so edits made outside the app aren't lost) and into `live`. */
+/**
+ * @brief Merges values into a section of user_defaults.json, and into the live table.
+ *
+ * The file is re-read first so edits made by anything else are kept. If it exists but cannot be
+ * parsed nothing is written, so it is never clobbered. The live table is only updated once the file
+ * write succeeded.
+ *
+ * @param app     The application state.
+ * @param section Section of the file ("pid", "drone" or "remote").
+ * @param updates Values to store.
+ * @param live    The in-memory table to update as well.
+ * @return true if the file was written.
+ */
 bool app_save_defaults(App *app, const char *section, const KVSet *updates, KVSet *live);
 
-/* Asks the drone or remote (CFG_DEVICE_*) for the settings it is currently running. The replies are
- * shown straight into that device's tabs as they arrive (see the *_tab_apply_report functions), and
- * a note in the Console says whether all of them made it. */
+/**
+ * @brief Asks the drone or remote for the settings it is currently running.
+ *
+ * The replies are shown straight into that device's tabs as they arrive (see the *_tab_apply_report
+ * functions), and a note in the Console says whether all of them made it.
+ *
+ * @param app    The application state.
+ * @param device CFG_DEVICE_DRONE or CFG_DEVICE_REMOTE.
+ * @return true if the request was sent or queued.
+ */
 bool app_read_config(App *app, int device);
 
 /* ---- Session recording ---- */
+
+/**
+ * @brief Starts a recording, or stops the one in progress.
+ *
+ * When a recording starts and the app is connected, the devices' settings are also noted in the
+ * file (see app_record_config()).
+ *
+ * @param app The application state.
+ */
 void app_toggle_recording(App *app);
+
+/**
+ * @brief Stops the recording in progress, if any, and reports where it was saved.
+ *
+ * @param app The application state.
+ */
 void app_stop_recording(App *app);
+
+/**
+ * @brief Adds an event mark to the recording, shown on the session plots.
+ *
+ * @param app  The application state.
+ * @param text Text of the mark.
+ */
 void app_record_event(App *app, const char *text);
-/* A note in the recording about the settings the devices run ("# config" line). */
+
+/**
+ * @brief Adds a note to the recording about the settings the devices run (a "# config" line).
+ *
+ * @param app  The application state.
+ * @param text Text of the note.
+ */
 void app_record_config_line(App *app, const char *text);
-/* Asks the drone and remote for their settings and notes them in the recording, without changing
- * anything on screen. Called when recording starts; does nothing when not connected. */
+
+/**
+ * @brief Asks the drone and remote for their settings and notes them in the recording.
+ *
+ * Nothing on screen changes. Called when recording starts; does nothing when not connected.
+ *
+ * @param app The application state.
+ */
 void app_record_config(App *app);
 
 #endif

@@ -29,12 +29,28 @@ typedef struct {
     float x, y, z;
 } V3;
 
+/**
+ * @brief Converts a point from scene axes (X right, Y forward, Z up) to raylib axes.
+ *
+ * @param v Point in scene axes.
+ * @return The point in raylib axes.
+ */
 static Vector3 to_rl(V3 v)
 {
     return (Vector3){v.x, v.z, -v.y};
 }
 
-/* Roll about Y, then pitch about X, then yaw about Z (aerospace ZYX). */
+/**
+ * @brief Rotates a point by the drone's orientation.
+ *
+ * Roll about Y, then pitch about X, then yaw about Z (aerospace ZYX).
+ *
+ * @param p     Point to rotate.
+ * @param pitch Pitch in degrees.
+ * @param roll  Roll in degrees.
+ * @param yaw   Yaw in degrees.
+ * @return The rotated point.
+ */
 static V3 rotate(V3 p, float pitch, float roll, float yaw)
 {
     float cr = cosf(roll * DEG2RAD), sr = sinf(roll * DEG2RAD);
@@ -71,6 +87,11 @@ void att_set(Attitude3D *a, float pitch, float roll, float yaw)
     a->yaw = yaw;
 }
 
+/**
+ * @brief Renders the 3D scene (ground grid and the drone model) from the orbit camera.
+ *
+ * @param a The 3D view.
+ */
 static void draw_scene(const Attitude3D *a)
 {
     float az = a->azimuth * DEG2RAD, el = a->elevation * DEG2RAD;

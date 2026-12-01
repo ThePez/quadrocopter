@@ -52,7 +52,15 @@ void console_tab_add(ConsoleTab *t, const char *line)
     }
 }
 
-/* "[12:34:56.789] message": the timestamp is drawn muted, the message coloured. */
+/**
+ * @brief Chooses the colour for a log message.
+ *
+ * Failures and warnings are red, sends (starting with "->") are blue, and saves and connections are
+ * green. Everything else is the normal text colour.
+ *
+ * @param msg The message, without its timestamp.
+ * @return The colour to draw the message in.
+ */
 static Color message_color(const char *msg)
 {
     if (strstr(msg, "ailed") || strstr(msg, "lost") || strstr(msg, "rror") ||
