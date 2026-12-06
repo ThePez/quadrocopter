@@ -1,6 +1,7 @@
 Part,Link,Part number
 ESP32-WROOM-32 module (U1),https://www.digikey.com.au/en/products/detail/espressif-systems/ESP32-WROOM-32E-N4/11613125?s=N4IgTCBcDaIKIGUAKBmMBaA6gJQPK4Fl00ACAWwHsATAVwBsBTEAXQBoQA2KUASyqhDoAjEJDsADgBcBYkJICe4ppBAgAvmqA,1965-ESP32-WROOM-32E-N4TR-ND
 CP2102N-A02-GQFN24R (USB to UART),https://www.digikey.com.au/en/products/detail/silicon-labs/CP2102N-A02-GQFN24R/9863479?s=N4IgTCBcDaIMIAUwEYAMYByIC6AaEAbFKAJYAmUIAtMsiPgA4Aul9ITAngwKasC%2BfIA,336-5888-2-ND
+"TXU0202DTTR level translator, VCCA=CP_VDD / VCCB=3V3 (U10)",https://www.digikey.com.au/en/products/detail/texas-instruments/TXU0202DTTR/18111330?s=N4IgTCBcDaICoA0CqAGMKQF0C%2BQ,296-TXU0202DTTR-ND
 "MCP3208 12-bit SPI ADC, SOIC-16 (U5)",https://www.digikey.com.au/en/products/detail/microchip-technology/MCP3208-CI-SL/305929?s=N4IgTCBcDaILIGEAKBmMAGAHCAugGhADYpQBLAEyhAFoBGWkAgBwBcrGQWBPJgU3YC%2BAoA,MCP3208-CI/SL-ND
 TPS63802DLAR buck-boost (U6),https://www.digikey.com.au/en/products/detail/texas-instruments/TPS63802DLAR/10715525?s=N4IgTCBcDaICoAUDKA2AzADgAxgCIBkBBAJRAF0BfIA,296-TPS63802DLARTR-ND
 BQ24074RGTR battery charger (U7),https://www.digikey.com.au/en/products/detail/texas-instruments/BQ24074RGTR/2047269?s=N4IgTCBcDaIEIEUwBYAMB2ZAlA4gFSxAF0BfIA,296-38873-2-ND
