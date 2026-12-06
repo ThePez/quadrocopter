@@ -21,3 +21,10 @@ Button Pins (standard 4-pin tactile switch)
 
   Physically: pins 1-3 and 2-4 are the close-together pairs (legs on
   each side of the switch); the bigger gap is between those two groups.
+  
+  
+MOUNTING
+
+
+
+
