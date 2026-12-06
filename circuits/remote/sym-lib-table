@@ -1,0 +1,5 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "2026-12-01_02-51-59") (type "KiCad") (uri "${KIPRJMOD}/../libs/TPS63802.kicad_sym") (options "") (descr ""))
+	(lib (name "Quad_Symbol_Library") (type "KiCad") (uri "${KIPRJMOD}/../libs/Quad_Symbol_Library.kicad_sym") (options "") (descr ""))
+)
