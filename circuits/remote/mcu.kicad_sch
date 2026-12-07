@@ -1703,7 +1703,7 @@
 		(uuid "2166cb26-506d-47bd-adef-08ed78e5827f")
 	)
 	(no_connect
-		(at 195.58 105.41)
+		(at 195.58 87.63)
 		(uuid "42ee767c-772c-45bc-b0a5-3f317a9a667a")
 	)
 	(no_connect
@@ -1711,11 +1711,11 @@
 		(uuid "44c27c5e-6754-4000-ae2c-28b583e3db6d")
 	)
 	(no_connect
-		(at 195.58 100.33)
+		(at 195.58 82.55)
 		(uuid "56bc40e3-f37c-4fa8-9a93-f700c48c8000")
 	)
 	(no_connect
-		(at 195.58 77.47)
+		(at 195.58 92.71)
 		(uuid "5c350d0b-4a6e-465e-982d-da4548f2dd67")
 	)
 	(no_connect
@@ -1731,11 +1731,11 @@
 		(uuid "a1066afc-b48c-4497-854b-c20ba66efa51")
 	)
 	(no_connect
-		(at 195.58 107.95)
+		(at 195.58 95.25)
 		(uuid "a35457eb-9ee6-4dcc-b357-38b0b67ed716")
 	)
 	(no_connect
-		(at 195.58 97.79)
+		(at 195.58 123.19)
 		(uuid "bc86b74e-ca48-4e0f-bed0-69868f19cc31")
 	)
 	(no_connect
@@ -1743,7 +1743,7 @@
 		(uuid "d0fa952b-034e-4e95-9439-9ef9d7ca1abe")
 	)
 	(no_connect
-		(at 195.58 102.87)
+		(at 195.58 125.73)
 		(uuid "f8fd0466-8493-4be2-9c6b-2c56b58cbdf8")
 	)
 	(wire
@@ -1876,7 +1876,7 @@
 	)
 	(global_label "EPD_RST"
 		(shape input)
-		(at 195.58 87.63 0)
+		(at 195.58 102.87 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1886,7 +1886,7 @@
 		)
 		(uuid "1ea3e7cd-951f-41e3-bbe1-e310f03498b2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 206.6689 87.63 0)
+			(at 206.6689 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1924,7 +1924,7 @@
 	)
 	(global_label "SPI_MISO"
 		(shape input)
-		(at 195.58 125.73 0)
+		(at 195.58 100.33 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1934,7 +1934,7 @@
 		)
 		(uuid "4610d64a-2f1c-40ba-9f36-e76d10aeabd0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 207.2133 125.73 0)
+			(at 207.2133 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1948,7 +1948,7 @@
 	)
 	(global_label "EPD_PWR"
 		(shape input)
-		(at 195.58 82.55 0)
+		(at 195.58 77.47 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1958,7 +1958,7 @@
 		)
 		(uuid "532ead7c-17c6-431d-9d9c-554e7c324d0f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 207.2132 82.55 0)
+			(at 207.2132 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1972,7 +1972,7 @@
 	)
 	(global_label "SPI_CLK"
 		(shape input)
-		(at 195.58 110.49 0)
+		(at 195.58 97.79 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1982,7 +1982,7 @@
 		)
 		(uuid "6779476b-9788-4a19-bfb9-95bcb51e69cb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 206.1852 110.49 0)
+			(at 206.1852 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1996,7 +1996,7 @@
 	)
 	(global_label "LOW_BAT_LED"
 		(shape output)
-		(at 195.58 95.25 0)
+		(at 195.58 85.09 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2006,7 +2006,7 @@
 		)
 		(uuid "7c45f574-06ff-431d-98b6-ea16f080f50d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 211.0837 95.25 0)
+			(at 211.0837 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2092,7 +2092,7 @@
 	)
 	(global_label "JOY_2_BTN"
 		(shape input)
-		(at 195.58 92.71 0)
+		(at 195.58 110.49 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2102,7 +2102,7 @@
 		)
 		(uuid "a1f7e4ab-bb9b-4e68-bf5e-e51797dc082b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 208.6647 92.71 0)
+			(at 208.6647 110.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2140,7 +2140,7 @@
 	)
 	(global_label "SPI_MOSI"
 		(shape input)
-		(at 195.58 120.65 0)
+		(at 195.58 107.95 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2150,7 +2150,7 @@
 		)
 		(uuid "a439954f-ddc9-45ed-b6e2-7e29cc5ad612")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 207.2133 120.65 0)
+			(at 207.2133 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2164,7 +2164,7 @@
 	)
 	(global_label "EPD_BUSY"
 		(shape input)
-		(at 195.58 123.19 0)
+		(at 195.58 120.65 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2174,7 +2174,7 @@
 		)
 		(uuid "cd2ca5fe-f181-4835-944e-10965b5b2346")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 208.1204 123.19 0)
+			(at 208.1204 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2212,7 +2212,7 @@
 	)
 	(global_label "MCP_CS"
 		(shape input)
-		(at 195.58 85.09 0)
+		(at 195.58 105.41 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2222,7 +2222,7 @@
 		)
 		(uuid "effb9dfa-575c-4e41-8535-c96d83dda321")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 206.0037 85.09 0)
+			(at 206.0037 105.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2888,7 +2888,7 @@
 		(fields_autoplaced yes)
 		(uuid "63af683a-7a27-4dd0-9616-f39b3e5fc1c2")
 		(property "Reference" "R12"
-			(at 156.21 59.6899 0)
+			(at 156.21 58.4199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2899,7 +2899,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 156.21 62.2299 0)
+			(at 156.21 60.9599 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2942,8 +2942,8 @@
 				)
 			)
 		)
-		(property "Purpose" "ESP32 EN pull-up"
-			(at 156.21 64.7699 0)
+		(property "Purpose" "ESP32 EN"
+			(at 156.21 63.4999 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

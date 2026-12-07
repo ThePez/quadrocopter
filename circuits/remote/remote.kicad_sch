@@ -98,8 +98,8 @@
 		)
 	)
 	(sheet
-		(at 49.53 92.71)
-		(size 87.63 59.69)
+		(at 21.59 138.43)
+		(size 41.91 44.45)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -114,7 +114,7 @@
 		)
 		(uuid "8d8799e9-a99b-4135-bdd2-1e8625de1a5f")
 		(property "Sheetname" "Power"
-			(at 49.53 91.9984 0)
+			(at 21.59 137.7184 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -125,7 +125,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 49.53 152.9846 0)
+			(at 21.59 183.4646 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -139,6 +139,52 @@
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00"
 					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 83.82 107.95)
+		(size 63.5 43.18)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "adb126ee-dc66-46e3-9b4b-3b4abc10521a")
+		(property "Sheetname" "Mech-Test"
+			(at 83.82 107.2384 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mech-test.kicad_sch"
+			(at 83.82 151.7146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "remote"
+				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00"
+					(page "7")
 				)
 			)
 		)

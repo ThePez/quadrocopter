@@ -2720,7 +2720,7 @@
 			)
 		)
 	)
-	(global_label "B+"
+	(global_label "B+_CONN"
 		(shape input)
 		(at 135.89 139.7 180)
 		(fields_autoplaced yes)
@@ -2732,7 +2732,7 @@
 		)
 		(uuid "97bd6e6f-be54-42ba-80f4-e446fd92bbf2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 130.0624 139.7 0)
+			(at 123.8333 139.7 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

@@ -648,7 +648,7 @@
         "uuid": "8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00"
       }
     ],
-    "used_designators": "",
+    "used_designators": "J4-7,#PWR14,#PWR88-90,TP1-18,FID1-6,H1-6",
     "variants": []
   },
   "sheets": [
@@ -675,6 +675,10 @@
     [
       "da8eebfb-bc58-4ae0-b702-06224672923b",
       "Display"
+    ],
+    [
+      "adb126ee-dc66-46e3-9b4b-3b4abc10521a",
+      "Mech-Test"
     ]
   ],
   "text_variables": {},
