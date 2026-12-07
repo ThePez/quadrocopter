@@ -473,7 +473,7 @@
       "similar_labels": "warning",
       "similar_power": "warning",
       "simulation_model_issue": "ignore",
-      "single_global_label": "warning",
+      "single_global_label": "ignore",
       "stacked_pin_name": "warning",
       "unannotated": "error",
       "unconnected_wire_endpoint": "warning",
@@ -648,7 +648,7 @@
         "uuid": "8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00"
       }
     ],
-    "used_designators": "C13,C28-37,#PWR51,#PWR74-82",
+    "used_designators": "",
     "variants": []
   },
   "sheets": [
