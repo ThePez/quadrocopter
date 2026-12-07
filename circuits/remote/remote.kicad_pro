@@ -511,6 +511,17 @@
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "clearance": 0.25,
+        "name": "Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.8,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4
       }
     ],
     "meta": {
@@ -518,7 +529,16 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "B+"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "B+_CONN"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
@@ -648,7 +668,7 @@
         "uuid": "8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00"
       }
     ],
-    "used_designators": "J4-7,#PWR14,#PWR88-90,TP1-18,FID1-6,H1-6",
+    "used_designators": "",
     "variants": []
   },
   "sheets": [

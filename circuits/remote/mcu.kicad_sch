@@ -1715,16 +1715,16 @@
 		(uuid "56bc40e3-f37c-4fa8-9a93-f700c48c8000")
 	)
 	(no_connect
-		(at 195.58 92.71)
-		(uuid "5c350d0b-4a6e-465e-982d-da4548f2dd67")
-	)
-	(no_connect
 		(at 195.58 80.01)
 		(uuid "7077ee43-c0e8-4b16-9a1c-a60ffeefeded")
 	)
 	(no_connect
 		(at 165.1 110.49)
 		(uuid "983984ca-775e-4137-98c7-512c1e0b8c2d")
+	)
+	(no_connect
+		(at 195.58 110.49)
+		(uuid "9ff6deac-882e-415a-97cc-c89c51bddc83")
 	)
 	(no_connect
 		(at 195.58 90.17)
@@ -1922,30 +1922,6 @@
 			)
 		)
 	)
-	(global_label "SPI_MISO"
-		(shape input)
-		(at 195.58 100.33 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "4610d64a-2f1c-40ba-9f36-e76d10aeabd0")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 207.2133 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "EPD_PWR"
 		(shape input)
 		(at 195.58 77.47 0)
@@ -2090,30 +2066,6 @@
 			)
 		)
 	)
-	(global_label "JOY_2_BTN"
-		(shape input)
-		(at 195.58 110.49 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a1f7e4ab-bb9b-4e68-bf5e-e51797dc082b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 208.6647 110.49 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "JOY_1_BTN"
 		(shape input)
 		(at 195.58 118.11 0)
@@ -2138,7 +2090,7 @@
 			)
 		)
 	)
-	(global_label "SPI_MOSI"
+	(global_label "MCP_CS"
 		(shape input)
 		(at 195.58 107.95 0)
 		(fields_autoplaced yes)
@@ -2148,9 +2100,33 @@
 			)
 			(justify left)
 		)
-		(uuid "a439954f-ddc9-45ed-b6e2-7e29cc5ad612")
+		(uuid "aa205dc2-a9b1-4338-8fe1-a4d435d182b2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 207.2133 107.95 0)
+			(at 206.0037 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "SPI_MISO"
+		(shape input)
+		(at 195.58 105.41 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c743e8a0-8f65-485a-b3c0-5b581a8f98d8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 207.2133 105.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2210,9 +2186,9 @@
 			)
 		)
 	)
-	(global_label "MCP_CS"
+	(global_label "JOY_2_BTN"
 		(shape input)
-		(at 195.58 105.41 0)
+		(at 195.58 92.71 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2220,9 +2196,33 @@
 			)
 			(justify left)
 		)
-		(uuid "effb9dfa-575c-4e41-8535-c96d83dda321")
+		(uuid "dce5fadc-2f5d-4cd1-af9b-e55f0bbd9b41")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 206.0037 105.41 0)
+			(at 208.6647 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "SPI_MOSI"
+		(shape input)
+		(at 195.58 100.33 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f7631ba0-71d8-47d3-9ab6-797316219147")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 207.2133 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
