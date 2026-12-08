@@ -1411,7 +1411,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "147c84bd-f9d8-4844-adca-d2ee1a16233c")
-		(property "Reference" "TP11"
+		(property "Reference" "TP5"
 			(at 73.66 99.0599 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1472,7 +1472,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP11")
+					(reference "TP5")
 					(unit 1)
 				)
 			)
@@ -1490,7 +1490,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1693fac0-0521-4684-91c6-550804e4bdbd")
-		(property "Reference" "TP14"
+		(property "Reference" "TP8"
 			(at 73.66 114.2999 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1551,7 +1551,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP14")
+					(reference "TP8")
 					(unit 1)
 				)
 			)
@@ -1724,7 +1724,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "377fb85f-b304-4c7f-b755-7d3145e06c48")
-		(property "Reference" "TP13"
+		(property "Reference" "TP7"
 			(at 73.66 109.2199 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1785,7 +1785,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP13")
+					(reference "TP7")
 					(unit 1)
 				)
 			)
@@ -2031,7 +2031,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5569be90-0d43-4143-8bc4-728fcbaaf2a3")
-		(property "Reference" "TP6"
+		(property "Reference" "TP10"
 			(at 104.14 60.1979 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2092,7 +2092,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP6")
+					(reference "TP10")
 					(unit 1)
 				)
 			)
@@ -2262,7 +2262,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "70940dce-493f-4a38-a6f2-2221ba9b31ad")
-		(property "Reference" "TP12"
+		(property "Reference" "TP6"
 			(at 73.66 104.1399 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2323,7 +2323,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP12")
+					(reference "TP6")
 					(unit 1)
 				)
 			)
@@ -2341,7 +2341,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "80e1035b-ea3a-42ab-95bc-0520601729c2")
-		(property "Reference" "J5"
+		(property "Reference" "J4"
 			(at 152.4 53.3399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2405,7 +2405,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "J5")
+					(reference "J4")
 					(unit 1)
 				)
 			)
@@ -2579,7 +2579,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "9f70903f-f9be-4fc1-940b-2210df8c978c")
-		(property "Reference" "J6"
+		(property "Reference" "J5"
 			(at 199.39 52.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2658,7 +2658,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "J6")
+					(reference "J5")
 					(unit 1)
 				)
 			)
@@ -3062,7 +3062,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "e94a3520-20fa-40f9-a7ca-e07937228ba7")
-		(property "Reference" "TP7"
+		(property "Reference" "TP9"
 			(at 104.14 55.3719 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3123,7 +3123,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP7")
+					(reference "TP9")
 					(unit 1)
 				)
 			)
@@ -3298,7 +3298,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "f81510b3-ced3-4f55-a432-50a927594c0d")
-		(property "Reference" "#PWR014"
+		(property "Reference" "#PWR087"
 			(at 101.6 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -3358,7 +3358,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "#PWR014")
+					(reference "#PWR087")
 					(unit 1)
 				)
 			)
