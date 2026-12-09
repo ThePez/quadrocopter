@@ -1,28 +1,104 @@
 ** Drc report for remote.kicad_pcb **
-** Created on 2026-12-08T20:18:48 **
+** Created on 2026-12-09T11:51:58 **
 ** Report includes: Errors, Warnings **
 
-** Found 14 DRC violations **
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(90.0000 mm, 85.2500 mm): Rectangle of H1 on F.Silkscreen
-    @(130.0000 mm, 114.1000 mm): Reference field of C23
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(90.0000 mm, 85.2500 mm): Rectangle of H1 on F.Silkscreen
-    @(128.0000 mm, 114.1000 mm): Reference field of C22
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(68.1250 mm, 108.7500 mm): Reference field of D4
-    @(67.1250 mm, 107.9600 mm): Segment of D4 on F.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(90.0000 mm, 85.2500 mm): Rectangle of H1 on F.Silkscreen
-    @(159.5500 mm, 94.5000 mm): Pad 1 [EPD_VDD] of C24 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(90.0000 mm, 85.2500 mm): Rectangle of H1 on F.Silkscreen
-    @(159.5500 mm, 96.5000 mm): Pad 1 [EPD_VDD] of C25 on F.Cu
+** Found 32 DRC violations **
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(121.8000 mm, 117.8200 mm): Pad A1 [GND] of J2 on F.Cu
+    @(122.6000 mm, 117.8200 mm): Pad A4 [VBUS] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(121.8000 mm, 117.8200 mm): Pad A1 [GND] of J2 on F.Cu
+    @(122.6000 mm, 117.8200 mm): Pad B9 [VBUS] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(122.6000 mm, 117.8200 mm): Pad A4 [VBUS] of J2 on F.Cu
+    @(121.8000 mm, 117.8200 mm): Pad B12 [GND] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(122.6000 mm, 117.8200 mm): Pad A4 [VBUS] of J2 on F.Cu
+    @(123.2500 mm, 117.8200 mm): Pad B8 [unconnected-(J2-SBU2-PadB8)] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(127.4000 mm, 117.8200 mm): Pad A9 [VBUS] of J2 on F.Cu
+    @(128.2000 mm, 117.8200 mm): Pad A12 [GND] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(127.4000 mm, 117.8200 mm): Pad A9 [VBUS] of J2 on F.Cu
+    @(128.2000 mm, 117.8200 mm): Pad B1 [GND] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(127.4000 mm, 117.8200 mm): Pad A9 [VBUS] of J2 on F.Cu
+    @(126.7500 mm, 117.8200 mm): Pad B5 [USB_CC2] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(128.2000 mm, 117.8200 mm): Pad A12 [GND] of J2 on F.Cu
+    @(127.4000 mm, 117.8200 mm): Pad B4 [VBUS] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(128.2000 mm, 117.8200 mm): Pad B1 [GND] of J2 on F.Cu
+    @(127.4000 mm, 117.8200 mm): Pad B4 [VBUS] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Battery' clearance 0.3000 mm; actual 0.2500 mm)
+    Rule: netclass 'Battery'; error
+    @(99.3500 mm, 97.6625 mm): Pad 1 [BQ_TS] of U2 on F.Cu
+    @(98.8500 mm, 97.6625 mm): Pad 2 [B+] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(127.4000 mm, 117.8200 mm): Pad B4 [VBUS] of J2 on F.Cu
+    @(126.7500 mm, 117.8200 mm): Pad B5 [USB_CC2] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Battery' clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: netclass 'Battery'; error
+    @(98.8500 mm, 97.6625 mm): Pad 2 [B+] of U2 on F.Cu
+    @(98.6000 mm, 99.1000 mm): Pad 17 [GND] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(123.2500 mm, 117.8200 mm): Pad B8 [unconnected-(J2-SBU2-PadB8)] of J2 on F.Cu
+    @(122.6000 mm, 117.8200 mm): Pad B9 [VBUS] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(122.6000 mm, 117.8200 mm): Pad B9 [VBUS] of J2 on F.Cu
+    @(121.8000 mm, 117.8200 mm): Pad B12 [GND] of J2 on F.Cu
+[clearance]: Clearance violation (netclass 'Battery' clearance 0.3000 mm; actual 0.2500 mm)
+    Rule: netclass 'Battery'; error
+    @(98.3500 mm, 97.6625 mm): Pad 3 [B+] of U2 on F.Cu
+    @(97.8500 mm, 97.6625 mm): Pad 4 [GND] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Battery' clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: netclass 'Battery'; error
+    @(98.3500 mm, 97.6625 mm): Pad 3 [B+] of U2 on F.Cu
+    @(98.6000 mm, 99.1000 mm): Pad 17 [GND] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(97.1625 mm, 98.8500 mm): Pad 6 [SYS] of U2 on F.Cu
+    @(98.6000 mm, 99.1000 mm): Pad 17 [GND] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2250 mm)
+    Rule: netclass 'Power'; error
+    @(125.2500 mm, 106.4375 mm): Pad 5 [CP_VDD] of U10 on F.Cu
+    @(124.5000 mm, 104.5000 mm): Pad 25 [GND] of U10 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(98.3500 mm, 100.5375 mm): Pad 10 [SYS] of U2 on F.Cu
+    @(98.6000 mm, 99.1000 mm): Pad 17 [GND] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2250 mm)
+    Rule: netclass 'Power'; error
+    @(125.7500 mm, 106.4375 mm): Pad 6 [CP_VDD] of U10 on F.Cu
+    @(124.5000 mm, 104.5000 mm): Pad 25 [GND] of U10 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(98.8500 mm, 100.5375 mm): Pad 11 [SYS] of U2 on F.Cu
+    @(98.6000 mm, 99.1000 mm): Pad 17 [GND] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2286 mm)
+    Rule: netclass 'Power'; error
+    @(99.3500 mm, 100.5375 mm): Pad 12 [BQ_ILIM] of U2 on F.Cu
+    @(100.0375 mm, 99.8500 mm): Pad 13 [VBUS] of U2 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2250 mm)
+    Rule: netclass 'Power'; error
+    @(126.4375 mm, 105.7500 mm): Pad 7 [VBUS] of U10 on F.Cu
+    @(124.5000 mm, 104.5000 mm): Pad 25 [GND] of U10 on F.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.2500 mm; actual 0.2000 mm)
+    Rule: netclass 'Power'; error
+    @(100.0375 mm, 99.8500 mm): Pad 13 [VBUS] of U2 on F.Cu
+    @(98.6000 mm, 99.1000 mm): Pad 17 [GND] of U2 on F.Cu
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(173.6000 mm, 101.4000 mm): Rectangle of U7 on F.Silkscreen
@@ -41,12 +117,12 @@
     @(186.1000 mm, 81.5500 mm): PTH pad 4 [GND] of U7
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(75.0000 mm, 114.7300 mm): Reference field of U2
-    @(72.5000 mm, 115.0500 mm): Pad 1 [VBUS] of C4 on F.Cu
+    @(78.6000 mm, 78.9000 mm): Rectangle of U6 on F.Silkscreen
+    @(71.9000 mm, 98.7500 mm): PTH pad 2 [JOY_1_BTN] of U6
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(78.6000 mm, 78.9000 mm): Rectangle of U6 on F.Silkscreen
-    @(62.9500 mm, 83.5000 mm): PTH pad 12 [unconnected-(U6-MNT-Pad12)] of U6
+    @(66.1000 mm, 98.7500 mm): PTH pad 4 [GND] of U6
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(78.6000 mm, 78.9000 mm): Rectangle of U6 on F.Silkscreen
@@ -54,11 +130,7 @@
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(78.6000 mm, 78.9000 mm): Rectangle of U6 on F.Silkscreen
-    @(71.9000 mm, 98.7500 mm): PTH pad 2 [JOY_1_BTN] of U6
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(78.6000 mm, 78.9000 mm): Rectangle of U6 on F.Silkscreen
-    @(66.1000 mm, 98.7500 mm): PTH pad 4 [GND] of U6
+    @(62.9500 mm, 83.5000 mm): PTH pad 12 [unconnected-(U6-MNT-Pad12)] of U6
 
 ** Found 0 unconnected pads **
 

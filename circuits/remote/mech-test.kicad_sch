@@ -784,6 +784,138 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Quad_Symbol_Library:EPD_MountingHoles"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "EPD_MountingHoles"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole without connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "EPD_MountingHoles_0_1"
+				(circle
+					(center -10 5)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -10 -5)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 10 5)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 10 -5)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:GND"
 			(power global)
 			(pin_numbers
@@ -1411,7 +1543,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "147c84bd-f9d8-4844-adca-d2ee1a16233c")
-		(property "Reference" "TP5"
+		(property "Reference" "TP_JOY_X1"
 			(at 73.66 99.0599 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1472,7 +1604,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP5")
+					(reference "TP_JOY_X1")
 					(unit 1)
 				)
 			)
@@ -1490,7 +1622,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1693fac0-0521-4684-91c6-550804e4bdbd")
-		(property "Reference" "TP8"
+		(property "Reference" "TP_JOY_Y2"
 			(at 73.66 114.2999 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1551,7 +1683,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP8")
+					(reference "TP_JOY_Y2")
 					(unit 1)
 				)
 			)
@@ -1569,7 +1701,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1bcdb3bb-4ccc-4f6e-9cca-e546d8894b35")
-		(property "Reference" "H2"
+		(property "Reference" "H1"
 			(at 27.94 35.5599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1627,7 +1759,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "H2")
+					(reference "H1")
 					(unit 1)
 				)
 			)
@@ -1645,7 +1777,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "36f1a3cb-a863-4d6a-bc31-bb35ac07912c")
-		(property "Reference" "TP1"
+		(property "Reference" "TP_VBUS1"
 			(at 72.39 50.7999 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1706,7 +1838,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP1")
+					(reference "TP_VBUS1")
 					(unit 1)
 				)
 			)
@@ -1724,7 +1856,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "377fb85f-b304-4c7f-b755-7d3145e06c48")
-		(property "Reference" "TP7"
+		(property "Reference" "TP_JOY_X2"
 			(at 73.66 109.2199 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1785,83 +1917,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 25.4 20.32 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "3bb5beb8-c663-4d16-8003-d4b1a3c0dcba")
-		(property "Reference" "H1"
-			(at 27.94 19.0499 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "EPD_Mounting_Holes"
-			(at 27.94 21.5899 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Quad_Footprints:EPD_Mount_4xM3"
-			(at 25.4 20.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 20.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 25.4 20.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "remote"
-				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "H1")
+					(reference "TP_JOY_X2")
 					(unit 1)
 				)
 			)
@@ -1879,7 +1935,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "4981af7c-e807-4cfc-98fc-d607d0faffa8")
-		(property "Reference" "H3"
+		(property "Reference" "H2"
 			(at 27.94 40.6399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1937,7 +1993,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "H3")
+					(reference "H2")
 					(unit 1)
 				)
 			)
@@ -1955,7 +2011,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5097f3eb-a712-4a6f-b3f3-efe6c91a1a24")
-		(property "Reference" "H5"
+		(property "Reference" "H4"
 			(at 27.94 50.7999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2013,7 +2069,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "H5")
+					(reference "H4")
 					(unit 1)
 				)
 			)
@@ -2031,7 +2087,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5569be90-0d43-4143-8bc4-728fcbaaf2a3")
-		(property "Reference" "TP10"
+		(property "Reference" "TP_GND1"
 			(at 104.14 60.1979 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2092,7 +2148,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP10")
+					(reference "TP_GND1")
 					(unit 1)
 				)
 			)
@@ -2262,7 +2318,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "70940dce-493f-4a38-a6f2-2221ba9b31ad")
-		(property "Reference" "TP6"
+		(property "Reference" "TP_JOY_Y1"
 			(at 73.66 104.1399 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2323,7 +2379,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP6")
+					(reference "TP_JOY_Y1")
 					(unit 1)
 				)
 			)
@@ -2828,7 +2884,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "bed76d52-0ac3-461b-a27f-25f4754cbe36")
-		(property "Reference" "TP2"
+		(property "Reference" "TP_B+1"
 			(at 72.39 55.8799 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2889,7 +2945,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP2")
+					(reference "TP_B+1")
 					(unit 1)
 				)
 			)
@@ -2907,7 +2963,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c082552a-397e-484d-87ae-c8c61e5ed88c")
-		(property "Reference" "TP4"
+		(property "Reference" "TP_CP_VDD1"
 			(at 72.39 66.0399 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2968,7 +3024,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP4")
+					(reference "TP_CP_VDD1")
 					(unit 1)
 				)
 			)
@@ -3062,7 +3118,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "e94a3520-20fa-40f9-a7ca-e07937228ba7")
-		(property "Reference" "TP9"
+		(property "Reference" "TP_VCC1"
 			(at 104.14 55.3719 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3123,7 +3179,83 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP9")
+					(reference "TP_VCC1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Quad_Symbol_Library:EPD_MountingHoles")
+		(at 33.02 21.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e9efcbe2-2c84-4e34-8cc8-4e5f04ba8870")
+		(property "Reference" "H5"
+			(at 45.72 20.3199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "EPD_MountingHoles"
+			(at 45.72 22.8599 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Quad_Footprints:EPD_Mount_4xM3"
+			(at 33.02 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 33.02 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "remote"
+				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
+					(reference "H5")
 					(unit 1)
 				)
 			)
@@ -3219,7 +3351,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "ef094b9a-9626-4937-ae40-dd266afcb666")
-		(property "Reference" "TP3"
+		(property "Reference" "TP_SYS1"
 			(at 72.39 60.9599 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3280,7 +3412,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "TP3")
+					(reference "TP_SYS1")
 					(unit 1)
 				)
 			)
@@ -3452,7 +3584,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "fd02c528-59db-492a-8c66-c7788b4bfcf8")
-		(property "Reference" "H4"
+		(property "Reference" "H3"
 			(at 27.94 45.7199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3510,7 +3642,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/adb126ee-dc66-46e3-9b4b-3b4abc10521a"
-					(reference "H4")
+					(reference "H3")
 					(unit 1)
 				)
 			)

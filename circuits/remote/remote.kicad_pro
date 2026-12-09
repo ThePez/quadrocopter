@@ -60,10 +60,10 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.5,
+          "min_clearance": 0.2,
           "min_island_area": 10.0,
-          "min_thickness": 0.25,
-          "pad_connection": 1,
+          "min_thickness": 0.2,
+          "pad_connection": 2,
           "remove_islands": 0,
           "thermal_relief_gap": 0.5,
           "thermal_relief_spoke_width": 0.5
@@ -513,15 +513,33 @@
         "wire_width": 6
       },
       {
-        "clearance": 0.2,
+        "clearance": 0.3,
+        "name": "Battery",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.8,
+        "tuning_profile": "",
+        "via_diameter": 1.0,
+        "via_drill": 0.6
+      },
+      {
+        "clearance": 0.25,
         "name": "Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.8,
+        "track_width": 0.5,
         "tuning_profile": "",
         "via_diameter": 0.8,
-        "via_drill": 0.4
+        "via_drill": 0.5
+      },
+      {
+        "name": "USB Pair",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "tuning_profile": ""
       }
     ],
     "meta": {
@@ -531,12 +549,32 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
-        "netclass": "Power",
-        "pattern": "B+"
+        "netclass": "Battery",
+        "pattern": "B+*"
+      },
+      {
+        "netclass": "USB Pair",
+        "pattern": "*USB_D*"
       },
       {
         "netclass": "Power",
-        "pattern": "B+_CONN"
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*VDD*"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCC"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "SYS*"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "INDUCTOR"
       }
     ]
   },

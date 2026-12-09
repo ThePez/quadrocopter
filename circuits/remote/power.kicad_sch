@@ -2577,6 +2577,26 @@
 		)
 		(uuid "fd1c20bc-f86a-40d3-b485-d3b758882502")
 	)
+	(label "SW_L1"
+		(at 232.41 49.53 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "13b3168d-78df-43f4-9b54-9fe52c278fd5")
+	)
+	(label "SW_L2"
+		(at 267.97 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "badd2a84-0bf9-469f-994a-cef2cf2abd6d")
+	)
 	(global_label "EPD_VDD"
 		(shape input)
 		(at 77.47 172.72 0)
