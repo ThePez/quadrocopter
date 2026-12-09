@@ -1386,6 +1386,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C6074066"
+			(at 224.79 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "4f67588b-0968-495e-9068-bfdfa4c2dd6b")
 		)
@@ -1432,7 +1443,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "2b6e0e6d-f118-4e1d-b4a4-43f098ff28fd")
-		(property "Reference" "#PWR085"
+		(property "Reference" "#PWR084"
 			(at 218.44 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -1492,7 +1503,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/da8eebfb-bc58-4ae0-b702-06224672923b"
-					(reference "#PWR085")
+					(reference "#PWR084")
 					(unit 1)
 				)
 			)
@@ -1564,6 +1575,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
+			(at 50.8 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C34499"
 			(at 50.8 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -1667,6 +1689,17 @@
 				(justify left)
 			)
 		)
+		(property "LCSC" "C17408"
+			(at 50.8 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "27504ca5-d9f7-4ccd-a9e1-d51f7e8c2fb5")
 		)
@@ -1695,7 +1728,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "3e47a9d3-41d7-4d25-9aca-980f8d601ac0")
-		(property "Reference" "#PWR082"
+		(property "Reference" "#PWR081"
 			(at 50.8 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -1755,7 +1788,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/da8eebfb-bc58-4ae0-b702-06224672923b"
-					(reference "#PWR082")
+					(reference "#PWR081")
 					(unit 1)
 				)
 			)
@@ -1827,6 +1860,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
+			(at 99.06 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2296"
 			(at 99.06 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -1930,6 +1974,17 @@
 				(justify left)
 			)
 		)
+		(property "LCSC" "C17513"
+			(at 99.06 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "5e1905be-e743-44f4-b1f4-a53c1c420c3d")
 		)
@@ -2022,6 +2077,17 @@
 				(justify left)
 			)
 		)
+		(property "LCSC" "C17513"
+			(at 102.87 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "1b5fb504-bf4f-41bb-95ea-9710ba93f909")
 		)
@@ -2049,7 +2115,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "773a58a2-8dad-485a-8843-bee3aff37f41")
-		(property "Reference" "#PWR084"
+		(property "Reference" "#PWR083"
 			(at 203.2 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -2109,7 +2175,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/da8eebfb-bc58-4ae0-b702-06224672923b"
-					(reference "#PWR084")
+					(reference "#PWR083")
 					(unit 1)
 				)
 			)
@@ -2191,6 +2257,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C17630"
+			(at 76.2 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "2"
@@ -2284,6 +2361,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C2297"
+			(at 76.2 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "85b0d9b6-37b0-4031-b342-bea35f131d02")
 		)
@@ -2312,7 +2400,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a90903ba-5631-419f-bb42-647b41d8ba6f")
-		(property "Reference" "#PWR083"
+		(property "Reference" "#PWR082"
 			(at 76.2 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -2372,7 +2460,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/da8eebfb-bc58-4ae0-b702-06224672923b"
-					(reference "#PWR083")
+					(reference "#PWR082")
 					(unit 1)
 				)
 			)
@@ -2453,6 +2541,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C84256"
+			(at 102.87 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "fd156288-de7d-4b87-b27f-ca4b51c04aff")
 		)
@@ -2480,7 +2579,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "d13a2684-b9e1-4bad-bddf-e80ce1d5e7fb")
-		(property "Reference" "#PWR086"
+		(property "Reference" "#PWR085"
 			(at 223.52 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -2540,7 +2639,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/da8eebfb-bc58-4ae0-b702-06224672923b"
-					(reference "#PWR086")
+					(reference "#PWR085")
 					(unit 1)
 				)
 			)
@@ -2622,6 +2721,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C49678"
+			(at 218.44 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "2"
@@ -2714,6 +2824,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C15850"
+			(at 223.52 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "2"

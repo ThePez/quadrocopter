@@ -1,0 +1,38 @@
+Quantity, Manufacturer Part Number, Customer Reference
+       1, ESP32-WROOM-32E-N4      , U4 ESP32 module
+       2, CP2102N-A02-GQFN24R     , U10 USB-UART (1 spare)
+       2, TXU0202DTTR             , "U9 level translator (1 spare, tiny X1SON)"
+       2, MCP3208-CI/SL           , U5 SPI ADC (1 spare)
+       2, TPS63802DLAR            , U3 buck-boost (1 spare)
+       2, BQ24074RGTR             , U2 battery charger (1 spare)
+       2, USBLC6-2SC6             , U8 USB ESD (1 spare)
+       2, AP22811AW5-7            , U1 load switch (1 spare)
+       5, MMBT3904-7-F            , Q1 Q2 NPN (3 spare)
+       2, USB4105-GF-A            , J2 USB-C (1 spare)
+       2, B2B-PH-K-S(LF)(SN)      , J1 JST PH battery (1 spare)
+       2, 2005280080              , J3 FFC 8-pin (1 spare)
+       2, SLW-1678105-6A-N-D      , SW1 slide switch (1 spare)
+       4, 1825910-6               , BTN1 BTN2 tactile (2 spare)
+       2, DFE201612E-R47M=P2      , L1 0.47uH inductor (1 spare)
+       2, QPC02SXGN-RC            , J4 jumper shunt (1 spare)
+       3, APT2012SURCK            , D4 red 0805 (2 spare)
+       3, APT2012SGC              , D2 green 0805 (2 spare)
+       3, APT2012SYC              , D3 yellow 0805 (2 spare)
+      10, RC0805FR-075K1L         , R10 R11 5.1k
+      10, RC0805FR-071KL          , R14 R19 R20 1k
+      10, RC0805FR-0710KL         , R2 R9 R15 R16 10k
+       5, RC0805FR-071K6L         , R3 1.6k
+       5, RC0805FR-073K01L        , R4 3.01k
+       5, RC0805FR-07100KL        , R1 100k
+       5, RC0805FR-07330RL        , R18 330R
+       5, RC0805FR-07100RL        , R17 100R
+       5, RC0805FR-0791KL         , R8 91k
+       5, RC0805FR-0722K1L        , R12 22.1k
+       5, RC0805FR-07511KL        , R7 511k
+       5, RC0805FR-0747K5L        , R13 47.5k
+       5, RC0805FR-07470KL        , R5 R6 470k
+      30, CC0805KRX7R9BB104       , 100nF x13 (C5 C9 C12-C19 C21 C23 C24)
+       8, C0805C105K4RACTU        , 1uF x4 (C1 C4 C8 C11)
+       6, GRM21BR61E106KA73L      , 10uF x3 (C7 C10 C25)
+       8, CL21A475KAQNNNE         , 4.7uF x4 (C2 C3 C20 C22)
+       3, CL21A226MAQNNNE         , 22uF x1 (C6)

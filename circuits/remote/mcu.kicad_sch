@@ -2294,7 +2294,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "00780f0b-5127-4cda-9313-d7724a9c97f6")
-		(property "Reference" "#PWR032"
+		(property "Reference" "#PWR031"
 			(at 171.45 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -2354,7 +2354,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR032")
+					(reference "#PWR031")
 					(unit 1)
 				)
 			)
@@ -2372,7 +2372,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "029cc063-aba0-4bd1-9929-2a1d372d9bd0")
-		(property "Reference" "#PWR035"
+		(property "Reference" "#PWR034"
 			(at 180.34 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2432,7 +2432,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR035")
+					(reference "#PWR034")
 					(unit 1)
 				)
 			)
@@ -2444,9 +2444,9 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "200bff4b-bd82-46ef-8644-0d932e358511")
@@ -2503,6 +2503,17 @@
 				)
 			)
 		)
+		(property "LCSC" ""
+			(at 107.95 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "11f9ccc1-8e0d-434a-aef0-0b54e6da9b58")
 		)
@@ -2536,7 +2547,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "3ad0cab4-9b95-4ada-93d2-05ba93d4d0b8")
-		(property "Reference" "#PWR034"
+		(property "Reference" "#PWR033"
 			(at 180.34 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -2596,7 +2607,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR034")
+					(reference "#PWR033")
 					(unit 1)
 				)
 			)
@@ -2614,7 +2625,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "40f2c824-d89b-4533-8970-35780ed3f9bc")
-		(property "Reference" "#PWR033"
+		(property "Reference" "#PWR032"
 			(at 171.45 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -2674,7 +2685,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR033")
+					(reference "#PWR032")
 					(unit 1)
 				)
 			)
@@ -2738,6 +2749,17 @@
 			)
 		)
 		(property "Description" "RF Module, ESP32-D0WDQ6 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 2.7-3.6V, onboard antenna, SMD"
+			(at 180.34 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C701341"
 			(at 180.34 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -2953,6 +2975,17 @@
 				(justify right)
 			)
 		)
+		(property "LCSC" "C17414"
+			(at 158.75 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "b5967f47-cef5-4d20-be58-c1ce226d5f99")
 		)
@@ -2980,7 +3013,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "66212bd1-958f-4f7e-9505-eab17af4fe0e")
-		(property "Reference" "#PWR028"
+		(property "Reference" "#PWR027"
 			(at 113.03 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3040,7 +3073,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR028")
+					(reference "#PWR027")
 					(unit 1)
 				)
 			)
@@ -3124,6 +3157,17 @@
 				(justify left)
 			)
 		)
+		(property "LCSC" "C49678"
+			(at 171.45 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "5437d4d3-a613-45b2-99ae-5c63e2c41ffb")
 		)
@@ -3152,7 +3196,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "b82d0979-3ef0-4686-a2ea-ddac7f51fb63")
-		(property "Reference" "#PWR031"
+		(property "Reference" "#PWR030"
 			(at 158.75 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -3212,7 +3256,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR031")
+					(reference "#PWR030")
 					(unit 1)
 				)
 			)
@@ -3230,7 +3274,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "bcaefe34-f008-4563-939f-975add3992ee")
-		(property "Reference" "#PWR029"
+		(property "Reference" "#PWR028"
 			(at 113.03 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -3290,7 +3334,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR029")
+					(reference "#PWR028")
 					(unit 1)
 				)
 			)
@@ -3309,7 +3353,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c23b8827-6795-46d8-b42f-80aa742c5a63")
-		(property "Reference" "#PWR030"
+		(property "Reference" "#PWR029"
 			(at 158.75 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -3369,7 +3413,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR030")
+					(reference "#PWR029")
 					(unit 1)
 				)
 			)
@@ -3387,7 +3431,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "cfb9ad9f-815b-4b30-bf53-92aef11f5975")
-		(property "Reference" "#PWR036"
+		(property "Reference" "#PWR035"
 			(at 189.23 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -3447,7 +3491,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR036")
+					(reference "#PWR035")
 					(unit 1)
 				)
 			)
@@ -3532,6 +3576,17 @@
 				(justify left)
 			)
 		)
+		(property "LCSC" "C28323"
+			(at 158.75 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "99fcefd6-db26-4fcc-bf4e-c4952b117377")
 		)
@@ -3553,9 +3608,9 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "da168ee8-18f2-4b1a-9a98-1e50a4259e52")
@@ -3602,6 +3657,17 @@
 			)
 		)
 		(property "Description" "Push button switch, generic, symbol, four pins"
+			(at 107.95 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
 			(at 107.95 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -3711,6 +3777,17 @@
 				(justify left)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 189.23 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "ef9a2bc3-2a1f-476a-b471-a8c27b8efa4e")
 		)
@@ -3738,7 +3815,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "fd97f63f-8b97-4b27-9eae-f3213876a6ed")
-		(property "Reference" "#PWR037"
+		(property "Reference" "#PWR036"
 			(at 189.23 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -3798,7 +3875,7 @@
 		(instances
 			(project "remote"
 				(path "/8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00/588d3144-8ffc-4b61-9902-9b6d66ebe80d"
-					(reference "#PWR037")
+					(reference "#PWR036")
 					(unit 1)
 				)
 			)
