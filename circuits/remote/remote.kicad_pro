@@ -706,7 +706,7 @@
         "uuid": "8e9058e6-e1a5-4d9f-9cea-ec8da2e38b00"
       }
     ],
-    "used_designators": "",
+    "used_designators": "TP_VBUS1,TP_JOY_X1-2,TP_VCC1,TP_GND1,#PWR1-89,J1-5,SW1,TP_CP_VDD1,BTN1-2,#FLG1-5,C1-25,U1-10,TP_JOY_Y1-2,D1-4,FID1-6,H1-5,Q1-2,R1-20,TP_SYS1,L1,TP_B+1",
     "variants": []
   },
   "sheets": [

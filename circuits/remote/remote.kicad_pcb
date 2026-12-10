@@ -522,7 +522,7 @@
 		(at 66.75 110.25 -90)
 		(descr "JST PH series connector, B2B-PH-K (http://www.jst-mfg.com/product/pdf/eng/ePH.pdf)")
 		(tags "connector JST PH vertical")
-		(property "Reference" "J1"
+		(property "Reference" "J5"
 			(at 5.25 0.5 180)
 			(layer "F.SilkS")
 			(uuid "39dfe7c7-12b2-43dd-b604-dbfbb3cb3dc3")
@@ -591,9 +591,9 @@
 			)
 		)
 		(property ki_fp_filters "Connector*:*_1x??_*")
-		(path "/8d8799e9-a99b-4135-bdd2-1e8625de1a5f/0fc9b47c-0bb8-4136-a3af-c9eea91e7f20")
-		(sheetname "/Power/")
-		(sheetfile "power.kicad_sch")
+		(path "/adb126ee-dc66-46e3-9b4b-3b4abc10521a/76090b33-51b1-4085-a320-1a95ca6673f0")
+		(sheetname "/Mech-Test/")
+		(sheetfile "mech-test.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -3123,7 +3123,7 @@
 			(at 0.5 -0.5 0)
 			(unlocked yes)
 			(layer "F.SilkS")
-			(uuid "8334e9b9-1f9b-421c-8584-a6a4a570c399")
+			(uuid "e441eace-575b-4427-8844-3b9e6988ede3")
 			(effects
 				(font
 					(size 1 1)
@@ -3135,7 +3135,7 @@
 			(at 0 1 0)
 			(unlocked yes)
 			(layer "F.Fab")
-			(uuid "20bece6e-3fb2-4b0e-9ecb-78dd99ef9120")
+			(uuid "2c1ee1db-fc01-4c6e-a1a0-08ef822415bc")
 			(effects
 				(font
 					(size 1 1)
@@ -3148,7 +3148,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "b9430012-f65f-405d-b65d-9f03a0d96633")
+			(uuid "d95758c8-3747-407d-9c8b-38f67b7e6e2a")
 			(effects
 				(font
 					(size 1 1)
@@ -3161,7 +3161,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "d4454e3c-6784-48e4-b46f-d33ca7d0d5c0")
+			(uuid "0a7a8923-7f03-4e05-b1e0-ea5da9fa3748")
 			(effects
 				(font
 					(size 1 1)
@@ -4482,7 +4482,7 @@
 		(property "Reference" "FID2"
 			(at 0 -1.95 0)
 			(layer "F.SilkS")
-			(uuid "3b00c31c-f081-4df9-94da-53dfd0fe56db")
+			(uuid "c6e4b6da-cce3-4e40-9eb1-308ba08a4bda")
 			(effects
 				(font
 					(size 1 1)
@@ -4493,7 +4493,7 @@
 		(property "Value" "Fiducial"
 			(at 0 1.95 0)
 			(layer "F.Fab")
-			(uuid "e7ad9799-4709-4b49-b378-b84b8c8653b7")
+			(uuid "6757db7b-55a7-466b-ba5b-cf1a58f2134b")
 			(effects
 				(font
 					(size 1 1)
@@ -4505,7 +4505,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "21bbc5e9-4d49-4efd-96bc-b99098d1b183")
+			(uuid "b50514d9-580e-43bd-af1c-b40c7313d960")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4516,7 +4516,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "40deb05a-af19-4717-949b-db19b16a8267")
+			(uuid "b0ecf725-3751-43c5-92b5-2c10f9d77283")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4794,7 +4794,7 @@
 		(property "Reference" "FID3"
 			(at 0 -1.95 0)
 			(layer "F.SilkS")
-			(uuid "6c22b580-a831-4692-a223-15503d94d3da")
+			(uuid "d134b284-ef84-44ae-9d1b-466d0954f413")
 			(effects
 				(font
 					(size 1 1)
@@ -4805,7 +4805,7 @@
 		(property "Value" "Fiducial"
 			(at 0 1.95 0)
 			(layer "F.Fab")
-			(uuid "98f1f1f1-8295-4792-a370-b8a073ee4ce1")
+			(uuid "c7b5822f-a658-4033-a7a5-282255c17c55")
 			(effects
 				(font
 					(size 1 1)
@@ -4817,7 +4817,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "ca4d91f2-c012-4a25-87c1-8ae339cc41b1")
+			(uuid "fd40d0f6-76c4-4408-8f5b-e905d28bb1b3")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4828,7 +4828,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "52396e2a-08a1-4d3b-8ff7-bef1af8c3966")
+			(uuid "b0142bdd-0df4-4164-aad7-2089add5d875")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4923,7 +4923,7 @@
 		(property "Reference" "H4"
 			(at 0 -4.15 0)
 			(layer "F.SilkS")
-			(uuid "2c4d9dbf-6cb0-434e-85ba-c1f1c5d41dc4")
+			(uuid "a1760161-630b-4e94-bfd7-009069da92ac")
 			(effects
 				(font
 					(size 1 1)
@@ -4934,7 +4934,7 @@
 		(property "Value" "PCB Mount"
 			(at 0 4.15 0)
 			(layer "F.Fab")
-			(uuid "417c7c6c-9225-4a98-87e7-e1e146923722")
+			(uuid "4404d032-9abe-43ca-a856-34e243e59a0b")
 			(effects
 				(font
 					(size 1 1)
@@ -4946,7 +4946,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "bbd37d58-5999-46f7-ac2b-4c908e738cef")
+			(uuid "ca122b80-4a4d-4fb8-af0f-8bc04c8a93ac")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4957,7 +4957,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "5fd91a1a-39e4-4dd4-a0cc-2ac7b7f4ccc3")
+			(uuid "9cd3ddbf-e93d-4537-8832-0181ddae857b")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5417,7 +5417,7 @@
 		(property "Reference" "FID1"
 			(at 0 -1.95 0)
 			(layer "F.SilkS")
-			(uuid "66b71447-6df3-4d19-b4b6-539298930e6f")
+			(uuid "2735667d-103f-40b0-8ce6-aef88a960639")
 			(effects
 				(font
 					(size 1 1)
@@ -5428,7 +5428,7 @@
 		(property "Value" "Fiducial"
 			(at 0 1.95 0)
 			(layer "F.Fab")
-			(uuid "2c9a4057-7f13-45af-931c-ea0256c12b6b")
+			(uuid "dca0e78f-edc2-40ba-a9f6-d6d05d17b8c4")
 			(effects
 				(font
 					(size 1 1)
@@ -5440,7 +5440,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "494ab5eb-2806-4f65-a172-e38d43808311")
+			(uuid "283915e8-758f-4b5e-96d7-9953ba890089")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5451,7 +5451,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "6e7e9067-f30d-4e45-9f00-bc7cbc5ae227")
+			(uuid "48a4c037-9fb0-490f-b946-9c553d4d33e9")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5666,11 +5666,11 @@
 		(at 125 121.5)
 		(descr "USB 2.0 Type C Receptacle, GCT, 16P, top mounted, horizontal, 5A: https://gct.co/files/drawings/usb4105.pdf")
 		(tags "USB C Type-C Receptacle SMD USB 2.0 16P 16C USB4105-15-A USB4105-15-A-060 USB4105-15-A-120 USB4105-GF-A USB4105-GF-A-060 USB4105-GF-A-120")
-		(property "Reference" "J2"
+		(property "Reference" "J1"
 			(at 0 -5.5 0)
 			(unlocked yes)
 			(layer "F.SilkS")
-			(uuid "2c78a4f3-6727-46b8-9d9f-77b0add11da9")
+			(uuid "c68cd521-ff95-47c9-96be-e02baa62f5fd")
 			(effects
 				(font
 					(size 1 1)
@@ -5682,7 +5682,7 @@
 			(at 0 5 0)
 			(unlocked yes)
 			(layer "F.Fab")
-			(uuid "ad105089-99ce-4220-b506-10054594a364")
+			(uuid "3ec90f68-1865-4726-919d-7c31ee539485")
 			(effects
 				(font
 					(size 1 1)
@@ -5695,7 +5695,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "a6f20fd5-090d-47c8-b9df-14ecb847f434")
+			(uuid "30604bf8-e2ce-4ae4-ab6c-bfdb3cebb146")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5708,7 +5708,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "005d2218-39b6-4d6d-9a45-d86a7a1d7abe")
+			(uuid "1a6d0fd0-0a91-4af5-af53-f65d13ee3cd1")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5887,7 +5887,7 @@
 			(size 0.3 1.15)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net "unconnected-(J2-SBU1-PadA8)")
+			(net "unconnected-(J1-SBU1-PadA8)")
 			(pinfunction "SBU1_A8")
 			(pintype "bidirectional+no_connect")
 			(uuid "93ca0a4c-4970-4398-8a52-2358ca93ef5b")
@@ -5967,7 +5967,7 @@
 			(size 0.3 1.15)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net "unconnected-(J2-SBU2-PadB8)")
+			(net "unconnected-(J1-SBU2-PadB8)")
 			(pinfunction "SBU2_B8")
 			(pintype "bidirectional+no_connect")
 			(uuid "8017b2cb-5553-463d-b725-52005d11425f")
@@ -6293,10 +6293,10 @@
 		(at 194.5 63.84)
 		(descr "Through hole straight pin header, 1x07, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x07 2.54mm single row")
-		(property "Reference" "J5"
+		(property "Reference" "J4"
 			(at 0 -2.38 0)
 			(layer "F.SilkS")
-			(uuid "e93a69b6-4784-474d-abbf-e2b60789582c")
+			(uuid "c903d565-fce5-4d49-92ee-e2bc0a9b71da")
 			(effects
 				(font
 					(size 1 1)
@@ -6307,7 +6307,7 @@
 		(property "Value" "Conn_01x07"
 			(at 0 17.62 0)
 			(layer "F.Fab")
-			(uuid "1ef52ff4-f489-472e-9f49-651bec0f96cf")
+			(uuid "90ddbb06-40ea-45ab-aebf-233dc1808b5e")
 			(effects
 				(font
 					(size 1 1)
@@ -6319,7 +6319,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "4acafbd3-3a39-45f6-94b5-315ebb8f03ef")
+			(uuid "ff35b373-ce85-43f9-beed-92c0655c7b9e")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6330,7 +6330,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "3c4f0c1e-f439-49d3-b2db-bc97304e4119")
+			(uuid "ec953bfd-e40f-49a8-9169-61e42c9885f1")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7387,7 +7387,7 @@
 		(property "Reference" "H2"
 			(at 0 -4.15 0)
 			(layer "F.SilkS")
-			(uuid "4ffa5e11-25c8-4229-8747-143b3abac118")
+			(uuid "42a21f77-9298-415c-81ad-08a84d6e4f86")
 			(effects
 				(font
 					(size 1 1)
@@ -7398,7 +7398,7 @@
 		(property "Value" "PCB Mount"
 			(at 0 4.15 0)
 			(layer "F.Fab")
-			(uuid "273d65d2-1c5b-4582-b155-215e4d9e1770")
+			(uuid "ade4711c-96a0-483c-81e3-feefbaf7b3ae")
 			(effects
 				(font
 					(size 1 1)
@@ -7410,7 +7410,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "b70473a6-0e5c-4c4e-b2f1-6e714ecb238c")
+			(uuid "c8707e7a-1370-4ff0-ac52-ffee1c3524d8")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7421,7 +7421,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "8cd1c9f2-957e-465b-afe6-89de901a6b92")
+			(uuid "aa078688-504f-4e2b-92de-38aa3a5ae29a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8063,7 +8063,7 @@
 			(at 0 -6.9 0)
 			(unlocked yes)
 			(layer "F.SilkS")
-			(uuid "f77a5484-a83a-4996-a240-89ab8446d4cc")
+			(uuid "9cf40ee8-a11b-4da2-9c1b-a19f992cc691")
 			(effects
 				(font
 					(size 1 1)
@@ -8075,7 +8075,7 @@
 			(at 0 6.9 180)
 			(unlocked yes)
 			(layer "F.Fab")
-			(uuid "6c638040-c5fc-473d-84af-84d7204d7b72")
+			(uuid "eaed43be-a7b6-4d4a-a06b-c813581cd7fa")
 			(effects
 				(font
 					(size 1 1)
@@ -8088,7 +8088,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "ab6d56d4-0e03-4c61-897e-68cc8ce9ef94")
+			(uuid "cfa201ff-e01b-41ae-bc34-404c21573d23")
 			(effects
 				(font
 					(size 1 1)
@@ -8101,7 +8101,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7c0f0779-2329-4e1a-a596-2723d452908d")
+			(uuid "aa42483b-cfbe-4451-916c-127275919af1")
 			(effects
 				(font
 					(size 1 1)
@@ -8121,9 +8121,9 @@
 				)
 			)
 		)
-		(path "/8d8799e9-a99b-4135-bdd2-1e8625de1a5f/ac1fc401-628e-43af-a5cc-6fded3f62fc7")
-		(sheetname "/Power/")
-		(sheetfile "power.kicad_sch")
+		(path "/adb126ee-dc66-46e3-9b4b-3b4abc10521a/7a6c4391-bd22-4012-86f7-ce296c72dde5")
+		(sheetname "/Mech-Test/")
+		(sheetfile "mech-test.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -9147,7 +9147,7 @@
 		(property "Reference" "H1"
 			(at 0 -4.15 0)
 			(layer "F.SilkS")
-			(uuid "eb18e93a-ddd6-41d6-ac16-4629cb29ffc9")
+			(uuid "bd6a911c-0e47-4392-9d31-b2a41d08215c")
 			(effects
 				(font
 					(size 1 1)
@@ -9158,7 +9158,7 @@
 		(property "Value" "PCB Mount"
 			(at 0 4.15 0)
 			(layer "F.Fab")
-			(uuid "15e7965e-6b91-4ec7-b665-558b95d95ad3")
+			(uuid "44f96970-7e32-44d0-afb1-a2f4c4096c64")
 			(effects
 				(font
 					(size 1 1)
@@ -9170,7 +9170,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "74455752-1e9c-49e8-b135-5479ff111934")
+			(uuid "948a16d6-c88d-4e36-909c-500a40011623")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9181,7 +9181,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "a2f9a738-4960-4865-aa32-f0e7bc22554c")
+			(uuid "f485fb45-fec8-48da-8299-361b02236263")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11874,10 +11874,10 @@
 		(at 72.96 107.5 90)
 		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x02 2.54mm single row")
-		(property "Reference" "J4"
+		(property "Reference" "J3"
 			(at 2.75 1.25 0)
 			(layer "F.SilkS")
-			(uuid "72750596-7ed3-4425-841d-f844893d4114")
+			(uuid "c351815c-c90d-4849-b9a2-fd347203b8cd")
 			(effects
 				(font
 					(size 1 1)
@@ -11888,7 +11888,7 @@
 		(property "Value" "Conn_01x02"
 			(at 0 4.92 90)
 			(layer "F.Fab")
-			(uuid "167017ef-5186-4fb2-95d5-e3667faae0e8")
+			(uuid "9901cb2d-13f3-4aea-8a96-5137fb228d01")
 			(effects
 				(font
 					(size 1 1)
@@ -11900,7 +11900,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "d1d08914-ac06-4132-b7f7-d2f468132d0c")
+			(uuid "71c009ee-ab45-473f-87b8-de5b8cc9f90f")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11911,7 +11911,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "63e60daf-bde8-41ff-8bee-db5e6177bfdd")
+			(uuid "cc20cf0d-7fb4-4bc6-ac70-caccfc2bf45d")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12916,7 +12916,7 @@
 		(property "Reference" "H3"
 			(at 0 -4.15 0)
 			(layer "F.SilkS")
-			(uuid "7b0117e0-4972-4fc3-bfd2-d65a75f76115")
+			(uuid "748c1394-c189-4541-8bd5-e98a88e4c9d7")
 			(effects
 				(font
 					(size 1 1)
@@ -12927,7 +12927,7 @@
 		(property "Value" "PCB Mount"
 			(at 0 4.15 0)
 			(layer "F.Fab")
-			(uuid "5b20d712-2872-4a32-a8f1-cac681debdc9")
+			(uuid "42a50171-d875-49e6-9da5-ff39e5b8037b")
 			(effects
 				(font
 					(size 1 1)
@@ -12939,7 +12939,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "064e2e1d-2bf2-4d3a-a934-e28fc74c8631")
+			(uuid "343b6121-6979-4255-b4b1-9adf5c705430")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12950,7 +12950,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "0fc81b78-11d3-4f71-9077-d9c5dac5a67c")
+			(uuid "3d1addc5-90bb-40fe-aa22-dee6acadeda3")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14686,7 +14686,7 @@
 		(property "Reference" "U2"
 			(at 0.11 3.35 180)
 			(layer "F.SilkS")
-			(uuid "ada44c14-1ab9-4633-a7a0-5e0ed0a08fea")
+			(uuid "f9f4177a-b546-4f7f-a32c-c27eca2d7e14")
 			(effects
 				(font
 					(size 1 1)
@@ -14697,7 +14697,7 @@
 		(property "Value" "BQ24074RGT"
 			(at 0 2.83 90)
 			(layer "F.Fab")
-			(uuid "c870ecca-2673-4735-b073-bf613bcf46fe")
+			(uuid "362dd183-01c0-48e6-9ae3-0e2a1ed0d39c")
 			(effects
 				(font
 					(size 1 1)
@@ -14709,7 +14709,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "66c5ed46-a05e-4cad-8155-135263a4ea3d")
+			(uuid "2d412cec-9e39-4ca8-b4ad-339f7620ad38")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14720,7 +14720,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "82008ec6-f3ad-4414-a281-90fd601249bc")
+			(uuid "6e0ec62d-4386-4571-940b-b00696ccee1b")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16907,10 +16907,10 @@
 		(at 156.89 100 -90)
 		(descr "Molex Molex 1.00mm Pitch Easy-On BackFlip, Right-Angle, Bottom Contact FFC/FPC, 200528-0080, 8 Circuits (https://www.molex.com/pdm_docs/sd/2005280080_sd.pdf)")
 		(tags "connector Molex  horizontal")
-		(property "Reference" "J3"
+		(property "Reference" "J2"
 			(at 0 5.39 0)
 			(layer "F.SilkS")
-			(uuid "420235e2-5868-4666-8f62-1f36f4388921")
+			(uuid "26315659-c2a1-4a6d-ac15-8c5bf8ada705")
 			(effects
 				(font
 					(size 1 1)
@@ -16921,7 +16921,7 @@
 		(property "Value" "EPD_Ribon"
 			(at 0 5.39 90)
 			(layer "F.Fab")
-			(uuid "0b325935-1826-4ccb-97dc-97534595eff3")
+			(uuid "231e13f9-dbca-49c3-91fc-c5a583467c76")
 			(effects
 				(font
 					(size 1 1)
@@ -16933,7 +16933,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7bb493ff-62d1-4d30-b7d7-967c4dfc9d14")
+			(uuid "ac82ad7c-63c7-4a0b-91d4-896a4a4789f8")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16944,7 +16944,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "e7ba7967-0cd5-4dd6-a72b-2f8c0368be34")
+			(uuid "d9b9eefe-ae14-4883-9a31-97c88bfbf7ea")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17598,7 +17598,7 @@
 		(property "Reference" "U10"
 			(at 0.25 -4.5 180)
 			(layer "F.SilkS")
-			(uuid "ac010c9a-64a3-4f9b-baf4-021f310c759f")
+			(uuid "31ad164e-ea2d-4b0b-a9eb-fb1a2cb65bef")
 			(effects
 				(font
 					(size 1 1)
@@ -17609,7 +17609,7 @@
 		(property "Value" "CP2102N-Axx-xQFN24"
 			(at 0 3.3 90)
 			(layer "F.Fab")
-			(uuid "19d8aecc-499a-4a1a-8e63-27636adec904")
+			(uuid "ae19547f-27b8-4568-9945-b757fb1a614c")
 			(effects
 				(font
 					(size 1 1)
@@ -17621,7 +17621,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "36af0c96-26d7-4134-a5e2-2dcae0e6f953")
+			(uuid "0f336345-03ce-474f-beba-aa2338a82a3f")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17632,7 +17632,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "3991248f-8fa0-43a8-9deb-6839a400a28e")
+			(uuid "b8cb5e00-496a-4159-bdf9-afba4d445c7c")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20004,7 +20004,7 @@
 		(property "Reference" "FID5"
 			(at 0 1.95 0)
 			(layer "B.SilkS")
-			(uuid "f73a1956-63c2-495b-ad12-9d734927567b")
+			(uuid "e91e2a16-4741-4308-a154-68634a7954c3")
 			(effects
 				(font
 					(size 1 1)
@@ -20016,7 +20016,7 @@
 		(property "Value" "Fiducial"
 			(at 0 -1.95 0)
 			(layer "B.Fab")
-			(uuid "179f679c-ca86-4f8b-9e2c-f293e4466843")
+			(uuid "5b66b46e-786b-4817-85fc-c8940d60813c")
 			(effects
 				(font
 					(size 1 1)
@@ -20029,7 +20029,7 @@
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "3b80445f-7ec7-40d6-8264-77dbe56d1fed")
+			(uuid "5d4bc1af-e18e-4c54-883f-18d75a559978")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20041,7 +20041,7 @@
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "18933f46-a228-451e-b4b0-4b315bd7561b")
+			(uuid "056de975-f2e3-401c-83e1-f7e2d36994ab")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20139,7 +20139,7 @@
 		(property "Reference" "FID6"
 			(at 0 1.95 0)
 			(layer "B.SilkS")
-			(uuid "4cb4d98e-b63b-4518-a7d9-64597cba68bb")
+			(uuid "61ee68b6-36b1-4553-87f9-6ce7644fae35")
 			(effects
 				(font
 					(size 1 1)
@@ -20151,7 +20151,7 @@
 		(property "Value" "Fiducial"
 			(at 0 -1.95 0)
 			(layer "B.Fab")
-			(uuid "ffb5f1c2-6601-4c59-8882-ce016321b6c4")
+			(uuid "811f5242-63e0-4b23-ac65-ea63a541b565")
 			(effects
 				(font
 					(size 1 1)
@@ -20164,7 +20164,7 @@
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "19d9af63-a202-4450-a390-0b58cfe2a157")
+			(uuid "09f72d9f-7a14-4b8e-a654-69e339baa2a6")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20176,7 +20176,7 @@
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "5d0a8b64-a87d-40a3-ba2d-9a7410992825")
+			(uuid "33f723d4-bd5f-4757-8009-4ec154a14e29")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20274,7 +20274,7 @@
 		(property "Reference" "FID4"
 			(at 0 1.95 0)
 			(layer "B.SilkS")
-			(uuid "2a67c7f4-06a5-4c31-98a5-a4970b4e873c")
+			(uuid "e605bddd-c9dd-4383-a851-6cd866687e2b")
 			(effects
 				(font
 					(size 1 1)
@@ -20286,7 +20286,7 @@
 		(property "Value" "Fiducial"
 			(at 0 -1.95 0)
 			(layer "B.Fab")
-			(uuid "4b25abad-481e-4a2a-9b6d-a9d8ec14db48")
+			(uuid "363fb1af-4709-4039-87cd-39a542946566")
 			(effects
 				(font
 					(size 1 1)
@@ -20299,7 +20299,7 @@
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "5955bff7-480c-4533-9b29-4a563b373dd9")
+			(uuid "338f2ab3-c47c-4a3a-aacc-21f484537c52")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20311,7 +20311,7 @@
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "0c115be2-b29e-4187-b5d6-3f7cb57a65ed")
+			(uuid "b6a17256-0e14-401f-a59b-86403c835330")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -23615,78 +23615,6 @@
 		(uuid "ee1da828-5a90-4ca1-ad56-a6627cf214fa")
 	)
 	(segment
-		(start 124.25 117.82)
-		(end 124.25 118.42741)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "07ce4722-5bc3-41a4-955d-b91553f27fb9")
-	)
-	(segment
-		(start 125.25 118.42741)
-		(end 125.25 117.82)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "5070d534-e222-499a-815d-80360a977333")
-	)
-	(segment
-		(start 125.95 112.1375)
-		(end 125.95 113.131251)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "6755743d-0b8d-4c29-98be-f9a2740eb33f")
-	)
-	(segment
-		(start 125.225 117.795)
-		(end 125.25 117.82)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "68d4d1e9-e243-41db-8c58-2ef3d8c9bb3f")
-	)
-	(segment
-		(start 125.95 113.131251)
-		(end 125.225 113.856251)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "6dba40bc-7047-40e0-93c3-e9fb64c15f2d")
-	)
-	(segment
-		(start 124.51759 118.695)
-		(end 124.98241 118.695)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "6f9fa36d-3bd6-489c-98eb-efb5a30d854c")
-	)
-	(segment
-		(start 124.98241 118.695)
-		(end 125.25 118.42741)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "809f9242-2456-4001-84c2-c175316f7093")
-	)
-	(segment
-		(start 124.25 118.42741)
-		(end 124.51759 118.695)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "8d72058e-f4e8-41a3-94d2-c8eb81770c9f")
-	)
-	(segment
-		(start 125.225 113.856251)
-		(end 125.225 117.795)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "ESD_USB_D-")
-		(uuid "a90dc56e-c643-4a2e-959e-952b650997de")
-	)
-	(segment
 		(start 125.75 117.82)
 		(end 125.75 116.575)
 		(width 0.2)
@@ -23757,6 +23685,78 @@
 		(layer "B.Cu")
 		(net "ESD_USB_D+")
 		(uuid "58a10ba8-04a3-41da-b6e8-d7b18c783d69")
+	)
+	(segment
+		(start 124.25 117.82)
+		(end 124.25 118.42741)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "07ce4722-5bc3-41a4-955d-b91553f27fb9")
+	)
+	(segment
+		(start 125.25 118.42741)
+		(end 125.25 117.82)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "5070d534-e222-499a-815d-80360a977333")
+	)
+	(segment
+		(start 125.95 112.1375)
+		(end 125.95 113.131251)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "6755743d-0b8d-4c29-98be-f9a2740eb33f")
+	)
+	(segment
+		(start 125.225 117.795)
+		(end 125.25 117.82)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "68d4d1e9-e243-41db-8c58-2ef3d8c9bb3f")
+	)
+	(segment
+		(start 125.95 113.131251)
+		(end 125.225 113.856251)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "6dba40bc-7047-40e0-93c3-e9fb64c15f2d")
+	)
+	(segment
+		(start 124.51759 118.695)
+		(end 124.98241 118.695)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "6f9fa36d-3bd6-489c-98eb-efb5a30d854c")
+	)
+	(segment
+		(start 124.98241 118.695)
+		(end 125.25 118.42741)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "809f9242-2456-4001-84c2-c175316f7093")
+	)
+	(segment
+		(start 124.25 118.42741)
+		(end 124.51759 118.695)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "8d72058e-f4e8-41a3-94d2-c8eb81770c9f")
+	)
+	(segment
+		(start 125.225 113.856251)
+		(end 125.225 117.795)
+		(width 0.2)
+		(layer "F.Cu")
+		(net "ESD_USB_D-")
+		(uuid "a90dc56e-c643-4a2e-959e-952b650997de")
 	)
 	(segment
 		(start 127.764695 119.795)
