@@ -1,0 +1,41 @@
+Item                        , MPN               , Qty (est.), DigiKey PN                        , Source         , Notes
+ESP32 module                , ESP32-WROOM-32E-N4,          1, 1965-ESP32-WROOM-32E-N4CT-ND      , Reused (remote), MCU
+USB-UART bridge             , CP2102N-A02-GQFN24,          1, 336-5887-ND                       , Reused (remote), Remote CSV lists the tube part; parts_links.csv used the -GQFN24R reel (336-5888-2-ND); pick one
+Level translator            , TXU0202DTTR       ,          1, 296-TXU0202DTTRCT-ND              , Reused (remote), Stops ESP TX back-powering the unpowered CP2102N
+USB ESD protection          , USBLC6-2SC6       ,          1, 497-5235-1-ND                     , Reused (remote), 
+USB-C receptacle            , USB4105-GF-A      ,          1, 2073-USB4105-GF-ACT-ND            , Reused (remote), Remote notes: LCSC stock 0 at the time
+NPN (auto-reset)            , MMBT3904-7-F      ,          2, MMBT3904-FDICT-ND                 , Reused (remote), EN/IO0 auto-reset pair
+Tactile switch (EN/BOOT)    , 1825910-6         ,          2, 450-1650-ND                       , Reused (remote), Through-hole; hand solder
+Power connector (PDB)       , B2B-PH-K-S        ,          1, 455-1704-ND                       , Reused (remote), JST PH 2-pin; swap for XT30 if plugging straight into the PDB
+3.3 V buck                  , TPS62933DRLR      ,          1, 296-TPS62933DRLRCT-ND             , NEW            , TI; 3.8-30 V in (32 V abs max); 3 A; adjustable 0.8 V ref; SOT-583; RT floating = 500 kHz; SS pin needs a cap (do not float); datasheet tps62933p.pdf Table 10-2
+Buck inductor               , TBD               ,          1,                                   , NEW            , 4.7 uH (Table 10-2 for 3.3 V at 500 kHz); shielded; Isat ideally >= 5.8 A (max high-side limit); datasheet example is Wurth 74439346068 (6.8 uH 10 A) from the WE-LHMI family
+Battery Schottky            , SS34              ,          1,                                   , NEW            , 40 V 3 A SMA; also reverse-polarity protection
+VBUS Schottky               , SS14              ,          1,                                   , NEW            , 40 V 1 A SMA
+Input TVS                   , SMBJ18A           ,          1,                                   , NEW            , 18 V stand-off; about 29 V clamp; Littelfuse symbol and footprint in libs/SMBJ18A
+Series input fuse           , TBD               ,          1,                                   , NEW            , 0.5-1 A; rated >= 24 V DC; SMD (0603/1206); between PDB connector and TVS
+Input cap ceramic 10 uF 50 V, GRM31CR71H106KA12L,          2,                                   , NEW            , 1206 X7R; verify part number; 50 V rating chosen for DC-bias loss
+Input cap bulk              , TBD               ,          1,                                   , NEW            , 22-47 uF 35 V polymer or electrolytic to damp hot-plug ringing
+Output cap 22 uF            , CL21A226MOCLRNC   ,          3, 1276-6780-1-ND                    , Reused (remote), Buck output: datasheet wants 15 uF effective minimum and 40 uF typical after DC-bias loss; check the 16 V X5R curve at 3.3 V
+IMU                         , BNO085            ,          1,                                   , NEW            , LGA-28; footprint IC_BNO085 already in Quad_Footprints; symbol still needed
+32.768 kHz crystal (BNO085) , ABS07-32.768KHZ-T ,          1, 535-9542-1-ND                     , NEW            , Abracon; 3.2x1.5 mm; 12.5 pF load; +/-20 ppm; 70k ESR; -40 to 85 C; JLCPCB listing C1985240 turned up in search (check it is the same part)
+Cap 22 pF C0G (crystal load), C0805C220J5GACTU  ,          2, 399-C0805C220J5GACTUCT-ND         , NEW            , KEMET; 22 pF; +/-5%; 50 V; C0G; 0805
+IMU supply ferrite bead     , BLM18PG221SN1D    ,          1,                                   , NEW            , Optional (not in the BNO085 datasheet); suggestion only; verify current rating
+ESC header 1x3 2.54 mm      ,                   ,          4,                                   , Already have   , Signal and GND only; middle pin NC
+SPI debug header 1x7        ,                   ,          1,                                   , Already have   , Same as remote J5
+Spare/test header           ,                   ,          1,                                   , Already have   , 
+Battery jumper 1x2 + shunt  , QPC02SXGN-RC      ,          1, S9337-ND                          , Reused (remote), Optional; only if you add the battery jumper; buy a spare
+Res 5.1k 1%                 , ERJ-6ENF5101V     ,          2, P5.10KCCT-ND                      , Reused (remote), USB CC
+Res 1k 1%                   , RC0805FR-071KL    ,          3, 311-1.00KCRCT-ND                  , Reused (remote), Per remote usb-uart sheet; confirm after copying
+Res 10k 1%                  , RC0805FR-0710KL   ,          9, (row shifted in remote CSV; check), Reused (remote), 4 ESC pull-downs; EN pull-up; 2 spare; battery sense bottom; buck FB bottom (RFBB)
+Res 22.1k 1%                , RC0805FR-0722K1L  ,          1, 311-22.1KCRCT-ND                  , Reused (remote), CP2102N VBUS divider top
+Res 47.5k 1%                , RC0805FR-0747K5L  ,          1, 311-47.5KCRCT-ND                  , Reused (remote), CP2102N VBUS divider bottom
+Res 100R 1%                 , AC0805FR-07100RL  ,          4, YAG3689CT-ND                      , Reused (remote), ESC signal series (or 330R)
+Res 330R 1%                 , RC0805FR-07330RL  ,          1, 311-330CRCT-ND                    , Reused (remote), Status LED; only if fitted
+Res 47k 1%                  , RC0805FR-0747KL   ,          1,                                   , NEW            , Battery sense divider top; verify MPN; update R1/R2 in drone.h
+Res 31.6k 1%                , RC0805FR-0731K6L  ,          1,                                   , NEW            , Buck FB top (RFBT): (3.3-0.8)/0.8 x 10k = 31.25k; 31.6k gives about 3.33 V; verify MPN
+Cap 33 nF X7R               , TBD               ,          1,                                   , NEW            , Buck soft-start (SS pin) about 5 ms; datasheet minimum 6.8 nF; 0805; 16 V or more
+Cap 100 nF 50 V             , CC0805KRX7R9BB104 ,         16, (row shifted in remote CSV; check), Reused (remote), Decoupling; ADC pin; IMU; buck BST-SW (needs 16 V or more); buck VIN HF
+Cap 1 uF 16 V               , C0805C105K4RACTU  ,          3, 399-C0805C105K4RACTUCT-ND         , Reused (remote), EN; IMU
+Cap 10 uF 25 V              , GRM21BR61E106KA73L,          2, (row shifted in remote CSV; check), Reused (remote), ESP bulk
+Cap 4.7 uF 25 V             , CL21A475KAQNNNE   ,          2, 1276-CL21A475KAQNNNECT-ND         , Reused (remote), USB and CP2102N
+LED green (optional)        , APT2012SGC        ,          1, 754-1131-1-ND                     , Reused (remote), Status; only if fitted
