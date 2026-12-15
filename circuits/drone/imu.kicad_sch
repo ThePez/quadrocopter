@@ -2020,7 +2020,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 182.88 98.7552 0)
 			(hide yes)
 			(show_name no)
@@ -2414,7 +2414,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 207.772 81.28 90)
 			(hide yes)
 			(show_name no)
@@ -2496,7 +2496,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 198.882 81.28 90)
 			(hide yes)
 			(show_name no)
@@ -2656,7 +2656,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 240.3348 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -2736,7 +2736,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm"
 			(at 247.65 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -2818,7 +2818,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 167.9448 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -2900,7 +2900,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 66.548 86.36 90)
 			(hide yes)
 			(show_name no)
@@ -3372,7 +3372,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 89.408 86.36 90)
 			(hide yes)
 			(show_name no)
@@ -3454,7 +3454,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 254.9652 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -3536,7 +3536,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 189.992 81.28 90)
 			(hide yes)
 			(show_name no)
@@ -4031,7 +4031,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 180.6448 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -4191,7 +4191,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 75.438 86.36 90)
 			(hide yes)
 			(show_name no)
