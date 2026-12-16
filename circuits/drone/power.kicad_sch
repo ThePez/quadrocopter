@@ -160,6 +160,183 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Polarized_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286) (xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794) (xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:D_Schottky"
 			(pin_numbers
 				(hide yes)
@@ -2105,6 +2282,12 @@
 		(color 0 0 0 0)
 		(uuid "bd92d72b-32f3-4752-9e5b-1ad42337dea3")
 	)
+	(junction
+		(at 137.16 91.44)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f0fdce12-9beb-428d-a6d7-f8d215b471cb")
+	)
 	(no_connect
 		(at 156.21 104.14)
 		(uuid "aab7c7f0-43ab-41ed-8bf8-b4561ddc0d43")
@@ -2265,6 +2448,16 @@
 	)
 	(wire
 		(pts
+			(xy 127 91.44) (xy 137.16 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b974e77-06e7-411e-beab-fe66b6f7d26c")
+	)
+	(wire
+		(pts
 			(xy 219.71 91.44) (xy 231.14 91.44)
 		)
 		(stroke
@@ -2312,6 +2505,16 @@
 			(type default)
 		)
 		(uuid "b993b830-7a1e-48fb-9422-c2bae551d2a4")
+	)
+	(wire
+		(pts
+			(xy 137.16 91.44) (xy 156.21 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbbdade2-265f-4803-a4be-9be3881c3898")
 	)
 	(wire
 		(pts
@@ -2559,7 +2762,7 @@
 	)
 	(global_label "VBUCK_IN"
 		(shape input)
-		(at 156.21 91.44 180)
+		(at 127 91.44 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2569,7 +2772,7 @@
 		)
 		(uuid "82cf7129-d22a-476d-9622-8dce524e0472")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 144.0928 91.44 0)
+			(at 114.8828 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2760,7 +2963,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "010bbc03-ea3d-41a2-920c-98d505c638d7")
-		(property "Reference" "C8"
+		(property "Reference" "C9"
 			(at 238.76 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2824,7 +3027,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C8")
+					(reference "C9")
 					(unit 1)
 				)
 			)
@@ -2841,7 +3044,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "030a1b1d-1599-4e3d-ae64-f139bba102cb")
-		(property "Reference" "C7"
+		(property "Reference" "C8"
 			(at 227.33 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2905,7 +3108,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C7")
+					(reference "C8")
 					(unit 1)
 				)
 			)
@@ -3005,7 +3208,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1d629500-0348-40b4-9cd4-e6918d1315cd")
-		(property "Reference" "#PWR010"
+		(property "Reference" "#PWR011"
 			(at 163.83 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -3065,7 +3268,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR010")
+					(reference "#PWR011")
 					(unit 1)
 				)
 			)
@@ -3083,7 +3286,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "2044ede3-63e7-4d91-b805-0986833458c8")
-		(property "Reference" "#PWR013"
+		(property "Reference" "#PWR014"
 			(at 219.71 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -3143,7 +3346,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR013")
+					(reference "#PWR014")
 					(unit 1)
 				)
 			)
@@ -3399,7 +3602,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2fc73ca7-c865-4dbc-9452-d3629256f065")
-		(property "Reference" "C3"
+		(property "Reference" "C4"
 			(at 158.75 68.5799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3421,7 +3624,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 163.5252 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3463,7 +3666,85 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C3")
+					(reference "C4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 137.16 99.06 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "349c93b4-c291-42d8-94c2-9f3df32fd202")
+		(property "Reference" "#PWR07"
+			(at 137.16 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 137.16 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 137.16 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 137.16 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ec41aed5-eba1-4011-a07f-f0964ef5af2c")
+		)
+		(instances
+			(project "drone"
+				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
+					(reference "#PWR07")
 					(unit 1)
 				)
 			)
@@ -3481,7 +3762,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "3b48a7df-de7d-46aa-b5f5-bfece493944d")
-		(property "Reference" "#PWR08"
+		(property "Reference" "#PWR09"
 			(at 151.13 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -3541,7 +3822,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR08")
+					(reference "#PWR09")
 					(unit 1)
 				)
 			)
@@ -3798,7 +4079,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "4f2530bc-f65e-4059-a5fe-35a5d99a63c1")
-		(property "Reference" "#FLG03"
+		(property "Reference" "#FLG05"
 			(at 55.88 23.495 0)
 			(hide yes)
 			(show_name no)
@@ -3858,7 +4139,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#FLG03")
+					(reference "#FLG05")
 					(unit 1)
 				)
 			)
@@ -3876,7 +4157,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5171ff80-ddda-4f6f-84a1-ffe80c3aa287")
-		(property "Reference" "#PWR09"
+		(property "Reference" "#PWR010"
 			(at 162.56 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -3936,7 +4217,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR09")
+					(reference "#PWR010")
 					(unit 1)
 				)
 			)
@@ -4053,7 +4334,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_0805_2012Metric"
+		(property "Footprint" "Diode_SMD:D_SMA"
 			(at 71.12 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -4193,7 +4474,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6ebe6e05-c272-4db6-869e-9d049870271e")
-		(property "Reference" "#FLG04"
+		(property "Reference" "#FLG06"
 			(at 67.31 18.415 0)
 			(hide yes)
 			(show_name no)
@@ -4253,7 +4534,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#FLG04")
+					(reference "#FLG06")
 					(unit 1)
 				)
 			)
@@ -4449,7 +4730,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_0805_2012Metric"
+		(property "Footprint" "Diode_SMD:D_SMA"
 			(at 71.12 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4509,7 +4790,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "8c7aa99f-22e5-419b-8705-cdf65c33afb8")
-		(property "Reference" "#PWR016"
+		(property "Reference" "#PWR017"
 			(at 246.38 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -4569,7 +4850,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR016")
+					(reference "#PWR017")
 					(unit 1)
 				)
 			)
@@ -4665,7 +4946,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "94160183-d4fc-48b4-a132-3fae00c05bc6")
-		(property "Reference" "#PWR012"
+		(property "Reference" "#PWR013"
 			(at 190.5 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -4725,7 +5006,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR012")
+					(reference "#PWR013")
 					(unit 1)
 				)
 			)
@@ -4743,7 +5024,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "9873e5bc-1d7b-4848-9eee-a52337462b5f")
-		(property "Reference" "#PWR011"
+		(property "Reference" "#PWR012"
 			(at 173.99 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -4803,7 +5084,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR011")
+					(reference "#PWR012")
 					(unit 1)
 				)
 			)
@@ -4821,7 +5102,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "9e42ed72-da13-4035-991d-7f6b65f17a4e")
-		(property "Reference" "#FLG06"
+		(property "Reference" "#FLG04"
 			(at 32.385 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -4882,7 +5163,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#FLG06")
+					(reference "#FLG04")
 					(unit 1)
 				)
 			)
@@ -4899,7 +5180,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a8d9d078-82bb-444e-a78b-772c0f8af47f")
-		(property "Reference" "C1"
+		(property "Reference" "C2"
 			(at 146.05 104.1399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4963,7 +5244,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C1")
+					(reference "C2")
 					(unit 1)
 				)
 			)
@@ -4980,8 +5261,8 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "aba58789-8672-411c-a832-e0c396670808")
-		(property "Reference" "C5"
-			(at 193.0401 87.63 0)
+		(property "Reference" "C6"
+			(at 194.31 83.8199 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4992,7 +5273,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 190.5001 87.63 0)
+			(at 194.31 86.3599 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5044,7 +5325,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C5")
+					(reference "C6")
 					(unit 1)
 				)
 			)
@@ -5229,7 +5510,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "bb00a7e3-5c84-4991-8b02-816cc904293b")
-		(property "Reference" "#PWR015"
+		(property "Reference" "#PWR016"
 			(at 242.57 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -5289,7 +5570,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR015")
+					(reference "#PWR016")
 					(unit 1)
 				)
 			)
@@ -5307,7 +5588,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "bd1d591c-949b-4e52-a55c-702e436dc9b9")
-		(property "Reference" "#PWR014"
+		(property "Reference" "#PWR015"
 			(at 231.14 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -5367,7 +5648,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR014")
+					(reference "#PWR015")
 					(unit 1)
 				)
 			)
@@ -5614,6 +5895,88 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 137.16 95.25 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c606cbe8-d8a8-43b1-acd6-42d02e15a36c")
+		(property "Reference" "C1"
+			(at 133.35 93.0909 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u 50V"
+			(at 133.35 95.6309 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:CP_Elec_6.3x7.7"
+			(at 136.1948 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Polarized capacitor"
+			(at 137.16 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "a6cab250-88ca-4bad-a9f1-d1232a56fa74")
+		)
+		(pin "1"
+			(uuid "4c2f1d63-382c-4bba-9a7b-519e4734d081")
+		)
+		(instances
+			(project "drone"
+				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
+					(reference "C1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 173.99 69.85 0)
 		(unit 1)
@@ -5624,7 +5987,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cc91de28-9877-4e29-9a26-9c07a9ebc963")
-		(property "Reference" "C4"
+		(property "Reference" "C5"
 			(at 170.18 68.5799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5646,7 +6009,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 174.9552 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -5688,7 +6051,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C4")
+					(reference "C5")
 					(unit 1)
 				)
 			)
@@ -5961,7 +6324,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "ef6ed096-1703-48c2-b098-3078e0e7f7af")
-		(property "Reference" "#FLG05"
+		(property "Reference" "#FLG03"
 			(at 32.385 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -6022,7 +6385,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#FLG05")
+					(reference "#FLG03")
 					(unit 1)
 				)
 			)
@@ -6040,7 +6403,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "f48f8864-a6e8-41eb-a502-5ea6aec00333")
-		(property "Reference" "#PWR07"
+		(property "Reference" "#PWR08"
 			(at 149.86 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -6100,7 +6463,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "#PWR07")
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -6117,7 +6480,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f5c61d1e-ec11-41d7-842d-84a51a59670d")
-		(property "Reference" "C2"
+		(property "Reference" "C3"
 			(at 147.32 68.5799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6181,7 +6544,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C2")
+					(reference "C3")
 					(unit 1)
 				)
 			)
@@ -6198,7 +6561,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f8d365c9-3e0c-401a-b1bf-aff6b31d448b")
-		(property "Reference" "C6"
+		(property "Reference" "C7"
 			(at 215.9 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6262,7 +6625,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/97338ce3-3f20-42d8-b4d6-822cb20e2e86"
-					(reference "C6")
+					(reference "C7")
 					(unit 1)
 				)
 			)

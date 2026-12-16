@@ -2979,7 +2979,7 @@
 			)
 		)
 	)
-	(global_label "CP_D-"
+	(global_label "D_OUT-"
 		(shape input)
 		(at 124.46 85.09 180)
 		(fields_autoplaced yes)
@@ -2991,7 +2991,7 @@
 		)
 		(uuid "227dedc4-4fc9-4056-836b-727c8696a8a5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 115.1248 85.09 0)
+			(at 114.0362 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3027,9 +3027,9 @@
 			)
 		)
 	)
-	(global_label "CP_D-"
+	(global_label "D_OUT-"
 		(shape input)
-		(at 121.92 165.1 0)
+		(at 121.92 167.64 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3037,9 +3037,9 @@
 			)
 			(justify left)
 		)
-		(uuid "33bcdac3-f3f4-4730-b1cb-d1ffd3b4da42")
+		(uuid "2e0e32d5-8550-464f-a11d-b2529e9546ee")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 131.2552 165.1 0)
+			(at 132.3438 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3051,7 +3051,7 @@
 			)
 		)
 	)
-	(global_label "D+"
+	(global_label "D-"
 		(shape input)
 		(at 111.76 167.64 180)
 		(fields_autoplaced yes)
@@ -3061,7 +3061,7 @@
 			)
 			(justify right)
 		)
-		(uuid "37a97773-d9ae-4a0b-ba29-92c2dd0e9384")
+		(uuid "32564394-c421-47a4-8e6d-3a81ab5fd288")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 105.9324 167.64 0)
 			(hide yes)
@@ -3072,30 +3072,6 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
-			)
-		)
-	)
-	(global_label "CP_D+"
-		(shape input)
-		(at 121.92 167.64 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "4675d206-3428-4591-b364-99096fe09464")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 131.2552 167.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
 			)
 		)
 	)
@@ -3264,6 +3240,30 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(global_label "D+"
+		(shape input)
+		(at 111.76 165.1 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "80727f0c-5343-44b0-897f-db9525d8f86c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.9324 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
@@ -3555,7 +3555,7 @@
 			)
 		)
 	)
-	(global_label "CP_D+"
+	(global_label "D_OUT+"
 		(shape input)
 		(at 124.46 87.63 180)
 		(fields_autoplaced yes)
@@ -3567,7 +3567,7 @@
 		)
 		(uuid "bab0e2ed-6648-4e3a-a101-ca801a73686a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 115.1248 87.63 0)
+			(at 114.0362 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3651,30 +3651,6 @@
 			)
 		)
 	)
-	(global_label "D-"
-		(shape input)
-		(at 111.76 165.1 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "c8b42343-0f73-4d73-8cce-e17ecafe8c2a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 105.9324 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(global_label "VBUS"
 		(shape input)
 		(at 134.62 64.77 90)
@@ -3712,6 +3688,30 @@
 		(uuid "d24749d0-fecc-43c7-8817-7092c5d19b5e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 246.9461 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "D_OUT+"
+		(shape input)
+		(at 121.92 165.1 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d6cbb94f-40fd-4cf1-b5fa-1e6f55864674")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 132.3438 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3989,7 +3989,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "134294e4-7e19-4d3c-b695-c7f1ef53e071")
-		(property "Reference" "#PWR037"
+		(property "Reference" "#PWR039"
 			(at 147.32 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -4049,7 +4049,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR037")
+					(reference "#PWR039")
 					(unit 1)
 				)
 			)
@@ -4067,7 +4067,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1bf015ff-a20d-4b5f-95ec-0fb45f655641")
-		(property "Reference" "#PWR042"
+		(property "Reference" "#PWR044"
 			(at 243.84 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -4127,7 +4127,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR042")
+					(reference "#PWR044")
 					(unit 1)
 				)
 			)
@@ -4434,7 +4434,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "2f6da105-38e7-489c-89a8-53c89658cfb1")
-		(property "Reference" "#PWR035"
+		(property "Reference" "#PWR037"
 			(at 120.65 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -4494,7 +4494,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR035")
+					(reference "#PWR037")
 					(unit 1)
 				)
 			)
@@ -4512,7 +4512,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "338e608f-c89c-4dff-8edf-a0edb3801226")
-		(property "Reference" "#PWR032"
+		(property "Reference" "#PWR034"
 			(at 77.47 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -4572,7 +4572,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR032")
+					(reference "#PWR034")
 					(unit 1)
 				)
 			)
@@ -4590,7 +4590,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "3cbb9cce-ef9b-4097-8b8a-40bbb26dae79")
-		(property "Reference" "#PWR031"
+		(property "Reference" "#PWR033"
 			(at 67.31 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4650,7 +4650,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR031")
+					(reference "#PWR033")
 					(unit 1)
 				)
 			)
@@ -4668,7 +4668,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "43763a0e-e8e7-4146-9d73-c22e21bc9bdd")
-		(property "Reference" "#PWR038"
+		(property "Reference" "#PWR040"
 			(at 158.75 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -4728,7 +4728,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR038")
+					(reference "#PWR040")
 					(unit 1)
 				)
 			)
@@ -4746,7 +4746,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "53e004ab-f24a-4779-9e25-7fd58008175c")
-		(property "Reference" "#PWR029"
+		(property "Reference" "#PWR031"
 			(at 36.83 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -4806,7 +4806,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR029")
+					(reference "#PWR031")
 					(unit 1)
 				)
 			)
@@ -4985,7 +4985,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "57ab8e54-3014-4b8b-9db4-e5408335553e")
-		(property "Reference" "C17"
+		(property "Reference" "C19"
 			(at 207.01 110.4899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5049,7 +5049,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "C17")
+					(reference "C19")
 					(unit 1)
 				)
 			)
@@ -5067,7 +5067,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5c4224fa-3eb3-4c4f-9c8b-3de7634133b3")
-		(property "Reference" "#PWR039"
+		(property "Reference" "#PWR041"
 			(at 210.82 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -5127,7 +5127,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR039")
+					(reference "#PWR041")
 					(unit 1)
 				)
 			)
@@ -5145,7 +5145,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7c4cfe3a-d059-46be-9ba5-f6eaee7ca327")
-		(property "Reference" "#PWR041"
+		(property "Reference" "#PWR043"
 			(at 227.33 127 0)
 			(hide yes)
 			(show_name no)
@@ -5205,7 +5205,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR041")
+					(reference "#PWR043")
 					(unit 1)
 				)
 			)
@@ -5223,7 +5223,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7e4411ee-178c-413e-83f2-629986d8801f")
-		(property "Reference" "C14"
+		(property "Reference" "C16"
 			(at 124.46 41.9099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5287,7 +5287,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "C14")
+					(reference "C16")
 					(unit 1)
 				)
 			)
@@ -5305,7 +5305,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "8085e623-26a8-4964-8d28-2c5c88ac7dee")
-		(property "Reference" "C18"
+		(property "Reference" "C20"
 			(at 247.65 109.2199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5369,7 +5369,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "C18")
+					(reference "C20")
 					(unit 1)
 				)
 			)
@@ -5387,7 +5387,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "8611d2a6-d6ee-42a2-b73e-e099fadc4753")
-		(property "Reference" "#PWR036"
+		(property "Reference" "#PWR038"
 			(at 137.16 127 0)
 			(hide yes)
 			(show_name no)
@@ -5447,7 +5447,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR036")
+					(reference "#PWR038")
 					(unit 1)
 				)
 			)
@@ -5565,7 +5565,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "911db63a-919b-4094-a3d6-88f355eaa6cd")
-		(property "Reference" "C16"
+		(property "Reference" "C18"
 			(at 162.56 41.9099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5629,7 +5629,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "C16")
+					(reference "C18")
 					(unit 1)
 				)
 			)
@@ -5727,7 +5727,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "996128b7-1cdd-421a-9451-428c89fd3cdd")
-		(property "Reference" "C13"
+		(property "Reference" "C15"
 			(at 113.03 41.9099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5791,7 +5791,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "C13")
+					(reference "C15")
 					(unit 1)
 				)
 			)
@@ -5809,7 +5809,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a6826802-8160-4f6c-b826-9a97d1af50ac")
-		(property "Reference" "#PWR040"
+		(property "Reference" "#PWR042"
 			(at 224.79 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -5869,7 +5869,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR040")
+					(reference "#PWR042")
 					(unit 1)
 				)
 			)
@@ -5887,7 +5887,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "d37eafd4-ce8d-494e-bf36-d7c931d63917")
-		(property "Reference" "#PWR034"
+		(property "Reference" "#PWR036"
 			(at 116.84 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -5947,7 +5947,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR034")
+					(reference "#PWR036")
 					(unit 1)
 				)
 			)
@@ -5965,7 +5965,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "d98356a2-42b9-4325-b666-cc070acf8e31")
-		(property "Reference" "#PWR030"
+		(property "Reference" "#PWR032"
 			(at 44.45 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -6025,7 +6025,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR030")
+					(reference "#PWR032")
 					(unit 1)
 				)
 			)
@@ -6560,7 +6560,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "e99e7c50-ca8f-419b-abbc-42e810e3566d")
-		(property "Reference" "#PWR043"
+		(property "Reference" "#PWR045"
 			(at 243.84 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6620,7 +6620,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR043")
+					(reference "#PWR045")
 					(unit 1)
 				)
 			)
@@ -6638,7 +6638,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "edf31474-9571-422c-91f7-3e202abf82fb")
-		(property "Reference" "C15"
+		(property "Reference" "C17"
 			(at 151.13 41.9099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6702,7 +6702,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "C15")
+					(reference "C17")
 					(unit 1)
 				)
 			)
@@ -6720,7 +6720,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "f2722e06-43bb-4be8-bed8-14ebd37c8280")
-		(property "Reference" "#PWR033"
+		(property "Reference" "#PWR035"
 			(at 109.22 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -6780,7 +6780,7 @@
 		(instances
 			(project "drone"
 				(path "/f5266551-b8ab-4d8b-b06e-1e356ca7e696/b14dede5-2b96-4596-9f10-aa59a101e005"
-					(reference "#PWR033")
+					(reference "#PWR035")
 					(unit 1)
 				)
 			)

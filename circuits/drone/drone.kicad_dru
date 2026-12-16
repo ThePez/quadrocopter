@@ -1,0 +1,5 @@
+(version 1)
+
+(rule "Fine-pitch pad-to-pad clearance"
+    (constraint clearance (min 0.2mm))
+    (condition "A.Type == 'Pad' && B.Type == 'Pad'"))
