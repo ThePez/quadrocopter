@@ -3355,7 +3355,7 @@
 				)
 			)
 		)
-		(property "Value" "SW_Push_Dual"
+		(property "Value" "Boot"
 			(at 69.85 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3523,7 +3523,7 @@
 				)
 			)
 		)
-		(property "Value" "SW_Push_Dual"
+		(property "Value" "Reset"
 			(at 69.85 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -1023,7 +1023,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "ESC_B"
 			(at 132.08 69.8499 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1254,7 +1254,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "B_FUSE"
 			(at 87.63 72.3899 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1722,7 +1722,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "VCC"
 			(at 77.47 36.3219 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2029,7 +2029,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "VBUCK_IN"
 			(at 87.63 78.7399 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2184,7 +2184,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "GND"
 			(at 77.47 43.6879 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2263,7 +2263,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "B+"
 			(at 87.63 66.0399 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2418,7 +2418,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "ESC_D"
 			(at 132.08 80.0099 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2497,7 +2497,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "ESC_A"
 			(at 132.08 64.7699 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2576,7 +2576,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "BAT_SENSE"
 			(at 87.63 85.0899 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2736,7 +2736,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TestPoint"
+		(property "Value" "ESC_C"
 			(at 132.08 74.9299 90)
 			(show_name no)
 			(do_not_autoplace no)
