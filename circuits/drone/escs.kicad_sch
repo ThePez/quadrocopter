@@ -1319,7 +1319,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "18f58284-c2c5-4107-8140-9282af93783b")
 		(property "Reference" "J2"
 			(at 97.79 111.7599 0)
@@ -1332,7 +1331,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Motor C (CW)"
+		(property "Value" "Motor C"
 			(at 97.79 114.2999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1374,6 +1373,17 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Rotation" "Clockwise"
+			(at 97.536 116.586 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(pin "3"
@@ -2683,7 +2693,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "7eeb9fc6-cdc1-425f-a4f2-7a7b6db2bbc0")
 		(property "Reference" "J5"
 			(at 215.9 110.4899 0)
@@ -2696,7 +2705,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Motor D (CCW)"
+		(property "Value" "Motor D"
 			(at 215.9 113.0299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2740,6 +2749,17 @@
 				)
 			)
 		)
+		(property "Rotation" "Counter Clockwise"
+			(at 215.646 115.57 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "3"
 			(uuid "7599a591-7aff-4d67-950b-03675c6ae360")
 		)
@@ -2768,7 +2788,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "85eee2a4-a0ec-4d96-8391-8d1775800224")
 		(property "Reference" "J3"
 			(at 100.33 64.7699 0)
@@ -2781,7 +2800,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Motor A (CW)"
+		(property "Value" "Motor A"
 			(at 100.33 67.3099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2823,6 +2842,17 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Rotation" "Clockwise"
+			(at 100.33 69.596 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(pin "3"
@@ -3327,7 +3357,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "b518483a-5c42-4e88-a9b7-d122a631b618")
 		(property "Reference" "J4"
 			(at 215.9 63.4999 0)
@@ -3340,7 +3369,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Motor B (CCW)"
+		(property "Value" "Motor B"
 			(at 215.9 66.0399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3382,6 +3411,17 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Rotation" "Counter Clockwise"
+			(at 216.154 68.326 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(pin "3"
