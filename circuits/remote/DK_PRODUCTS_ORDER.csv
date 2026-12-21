@@ -1,0 +1,40 @@
+﻿Index, DigiKey Part #              , Manufacturer Part Number, Manufacturer                       , Description                       , Customer Reference, Quantity, Backorder, Unit Price, Extended Price
+    1, 1965-ESP32-WROOM-32E-N4CT-ND, ESP32-WROOM-32E-N4      , Espressif Systems                  , RF TXRX MOD BT WIFI TH SMD        ,                   ,        1,         0, $7.78000  , $7.78
+    2, 336-5887-ND                 , CP2102N-A02-GQFN24      , Silicon Labs                       , IC USB TO UART BRIDGE QFN24       ,                   ,        2,         0, $8.52000  , $17.04
+    3, 296-TXU0202DTTRCT-ND        , TXU0202DTTR             , Texas Instruments                  , IC XLTR VL UNI-DIR 8-X1SON        ,                   ,        2,         0, $1.68000  , $3.36
+    4, MCP3208-CI/SL-ND            , MCP3208-CI/SL           , Microchip Technology               , IC ADC 12BIT 16-SOIC              ,                   ,        2,         0, $4.34000  , $8.68
+    5, 296-TPS63802DLARCT-ND       , TPS63802DLAR            , Texas Instruments                  , IC REG BUCK BOOST ADJ 2A 10VSON   ,                   ,        2,         0, $5.30000  , $10.60
+    6, 296-38873-1-ND              , BQ24074RGTR             , Texas Instruments                  , IC BATT CHG LI-ION 1CELL 16QFN    ,                   ,        2,         0, $3.78000  , $7.56
+    7, 497-5235-1-ND               , USBLC6-2SC6             , STMicroelectronics                 , TVS DIODE 5.25VWM 17VC SOT23-6    ,                   ,        2,         0, $0.89000  , $1.78
+    8, AP22811AW5-7DICT-ND         , AP22811AW5-7            , Diodes Incorporated                , IC USB SW SOT-25                  ,                   ,        2,         0, $0.70000  , $1.40
+    9, MMBT3904-FDICT-ND           , MMBT3904-7-F            , Diodes Incorporated                , TRANS NPN 40V 0.2A SOT-23-3       ,                   ,        5,         0, $0.27000  , $1.35
+   10, 2073-USB4105-GF-ACT-ND      , USB4105-GF-A            , GCT                                , CONN RCP USB2.0 TYP C 16P SMD RA  ,                   ,        2,         0, $1.25000  , $2.50
+   11, 455-1704-ND                 , B2B-PH-K-S              , JST Sales America Inc.             , CONN HEADER VERT 2POS 2MM         ,                   ,        2,         0, $0.19000  , $0.38
+   12, WM17815CT-ND                , 2005280080              , Molex                              , CONN FFC FPC BOTTOM 8POS 1MM R/A  ,                   ,        2,         0, $1.05000  , $2.10
+   13, 2223-SLW-1678105-6A-N-D-ND  , SLW-1678105-6A-N-D      , Same Sky (Formerly CUI Devices)    , "16 X 7.8 X 10.5 MM, 6 MM RAISED" ,                   ,        2,         0, $1.26000  , $2.52
+   14, 450-1650-ND                 , 1825910-6               , TE Connectivity ALCOSWITCH Switches, SWITCH TACTILE SPST-NO 0.05A 24V  ,                   ,        4,         0, $0.19000  , $0.76
+   15, 490-DFE201612E-R47M=P2CT-ND , DFE201612E-R47M=P2      , Murata Electronics                 , FIXED IND 470NH 4.5A 26 MOHM SMD  ,                   ,        2,         0, $0.42000  , $0.84
+   16, S9337-ND                    , QPC02SXGN-RC            , Sullins Connector Solutions        , "CONN JUMPER SHORTING .100"" GOLD",                   ,        2,         0, $0.16000  , $0.32
+   17, 754-1938-1-ND               , APT2012LVBC/D           , Kingbright                         , LED BLUE CLEAR 2SMD               ,                   ,        3,         0, $0.81000  , $2.43
+   18, 754-1133-1-ND               , APT2012SURCK            , Kingbright                         , LED RED CLEAR CHIP SMD            ,                   ,        3,         0, $0.33000  , $0.99
+   19, 754-1131-1-ND               , APT2012SGC              , Kingbright                         , LED GREEN CLEAR CHIP SMD          ,                   ,        3,         0, $0.31000  , $0.93
+   20, 754-1130-1-ND               , APT2012SECK             , Kingbright                         , LED ORANGE CLEAR CHIP SMD         ,                   ,        3,         0, $0.36000  , $1.08
+   21, P5.10KCCT-ND                , ERJ-6ENF5101V           , Panasonic Industry                 , RES SMD 5.1K OHM 1% 1/8W 0805     ,                   ,       10,         0, $0.09000  , $0.90
+   22, 311-1.00KCRCT-ND            , RC0805FR-071KL          , YAGEO                              , RES 1K OHM 1% 1/8W 0805           ,                   ,       10,         0, $0.05900  , $0.59
+   23, 311-10.0KCRCT-ND            , RC0805FR-0710KL         , YAGEO                              , RES 10K OHM 1% 1/8W 0805          ,                   ,       10,         0, $0.05900  , $0.59
+   24, 311-1.60KCRCT-ND            , RC0805FR-071K6L         , YAGEO                              , RES 1.6K OHM 1% 1/8W 0805         ,                   ,       10,         0, $0.06200  , $0.62
+   25, 311-3.01KCRCT-ND            , RC0805FR-073K01L        , YAGEO                              , RES 3.01K OHM 1% 1/8W 0805        ,                   ,       10,         0, $0.05900  , $0.59
+   26, 13-RC0805DR-07100KLCT-ND    , RC0805DR-07100KL        , YAGEO                              , RES 100K OHM 0.5% 1/8W 0805       ,                   ,       10,         0, $0.11200  , $1.12
+   27, 311-330CRCT-ND              , RC0805FR-07330RL        , YAGEO                              , RES 330 OHM 1% 1/8W 0805          ,                   ,       10,         0, $0.05900  , $0.59
+   28, YAG3689CT-ND                , AC0805FR-07100RL        , YAGEO                              , RES SMD 100 OHM 1% 1/8W 0805      ,                   ,       10,         0, $0.06600  , $0.66
+   29, 311-91.0KCRCT-ND            , RC0805FR-0791KL         , YAGEO                              , RES 91K OHM 1% 1/8W 0805          ,                   ,       10,         0, $0.05900  , $0.59
+   30, 311-22.1KCRCT-ND            , RC0805FR-0722K1L        , YAGEO                              , RES 22.1K OHM 1% 1/8W 0805        ,                   ,       10,         0, $0.05900  , $0.59
+   31, 541-511KCCT-ND              , CRCW0805511KFKEA        , Vishay Dale                        , RES SMD 511K OHM 1% 1/4W 0805     ,                   ,       10,         0, $0.06900  , $0.69
+   32, 311-47.5KCRCT-ND            , RC0805FR-0747K5L        , YAGEO                              , RES 47.5K OHM 1% 1/8W 0805        ,                   ,       10,         0, $0.05900  , $0.59
+   33, 541-470KCCT-ND              , CRCW0805470KFKEA        , Vishay Dale                        , RES SMD 470K OHM 1% 1/4W 0805     ,                   ,       10,         0, $0.06900  , $0.69
+   34, 311-1140-1-ND               , CC0805KRX7R9BB104       , YAGEO                              , CAP CER 0.1UF 50V X7R 0805        ,                   ,       20,         0, $0.15300  , $3.06
+   35, 399-C0805C105K4RACTUCT-ND   , C0805C105K4RACTU        , KEMET                              , CAP CER 1UF 16V X7R 0805          ,                   ,       10,         0, $0.30100  , $3.01
+   36, 490-5523-1-ND               , GRM21BR61E106KA73L      , Murata Electronics                 , CAP CER 10UF 25V X5R 0805         ,                   ,       10,         0, $0.14800  , $1.48
+   37, 1276-CL21A475KAQNNNECT-ND   , CL21A475KAQNNNE         , Samsung Electro-Mechanics          , CAP CER 4.7UF 25V X5R 0805        ,                   ,       10,         0, $0.11200  , $1.12
+   38, 1276-6780-1-ND              , CL21A226MOCLRNC         , Samsung Electro-Mechanics          , CAP CER 22UF 16V X5R 0805         ,                   ,       10,         0, $0.35900  , $3.59
+     ,                             ,                         ,                                    ,                                   ,                   ,         ,          , Subtotal  , $95.47

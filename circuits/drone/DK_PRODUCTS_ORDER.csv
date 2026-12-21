@@ -1,0 +1,28 @@
+﻿Index, DigiKey Part #              , Manufacturer Part Number, Manufacturer                           , Description                       , Customer Reference, Quantity, Backorder, Unit Price, Extended Price
+    1, 1965-ESP32-WROOM-32E-H4CT-ND, ESP32-WROOM-32E-H4      , Espressif Systems                      , RF TXRX MOD BT WIFI TH SMD        ,                   ,        1,         0, $8.13000  , $8.13
+    2, 296-TXU0202DCURCT-ND        , TXU0202DCUR             , Texas Instruments                      , IC XLTR VL UNI-DIR 8-VSSOP        ,                   ,        3,         0, $1.97000  , $5.91
+    3, 296-TPS62933DRLRCT-ND       , TPS62933DRLR            , Texas Instruments                      , IC REG BUCK ADJ 3A SOT583         ,                   ,        2,         0, $3.00000  , $6.00
+    4, SRN6045TA-4R7MCT-ND         , SRN6045TA-4R7M          , Bourns Inc.                            , FIXED IND 4.7UH 4.5A 26 MOHM SMD  ,                   ,        1,         0, $0.73000  , $0.73
+    5, 5399-SS34CT-ND              , SS34                    , "Shenzhen Slkormicro Semicon Co., Ltd.", DIODE SCHOTTKY 40V 3A DO214AC     ,                   ,        2,         0, $0.25000  , $0.50
+    6, 1801-SS14CT-ND              , SS14                    , Taiwan Semiconductor Corporation       , DIODE SCHOTTKY 40V 1A DO214AC     ,                   ,        2,         0, $0.61000  , $1.22
+    7, SMBJ18ALFCT-ND              , SMBJ18A                 , Littelfuse Inc.                        , TVS DIODE 18VWM 29.2VC DO214AA    ,                   ,        2,         0, $0.83000  , $1.66
+    8, 749-1742-1-ND               , MFU0603FF01000P500      , Vishay                                 , FUSE BOARD MOUNT 1A 32VDC 0603    ,                   ,        5,         0, $0.40000  , $2.00
+    9, 4713-GMC31X5R106M50NTCT-ND  , GMC31X5R106M50NT        , "Cal-Chip Electronics, Inc."           , CAP1206 X5R 10UF 20% 50V          ,                   ,        2,         0, $1.62000  , $3.24
+   10, 732-8457-1-ND               , 865080645012            , Würth Elektronik                       , CAP ALUM 47UF 20% 50V SMD         ,                   ,        2,         0, $0.51000  , $1.02
+   11, 1888-1006-1-ND              , BNO085                  , "CEVA Technologies, Inc."              , IMU ACCEL/GYRO/MAG I2C 32BIT      ,                   ,        1,         0, $23.99000 , $23.99
+   12, 535-9542-1-ND               , ABS07-32.768KHZ-T       , Abracon LLC                            , CRYSTAL 32.7680KHZ 12.5PF SMD     ,                   ,        2,         0, $0.95000  , $1.90
+   13, 399-C0805C220J5GACTUCT-ND   , C0805C220J5GACTU        , KEMET                                  , CAP CER 22PF 50V C0G/NP0 0805     ,                   ,        2,         0, $0.30000  , $0.60
+   14, 478-KGM21NR71E333KTCT-ND    , KGM21NR71E333KT         , KYOCERA AVX                            , CAP CER 0.033UF 25V X7R 0805      ,                   ,        1,         0, $0.20000  , $0.20
+   15, 311-10.0KCRCT-ND            , RC0805FR-0710KL         , YAGEO                                  , RES 10K OHM 1% 1/8W 0805          ,                   ,       10,         0, $0.05900  , $0.59
+   16, 311-31.6KCRCT-ND            , RC0805FR-0731K6L        , YAGEO                                  , RES 31.6K OHM 1% 1/8W 0805        ,                   ,        1,         0, $0.17000  , $0.17
+   17, YAG3373CT-ND                , RC0805FR-075R1L         , YAGEO                                  , RES 5.1 OHM 1% 1/8W 0805          ,                   ,        1,         0, $0.20000  , $0.20
+   18, 311-0.0ARCT-ND              , RC0805JR-070RL          , YAGEO                                  , RES 0 OHM JUMPER 1/8W 0805        ,                   ,       10,         0, $0.03400  , $0.34
+   19, 4878-BAT54SCT-ND            , BAT54S                  , Diotec Semiconductor                   , DIODE ARR SCHOTT 30V 200MA SOT23  ,                   ,       10,         0, $0.15600  , $1.56
+   20, 311-1140-1-ND               , CC0805KRX7R9BB104       , YAGEO                                  , CAP CER 0.1UF 50V X7R 0805        ,                   ,       10,         0, $0.15300  , $1.53
+   21, 336-5887-ND                 , CP2102N-A02-GQFN24      , Silicon Labs                           , IC USB TO UART BRIDGE QFN24       ,                   ,        1,         0, $8.52000  , $8.52
+   22, 497-5235-1-ND               , USBLC6-2SC6             , STMicroelectronics                     , TVS DIODE 5.25VWM 17VC SOT23-6    ,                   ,        1,         0, $0.89000  , $0.89
+   23, 2073-USB4105-GF-ACT-ND      , USB4105-GF-A            , GCT                                    , CONN RCP USB2.0 TYP C 16P SMD RA  ,                   ,        1,         0, $1.25000  , $1.25
+   24, 450-1650-ND                 , 1825910-6               , TE Connectivity ALCOSWITCH Switches    , SWITCH TACTILE SPST-NO 0.05A 24V  ,                   ,        1,         0, $0.20000  , $0.20
+   25, 455-1704-ND                 , B2B-PH-K-S              , JST Sales America Inc.                 , CONN HEADER VERT 2POS 2MM         ,                   ,        1,         0, $0.19000  , $0.19
+   26, S9337-ND                    , QPC02SXGN-RC            , Sullins Connector Solutions            , "CONN JUMPER SHORTING .100"" GOLD",                   ,        1,         0, $0.16000  , $0.16
+     ,                             ,                         ,                                        ,                                   ,                   ,         ,          , Subtotal  , $72.70

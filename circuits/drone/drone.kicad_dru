@@ -3,3 +3,7 @@
 (rule "Fine-pitch pad-to-pad clearance"
     (constraint clearance (min 0.2mm))
     (condition "A.Type == 'Pad' && B.Type == 'Pad'"))
+
+(rule "USB-C locating hole clearance"
+    (constraint hole_clearance (min 0.19mm))
+    (condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')"))
