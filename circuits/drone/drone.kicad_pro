@@ -70,7 +70,16 @@
         }
       },
       "diff_pair_dimensions": [],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "silk_edge_clearance|65880000|50000000|8f170a57-178b-4d55-ba5d-e9580b49ff14|1114025c-11ed-4cd9-a282-f7fe37a8528c",
+          "Antenna Box will be off PSB edge"
+        ],
+        [
+          "silk_edge_clearance|84120000|50000000|8f170a57-178b-4d55-ba5d-e9580b49ff14|679041d9-53d9-4203-849f-d65718e1dbb4",
+          "Antenna Box will be off PSB edge"
+        ]
+      ],
       "meta": {
         "version": 2
       },
@@ -473,7 +482,7 @@
       "similar_labels": "warning",
       "similar_power": "warning",
       "simulation_model_issue": "ignore",
-      "single_global_label": "ignore",
+      "single_global_label": "warning",
       "stacked_pin_name": "warning",
       "unannotated": "error",
       "unconnected_wire_endpoint": "warning",
@@ -695,7 +704,7 @@
         "uuid": "f5266551-b8ab-4d8b-b06e-1e356ca7e696"
       }
     ],
-    "used_designators": "",
+    "used_designators": "TP11-14,C19-20,C26,#PWR41-44,U7-8",
     "variants": []
   },
   "sheets": [
