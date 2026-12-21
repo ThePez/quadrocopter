@@ -1,0 +1,45 @@
+Name                           , Manufacturer Part Number, Digikey Part Number         , Qty per board, Reference Designators                                                , Notes
+ESP32 module                   , ESP32-WROOM-32E-N4      , 1965-ESP32-WROOM-32E-N4CT-ND,             1, U4                                                                   , 
+USB to UART bridge             , CP2102N-A02-GQFN24      , 336-5887-ND                 ,             1, U9                                                                   , Tube. Reel version is CP2102N-A02-GQFN24R
+Level translator               , TXU0202DCUR             , 296-TXU0202DCURCT-ND        ,             1, U10                                                                  , VSSOP-8 (DCU). Replaces TXU0202DTTR. Digikey link: https://www.digikey.com/en/products/detail/texas-instruments/TXU0202DCUR/16677096
+SPI ADC                        , MCP3208-CI/SL           , MCP3208-CI/SL-ND            ,             1, U5                                                                   , 
+Buck-boost converter           , TPS63802DLAR            , 296-TPS63802DLARCT-ND       ,             1, U3                                                                   , 
+Battery charger                , BQ24074RGTR             , 296-38873-1-ND              ,             1, U2                                                                   , 
+USB ESD protection             , USBLC6-2SC6             , 497-5235-1-ND               ,             1, U8                                                                   , 
+Load switch                    , AP22811AW5-7            , AP22811AW5-7DICT-ND         ,             1, U1                                                                   , Active-high enable
+NPN transistor                 , MMBT3904-7-F            , MMBT3904-FDICT-ND           ,             2, "Q1, Q2"                                                             , 
+USB-C receptacle               , USB4105-GF-A            , 2073-USB4105-GF-ACT-ND      ,             1, J1                                                                   , 
+Battery connector (JST PH)     , B2B-PH-K-S              , 455-1704-ND                 ,             1, J5                                                                   , Through-hole
+E-paper FFC connector          , 2005280080              , WM17815CT-ND                ,             1, J2                                                                   , 8-pin 1.0 mm
+Slide switch (power)           , SLW-1678105-6A-N-D      , 2223-SLW-1678105-6A-N-D-ND  ,             1, SW1                                                                  , Through-hole
+Tactile switch                 , 1825910-6               , 450-1650-ND                 ,             2, "BTN1, BTN2"                                                         , Through-hole
+Power inductor 0.47 uH         , DFE201612E-R47M=P2      , 490-DFE201612E-R47M=P2CT-ND ,             1, L1                                                                   , 
+Jumper shunt                   , QPC02SXGN-RC            , S9337-ND                    ,             1, for J3                                                               , Buy a spare
+LED blue (mode)                , APT2012LVBC/D           , 754-1938-1-ND               ,             1, D1                                                                   , 0805
+LED green (PGOOD)              , APT2012SGC              , 754-1131-1-ND               ,             1, D2                                                                   , 0805
+LED red (low battery)          , APT2012SURCK            , 754-1133-1-ND               ,             1, D3                                                                   , 0805
+LED orange (charging)          , APT2012SECK             , 754-1130-1-ND               ,             1, D4                                                                   , 0805
+Resistor 5.1k                  , ERJ-6ENF5101V           , P5.10KCCT-ND                ,             2, "R10, R11"                                                           , USB CC
+Resistor 1k                    , RC0805FR-071KL          , 311-1.00KCRCT-ND            ,             3, "R14, R18, R20"                                                      , 
+Resistor 10k                   , RC0805FR-0710KL         , 311-10.0KCRCT-ND            ,             4, "R4, R9, R15, R16"                                                   , 
+Resistor 1.6k                  , RC0805FR-071K6L         , 311-1.60KCRCT-ND            ,             1, R2                                                                   , BQ24074 ISET
+Resistor 3.01k                 , RC0805FR-073K01L        , 311-3.01KCRCT-ND            ,             1, R1                                                                   , BQ24074 ILIM
+Resistor 100k                  , RC0805DR-07100KL        , 13-RC0805DR-07100KLCT-ND    ,             1, R3                                                                   , EPD_PWR pull-down
+Resistor 330                   , RC0805FR-07330RL        , 311-330CRCT-ND              ,             1, R19                                                                  , 
+Resistor 100                   , AC0805FR-07100RL        , YAG3689CT-ND                ,             1, R17                                                                  , 
+Resistor 91k                   , RC0805FR-0791KL         , 311-91.0KCRCT-ND            ,             1, R8                                                                   , TPS63802 FB bottom
+Resistor 22.1k                 , RC0805FR-0722K1L        , 311-22.1KCRCT-ND            ,             1, R12                                                                  , CP2102N VBUS divider top
+Resistor 511k                  , CRCW0805511KFKEA        , 541-511KCCT-ND              ,             1, R7                                                                   , TPS63802 FB top
+Resistor 47.5k                 , RC0805FR-0747K5L        , 311-47.5KCRCT-ND            ,             1, R13                                                                  , CP2102N VBUS divider bottom
+Resistor 470k                  , CRCW0805470KFKEA        , 541-470KCCT-ND              ,             2, "R5, R6"                                                             , Battery sense divider
+Capacitor 100 nF               , CC0805KRX7R9BB104       , 311-1140-1-ND               ,            14, "C8, C10, C12, C13, C14, C15, C16, C17, C18, C20, C22, C23, C24, C25", 0805 X7R 50 V
+Capacitor 1 uF                 , C0805C105K4RACTU        , 399-C0805C105K4RACTUCT-ND   ,             4, "C1, C2, C7, C11"                                                    , 0805
+Capacitor 10 uF                , GRM21BR61E106KA73L      , 490-5523-1-ND               ,             3, "C5, C9, C26"                                                        , 0805
+Capacitor 4.7 uF               , CL21A475KAQNNNE         , 1276-CL21A475KAQNNNECT-ND   ,             4, "C3, C4, C19, C21"                                                   , 0805
+Capacitor 22 uF                , CL21A226MOCLRNC         , 1276-6780-1-ND              ,             1, C6                                                                   , 0805
+Pin header 1x7 (SPI debug)     ,                         , Already have                ,             1, J4                                                                   , 
+Pin header 1x2 (battery jumper),                         , Already have                ,             1, J3                                                                   , 
+M3 screws / nuts / standoffs   ,                         , Already have                ,             9, H1-H5                                                                , Length TBD
+Thumbstick module              ,                         , Already have                ,             2, "U6, U7"                                                             , PS5-style
+E-paper display                , ER-EPM0213-2            , Already have                ,             1,                                                                      , 
+LiPo battery                   , 503450                  , Already have                ,             1,                                                                      , 3.7 V 1100 mAh

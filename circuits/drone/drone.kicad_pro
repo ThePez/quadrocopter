@@ -704,7 +704,7 @@
         "uuid": "f5266551-b8ab-4d8b-b06e-1e356ca7e696"
       }
     ],
-    "used_designators": "TP11-14,C19-20,C26,#PWR41-44,U7-8",
+    "used_designators": "C27,#PWR82",
     "variants": []
   },
   "sheets": [
