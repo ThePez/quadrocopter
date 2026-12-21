@@ -1,8 +1,18 @@
 ** Drc report for remote.kicad_pcb **
-** Created on 2026-12-10T00:31:17 **
-** Report includes: Errors, Warnings **
+** Created on 2026-12-21T16:51:11 **
+** Report includes: Errors, Warnings, Exclusions **
 
-** Found 0 DRC violations **
+** Found 2 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning (excluded)
+    @(50.0000 mm, 50.0000 mm): Rectangle on Edge.Cuts
+    @(115.8800 mm, 43.8800 mm): Segment of U4 on F.Silkscreen
+    Antenna Box will be off PSB edge
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning (excluded)
+    @(50.0000 mm, 50.0000 mm): Rectangle on Edge.Cuts
+    @(134.1200 mm, 43.8800 mm): Segment of U4 on F.Silkscreen
+    Antenna Box will be off PSB edge
 
 ** Found 0 unconnected pads **
 
