@@ -1,14 +1,17 @@
 /*
  ******************************************************************************
- * File: epaper.c
+ * File: epd.c
  * Author: Jack Cairns
- * Date: 24062025
- * Brief:
- * REFERENCE: None
+ * Date: 27-12-2026
+ * Brief: Driver task for the ER-EPM0213-2 e-paper module (UC8251 controller).
+ *        Tasks draw into a shared frame buffer, which is sent to the panel 
+ *        every 5 s or on request, if it has changed. The panel is powered only
+ *        while refreshing, and BUSY is interrupt driven.
  ******************************************************************************
  */
 
 #include "epd.h"
+#include "epd_registers.h"
 #include "epd_font.h"
 #include "epd_luts.h"
 
@@ -35,54 +38,6 @@
 
 // Longest transfer made while holding the SPI mutex
 #define EPD_SPI_CHUNK 250 // ~2ms
-
-// EPD Commands
-#define PANEL_SETTING              0x00
-#define POWER_SETTING              0x01
-#define POWER_OFF                  0x02
-#define POWER_OFF_SEQUENCE_SETTING 0x03
-#define POWER_ON                   0x04
-#define POWER_ON_MEASURE           0x05
-#define BOOSTER_SOFT_START         0x06
-#define DEEP_SLEEP                 0x07
-#define DISPLAY_START_TRANS_1      0x10
-#define DATA_STOP                  0x11
-#define DISPLAY_REFRESH            0x12
-#define DISPLAY_START_TRANS_2      0x13
-#define AUTO_SEQUENCE              0x17
-#define VCOM_LUT                   0x20
-#define W2W_LUT                    0x21
-#define B2W_LUT                    0x22
-#define W2B_LUT                    0x23
-#define B2B_LUT                    0x24
-#define LUT_OPTION                 0x2A
-#define PLL_CONTROL                0x30
-#define TEMP_SENSOR_CALIBRATION    0x40
-#define TEMP_SENSOR_SELECTION      0x41
-#define TEMP_SENSOR_WRITE          0x42
-#define TEMP_SENSOR_READ           0x43
-#define PANEL_BREAK_CHECK          0x44
-#define VCOM_DATA_INTERVAL_SETTING 0x50
-#define LOWER_POWER_DETECTION      0x51
-#define TCON_SETTING               0x60
-#define RESOLUTION_SETTING         0x61
-#define GATE_SOURCE_START_SETTING  0x65
-#define REVISION                   0x70
-#define GET_STATUS                 0x71
-#define CYCLIC_REDUNDANCY_CHECK    0x72
-#define AUTO_MEASUREMENT_VCOM      0x80
-#define READ_VCOM_VALUE            0x81
-#define VCOM_DC_SETTING            0x82
-#define PARTIAL_WINDOW             0x90
-#define PARTIAL_IN                 0x91
-#define PARTIAL_OUT                0x92
-#define PROGRAM_MODE               0xA0
-#define ACTIVE_PROGRAMMING         0xA1
-#define READ_OTP                   0xA2
-#define CASCADE_SETTING            0xE0
-#define POWER_SAVING               0xE3
-#define LVD_VOLTAGE_SELECT         0xE4
-#define FORCE_TEMPERATURE          0xE5
 
 struct screenFrame {
     uint8_t dirty;
@@ -165,6 +120,9 @@ static esp_err_t epd_send(uint8_t command, const uint8_t *data, size_t len)
 static void epd_power_down(void)
 {
     gpio_intr_disable(EPD_BUSY);
+    // Remove any remaining interrupt calls
+    xSemaphoreTake(idleSemaphore, 0);
+
     gpio_set_level(EPD_CS, 0);
     gpio_set_level(EPD_DC, 0);
     gpio_set_level(EPD_RST, 0);
@@ -208,15 +166,16 @@ static esp_err_t epd_load_luts(void)
 
 static esp_err_t epd_update(void)
 {
+    // Discard the edge BUSY gave when coming out of reset
+    xSemaphoreTake(idleSemaphore, 0);
+
     const uint8_t data = 0xA5;
     // Send new data
     CHECK_ERR_NO_LOG(epd_send(DISPLAY_START_TRANS_2, txBuffer, sizeof(txBuffer)));
     // Send Global luts
     CHECK_ERR_NO_LOG(epd_load_luts());
-    // Discard the edge BUSY gave when coming out of reset
-    xSemaphoreTake(idleSemaphore, 0);
     // Run auto sequence to refresh
-    CHECK_ERR_NO_LOG(epd_send(AUTO_SEQUENCE, &data, 1));
+    CHECK_ERR_NO_LOG(epd_send(AUTO_SEQUENCE, &data, sizeof(data)));
     // Wait for BUSY isr
     if (xSemaphoreTake(idleSemaphore, EPD_BUSY_TIMOUT) != pdTRUE) {
         // Screen took longer then 5 seconds to finish...
@@ -225,7 +184,7 @@ static esp_err_t epd_update(void)
     }
 
     // Send deep sleep
-    return epd_send(DEEP_SLEEP, &data, 1);
+    return epd_send(DEEP_SLEEP, &data, sizeof(data));
 }
 
 static esp_err_t epd_refresh(void)
@@ -328,35 +287,36 @@ static esp_err_t epd_hardware_init(spi_host_device_t spiBus)
         return ESP_ERR_INVALID_STATE;
     }
 
-    gpio_config_t pins = {
+    gpio_config_t outputs = {
         .mode = GPIO_MODE_OUTPUT,
         .pin_bit_mask = (1UL << EPD_CS | (1UL << EPD_DC) | (1UL << EPD_RST) | (1UL << EPD_PWR))};
-
-    CHECK_ERR(gpio_config(&pins), "Output pins setup failed");
+    CHECK_ERR(gpio_config(&outputs), "Output pins setup failed");
 
     // Busy pin
-    pins.mode = GPIO_MODE_INPUT;
-    pins.pin_bit_mask = (1UL << EPD_BUSY);
-    pins.pull_down_en = GPIO_PULLDOWN_ENABLE;
-    pins.intr_type = GPIO_INTR_POSEDGE;
-    CHECK_ERR(gpio_config(&pins), "Input pin setup failed");
+    gpio_config_t inputs = {.mode = GPIO_MODE_INPUT,
+                            .pull_down_en = GPIO_PULLDOWN_ENABLE,
+                            .intr_type = GPIO_INTR_POSEDGE,
+                            .pin_bit_mask = (1UL << EPD_BUSY)};
+    CHECK_ERR(gpio_config(&inputs), "Input pin setup failed");
 
     // Turn the screen off now
     epd_power_down();
 
+    // ISR service may have already been setup
     esp_err_t err = gpio_install_isr_service(0);
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
         CHECK_ERR(err, "ISR install service failed");
     }
 
+    // Add handler for BUSY ISR
     CHECK_ERR(gpio_isr_handler_add(EPD_BUSY, epd_busy_isr, NULL), "ISR handler add failed");
 
+    // Configure the SPI now
     spi_device_interface_config_t config = {.clock_speed_hz = 1000000,
                                             .mode = 0,
                                             .spics_io_num = -1, // CS manually controlled
                                             .queue_size = 1};
     CHECK_ERR(spi_bus_add_device(spiBus, &config, &epdSpiHandle), "SPI bus add failed");
-
     return ESP_OK;
 }
 

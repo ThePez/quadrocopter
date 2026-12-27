@@ -1,10 +1,11 @@
 /*
  ******************************************************************************
- * File: epaper.h
+ * File: epd.h
  * Author: Jack Cairns
- * Date: 24062025
- * Brief:
- * REFERENCE: None
+ * Date: 27-12-2026
+ * Brief: Public interface for the e-paper display on the remote. Holds the pin
+ *        assignments and screen dimensions, and declares the calls other tasks
+ *        use to start the driver, draw on the text grid and request a refresh.
  ******************************************************************************
  */
 

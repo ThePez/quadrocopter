@@ -1,13 +1,19 @@
+/*
+ ******************************************************************************
+ * File: epd_luts.h
+ * Author: Jack Cairns
+ * Date: 27-12-2026
+ * Brief: Waveform look-up tables for a full refresh, loaded into the controller
+ *        before each update.
+ ******************************************************************************
+ */
+
 #ifndef EPD_LUTS_H_
 #define EPD_LUTS_H_
 
-#include <stdint.h>
+#include "epd_registers.h"
 
-#define VCOM_LUT 0x20
-#define W2W_LUT  0x21
-#define B2W_LUT  0x22
-#define W2B_LUT  0x23
-#define B2B_LUT  0x24
+#include <stdint.h>
 
 // LUTS: Full refresh waveform, refresh time 800ms
 

@@ -1,3 +1,13 @@
+/*
+ ******************************************************************************
+ * File: epd_font.h
+ * Author: Jack Cairns
+ * Date: 27-12-2026
+ * Brief: 6x8 pixel font indexed by ASCII code, plus the glyphs for the 3x3 cell
+ *        connected and disconnected icons. Each byte is one pixel column.
+ ******************************************************************************
+ */
+
 #ifndef EPD_FONT_H_
 #define EPD_FONT_H_
 
