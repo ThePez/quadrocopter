@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "2c955dc3-0271-4d55-b7bc-2a4f69044310")
 	(paper "A4")
+	(title_block
+		(title "Power Circuit")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "BQ24074 Li-ion charger, TPS63802 3.3 V buck-boost and switched display power")
+	)
 	(lib_symbols
 		(symbol "Battery_Management:BQ24074RGT"
 			(exclude_from_sim no)

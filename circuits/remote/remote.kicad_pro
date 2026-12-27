@@ -252,7 +252,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": ""
+      "sch_revision": "2"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -481,6 +481,7 @@
       "pin_to_pin": "error",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
@@ -753,16 +754,16 @@
       "Power"
     ],
     [
+      "243b948c-6272-4d66-ab88-682441e5f4a8",
+      "USB-UART"
+    ],
+    [
       "588d3144-8ffc-4b61-9902-9b6d66ebe80d",
       "MCU"
     ],
     [
       "e796d135-0e16-4ffc-8bcb-213f11386a37",
       "ADC-INPUT"
-    ],
-    [
-      "243b948c-6272-4d66-ab88-682441e5f4a8",
-      "USB-UART"
     ],
     [
       "da8eebfb-bc58-4ae0-b702-06224672923b",

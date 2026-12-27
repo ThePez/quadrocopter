@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "50561bc8-416b-462a-b2cb-0279469f9cd5")
 	(paper "A4")
+	(title_block
+		(title "USB to UART Circuit")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "USB-C programming via CP2102N, with ESD protection, back power protection and auto-reset")
+	)
 	(lib_symbols
 		(symbol "Connector:USB_C_Receptacle_USB2.0_16P"
 			(pin_names

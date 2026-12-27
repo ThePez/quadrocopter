@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "ed828422-fc39-47d5-a0a9-a02ea3d5c13c")
 	(paper "A4")
+	(title_block
+		(title "IMU Circuit")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "BNO085 orientation sensor on SPI, with its own crystal")
+	)
 	(lib_symbols
 		(symbol "Device:C"
 			(pin_numbers

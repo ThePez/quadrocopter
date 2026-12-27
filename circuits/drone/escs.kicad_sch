@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "14fc773d-e2a9-487c-8dd4-c1130e8fc261")
 	(paper "A4")
+	(title_block
+		(title "ESC Circuits")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "Signal outputs for motors A to D, with BAT54S protection")
+	)
 	(lib_symbols
 		(symbol "Connector_Generic:Conn_01x03"
 			(pin_names

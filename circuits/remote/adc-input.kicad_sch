@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "ec8d6f73-c953-415e-8fa2-a062efa51ece")
 	(paper "A4")
+	(title_block
+		(title "Joystick Input Circuit")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "MCP3208 SPI ADC reading joystick axes and battery voltage")
+	)
 	(lib_symbols
 		(symbol "Analog_ADC:MCP3208"
 			(pin_names

@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "59515d05-363f-4663-9be4-178c14b20361")
 	(paper "A4")
+	(title_block
+		(title "MCU Circuit")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "ESP32-WROOM-32 with reset and boot buttons")
+	)
 	(lib_symbols
 		(symbol "Device:C"
 			(pin_numbers

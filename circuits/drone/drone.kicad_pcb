@@ -849,6 +849,17 @@
 			(uuid "61803bf2-9212-4afb-bbb6-58c6c5f80536")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../libs/Quad_Footprints.3dshapes/DCU0008A.stp"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Button_Switch_THT:SW_PUSH_6mm"
 		(layer "F.Cu")
@@ -22706,6 +22717,17 @@
 		(size 0.6)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
+		(teardrops
+			(best_length_ratio 0.5)
+			(max_length 1)
+			(best_width_ratio 1)
+			(max_width 2)
+			(curved_edges no)
+			(filter_ratio 0.9)
+			(enabled yes)
+			(allow_two_segments yes)
+			(prefer_zone_connections yes)
+		)
 		(net "GND")
 		(uuid "5af0f741-ce5a-4bb9-a7e1-a3c590f3bcdf")
 	)
@@ -26714,6 +26736,37 @@
 				(xy 71.3505 92.769748) (xy 71.3505 92.360187) (xy 71.353456 92.336176) (xy 71.484805 91.810779)
 				(xy 71.517261 91.758911) (xy 71.561433 91.737713) (xy 72.487885 91.552423) (xy 72.5073 91.5505)
 				(xy 72.971732 91.5505)
+			)
+		)
+	)
+	(zone
+		(net "GND")
+		(layer "F.Cu")
+		(hatch none 0.1)
+		(priority 30000)
+		(attr
+			(teardrop
+				(type padvia)
+			)
+		)
+		(connect_pads yes
+			(clearance 0)
+		)
+		(min_thickness 0.0254)
+		(fill yes
+			(island_removal_mode 1)
+		)
+		(polygon
+			(pts
+				(xy 92.751738 113.293159) (xy 92.893159 113.151738) (xy 92.677164 112.685195) (xy 92.397478 112.797478)
+				(xy 92.285195 113.077164)
+			)
+		)
+		(filled_polygon
+			(layer "F.Cu")
+			(pts
+				(xy 92.751738 113.293159) (xy 92.893159 113.151738) (xy 92.677164 112.685195) (xy 92.397478 112.797478)
+				(xy 92.285195 113.077164)
 			)
 		)
 	)

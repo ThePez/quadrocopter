@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "21486e9b-0ab9-413a-b209-d96985d5b9ec")
 	(paper "A4")
+	(title_block
+		(title "Power Circuit")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "Battery input protection and sensing, TPS62933 3.3 V buck")
+	)
 	(lib_symbols
 		(symbol "Device:C"
 			(pin_numbers

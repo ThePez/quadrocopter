@@ -4,10 +4,17 @@
 	(generator_version "10.0")
 	(uuid "f5266551-b8ab-4d8b-b06e-1e356ca7e696")
 	(paper "A4")
+	(title_block
+		(title "Quadrocopter Flight Controller")
+		(date "2026-12-21")
+		(rev "2")
+		(company "Jack Cairns")
+		(comment 1 "Drone flight controller: ESP32, BNO085 IMU and four ESC outputs")
+	)
 	(lib_symbols)
 	(sheet
-		(at 39.37 85.09)
-		(size 46.99 29.21)
+		(at 50.8 101.6)
+		(size 38.1 25.4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -22,7 +29,7 @@
 		)
 		(uuid "3a77d134-e08d-4339-a71e-e2a2d46d0799")
 		(property "Sheetname" "IMU"
-			(at 39.37 84.3784 0)
+			(at 50.8 100.8884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33,7 +40,7 @@
 			)
 		)
 		(property "Sheetfile" "imu.kicad_sch"
-			(at 39.37 114.8846 0)
+			(at 50.8 127.5846 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -52,8 +59,8 @@
 		)
 	)
 	(sheet
-		(at 31.75 24.13)
-		(size 40.64 24.13)
+		(at 50.8 50.8)
+		(size 38.1 25.4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -68,7 +75,7 @@
 		)
 		(uuid "97338ce3-3f20-42d8-b4d6-822cb20e2e86")
 		(property "Sheetname" "Power"
-			(at 31.75 23.4184 0)
+			(at 50.8 50.0884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -79,7 +86,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 31.75 48.8446 0)
+			(at 50.8 76.7846 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -98,8 +105,8 @@
 		)
 	)
 	(sheet
-		(at 101.6 21.59)
-		(size 46.99 26.67)
+		(at 203.2 50.8)
+		(size 38.1 25.4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -114,7 +121,7 @@
 		)
 		(uuid "a271f5ee-7975-45b9-a87e-d739bb8160a5")
 		(property "Sheetname" "MCU"
-			(at 101.6 20.8784 0)
+			(at 203.2 50.0884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -125,7 +132,7 @@
 			)
 		)
 		(property "Sheetfile" "mcu.kicad_sch"
-			(at 101.6 48.8446 0)
+			(at 203.2 76.7846 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -144,8 +151,8 @@
 		)
 	)
 	(sheet
-		(at 195.58 87.63)
-		(size 54.61 35.56)
+		(at 203.2 101.6)
+		(size 38.1 25.4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -160,7 +167,7 @@
 		)
 		(uuid "ab096695-2a3c-4e29-a9c7-d6567d2d0fce")
 		(property "Sheetname" "Mech-Test"
-			(at 195.58 86.9184 0)
+			(at 203.2 100.8884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -171,7 +178,7 @@
 			)
 		)
 		(property "Sheetfile" "mech-test.kicad_sch"
-			(at 195.58 123.7746 0)
+			(at 203.2 127.5846 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -190,8 +197,8 @@
 		)
 	)
 	(sheet
-		(at 187.96 24.13)
-		(size 52.07 26.67)
+		(at 127 50.8)
+		(size 38.1 25.4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -206,7 +213,7 @@
 		)
 		(uuid "b14dede5-2b96-4596-9f10-aa59a101e005")
 		(property "Sheetname" "USB-UART"
-			(at 187.96 23.4184 0)
+			(at 127 50.0884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -217,7 +224,7 @@
 			)
 		)
 		(property "Sheetfile" "usb-uart.kicad_sch"
-			(at 187.96 51.3846 0)
+			(at 127 76.7846 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -236,8 +243,8 @@
 		)
 	)
 	(sheet
-		(at 115.57 88.9)
-		(size 52.07 31.75)
+		(at 127 101.6)
+		(size 38.1 25.4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -252,7 +259,7 @@
 		)
 		(uuid "be503e6f-2bf9-47c5-8513-9ab671e635a6")
 		(property "Sheetname" "ESCs"
-			(at 115.57 88.1884 0)
+			(at 127 100.8884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -263,7 +270,7 @@
 			)
 		)
 		(property "Sheetfile" "escs.kicad_sch"
-			(at 115.57 121.2346 0)
+			(at 127 127.5846 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
