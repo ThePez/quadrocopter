@@ -8,13 +8,15 @@
  */
 
 #include "remote.h"
+#include "platform.h"
+#include "remote_defaults.h"
 
 #include "common_functions.h"
 #include "controller_task.h"
 #include "device_config.h"
+#include "epd.h"
 #include "espnow_comm.h"
 #include "mcp3208.h"
-#include "remote_defaults.h"
 #include "rx_task.h"
 
 #include <driver/gpio.h>
@@ -39,11 +41,20 @@ struct button_state_t {
 
 ////////////////////////////// Global Variables //////////////////////////////
 
+// Wiring for this board
+static const struct spi_pins_t spiPins = {
+    .miso = PIN_SPI_MISO, .mosi = PIN_SPI_MOSI, .clk = PIN_SPI_CLK};
+static const struct epd_pins_t epdPins = {.cs = PIN_EPD_CS,
+                                          .dc = PIN_EPD_DC,
+                                          .rst = PIN_EPD_RST,
+                                          .busy = PIN_EPD_BUSY,
+                                          .pwr = PIN_EPD_PWR};
+
 // Button states
 static struct button_state_t mode_button = {
-    .pin = MODE_BUTTON_PIN, .pushAllowed = 1, .notifyBit = MODE_BUTTON_BIT};
+    .pin = PIN_MODE_BUTTON, .pushAllowed = 1, .notifyBit = MODE_BUTTON_BIT};
 static struct button_state_t emergency_button = {
-    .pin = SHUTOFF_BUTTON_PIN, .pushAllowed = 1, .notifyBit = EMERGENCY_BUTTON_BIT};
+    .pin = PIN_SHUTOFF_BUTTON, .pushAllowed = 1, .notifyBit = EMERGENCY_BUTTON_BIT};
 
 // Live remote config
 static struct nvs_remote_cfg_t remoteCfg;
@@ -258,10 +269,11 @@ esp_err_t init_remote(void)
 
     CHECK_ERR_NO_LOG(interrupt_init(intr_handler, &mode_button));
     CHECK_ERR_NO_LOG(interrupt_init(intr_handler, &emergency_button));
-    CHECK_ERR(spi_bus_setup(VSPI_HOST), "SPI bus failed init");
-    // Remote MCP3208 CS pin is MCPx_CS_PIN_REMOTE (GPIO 22)
-    CHECK_ERR(mcpx_task_init(&spiVMutex, 0x1F, VSPI_HOST, MCPx_CS_PIN_REMOTE),
+    CHECK_ERR(spi_bus_setup(BOARD_SPI_HOST, &spiPins), "SPI bus failed init");
+    CHECK_ERR(mcpx_task_init(&spiVMutex, 0x1F, BOARD_SPI_HOST, PIN_MCP_CS),
               "MCPx Task creation failed");
+
+    CHECK_ERR(epd_task_init(BOARD_SPI_HOST, &epdPins), "E-paper init failed");
 
     // Create the 2 remote tasks
     CHECK_ERR(rx_task_init(), "Failed to create the RX task");

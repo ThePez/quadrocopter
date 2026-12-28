@@ -31,10 +31,10 @@
 #define IDLE_OFFSET 50.0f
 
 // Voltage divider constants
-#define R1                        46400.0f         // 46.4k ohms
-#define R2                        9840.0f          // 9.84k ohms
-#define VOLTAGE_MULTIPLIER        ((R1 + R2) / R2) // ~5.715
-#define NON_CALIBRATED_MULTIPLIER 0.000805861f     // 3.3 / 4095
+#define R1                        470000.0f        // 470k ohms
+#define R2                        100000.0f        // 100k ohms
+#define VOLTAGE_MULTIPLIER        ((R1 + R2) / R2) // 5.7
+#define NON_CALIBRATED_MULTIPLIER 0.805861f        // mV per count: 3300 / 4095
 
 struct drone_state_t {
     int64_t lastRemoteTime;

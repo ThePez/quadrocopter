@@ -18,8 +18,24 @@
 
 static mcpwm_cmpr_handle_t esc_pwm_comparators[MOTOR_COUNT] = {NULL, NULL, NULL, NULL};
 
-esp_err_t esc_pwm_init(uint16_t initial_duty_cycle)
+esp_err_t esc_pwm_init(const struct motor_pins_t *pins, uint16_t initial_duty_cycle)
 {
+    // Reject a bad pin map before any hardware is set up. GPIO 0 is refused because it is a
+    // strapping pin, and it is what a missing entry in the initialiser reads as.
+    for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
+        if (pins->gpio[i] == GPIO_NUM_0 || !GPIO_IS_VALID_OUTPUT_GPIO(pins->gpio[i])) {
+            ESP_LOGE(TAG, "Motor %d has an invalid GPIO: %d", i, pins->gpio[i]);
+            return ESP_ERR_INVALID_ARG;
+        }
+
+        for (uint8_t j = 0; j < i; j++) {
+            if (pins->gpio[i] == pins->gpio[j]) {
+                ESP_LOGE(TAG, "Motors %d and %d share GPIO %d", j, i, pins->gpio[i]);
+                return ESP_ERR_INVALID_ARG;
+            }
+        }
+    }
+
     // Create and configure the timers
     mcpwm_timer_handle_t pwm_timers[2] = {NULL};
     for (uint8_t i = 0; i < 2; i++) {
@@ -50,10 +66,9 @@ esp_err_t esc_pwm_init(uint16_t initial_duty_cycle)
     mcpwm_comparator_config_t cmpr_config = {.flags.update_cmp_on_tez = true};
     mcpwm_gen_handle_t generators[MOTOR_COUNT] = {};
     mcpwm_generator_config_t generator_configs[MOTOR_COUNT] = {};
-    generator_configs[0].gen_gpio_num = MOTOR_A_CW;
-    generator_configs[1].gen_gpio_num = MOTOR_B_CCW;
-    generator_configs[2].gen_gpio_num = MOTOR_C_CW;
-    generator_configs[3].gen_gpio_num = MOTOR_D_CCW;
+    for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
+        generator_configs[i].gen_gpio_num = pins->gpio[i];
+    }
 
     for (uint8_t i = 0; i < MOTOR_COUNT; i++) {
         CHECK_ERR(mcpwm_new_comparator(operators[i], &cmpr_config, &esc_pwm_comparators[i]),

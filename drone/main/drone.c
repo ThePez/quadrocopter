@@ -8,6 +8,7 @@
  */
 
 #include "drone.h"
+#include "platform.h"
 
 #include "common_functions.h"
 #include "drone_defaults.h"
@@ -30,7 +31,6 @@
 
 #define TAG "DRONE"
 
-#define BATTERY_ADC_CHANNEL     ADC_CHANNEL_7
 #define TELEMETRY_PERIOD_US     20000    // 50 Hz
 #define REMOTE_ALERT_TIMEOUT_US 10000000 // 10 seconds
 #define BATTERY_PERIOD_US       1010000  // slightly offset from TELEMETRY_PERIOD
@@ -48,6 +48,19 @@ struct drone_state_t droneState = {.mode = ACRO};
 // Current Snapshot of the hardware configuration
 static struct nvs_drone_cfg_t droneCfg;
 static SemaphoreHandle_t droneCfgMutex = NULL;
+
+// ESC signal pins for this board
+static const struct motor_pins_t motorPins = {
+    .gpio = {PIN_MOTOR_A, PIN_MOTOR_B, PIN_MOTOR_C, PIN_MOTOR_D}};
+
+// IMU wiring for this board
+static const struct imu_pins_t imuPins = {.host = BOARD_SPI_HOST,
+                                          .mosi = PIN_SPI_MOSI,
+                                          .miso = PIN_SPI_MISO,
+                                          .sclk = PIN_SPI_CLK,
+                                          .cs = PIN_IMU_CS,
+                                          .intr = PIN_IMU_INT,
+                                          .rst = PIN_IMU_RST};
 
 // Default drone config
 static const struct nvs_drone_cfg_t droneDefaults = {
@@ -87,20 +100,23 @@ static adc_cali_handle_t adcCaliHandle;
  * stored in adcCaliHandle; if it stays NULL, battery_callback() falls back to the uncalibrated
  * conversion.
  *
+ * @param unit    ADC unit of the battery sense pin.
+ * @param channel ADC channel of the battery sense pin.
  * @return ESP_OK if a calibration scheme was created, otherwise ESP_ERR_NOT_SUPPORTED.
  */
-static esp_err_t adc_calibration_init(void)
+static esp_err_t adc_calibration_init(adc_unit_t unit, adc_channel_t channel)
 {
     adc_cali_handle_t handle = NULL;
     esp_err_t ret = ESP_FAIL;
     uint8_t calibrated = 0;
+    
 
 #if ADC_CALI_SCHEME_CURVE_FITTING_SUPPORTED
     if (!calibrated) {
-        ESP_LOGI(TAG, "calibration scheme version is %s", "Curve Fitting");
+        ESP_LOGI(TAG, "calibration scheme version is \"Curve Fitting\"");
         adc_cali_curve_fitting_config_t cali_config = {
-            .unit_id = ADC_UNIT_1,
-            .chan = BATTERY_ADC_CHANNEL,
+            .unit_id = unit,
+            .chan = channel,
             .atten = ADC_ATTEN_DB_12,
             .bitwidth = ADC_BITWIDTH_DEFAULT,
         };
@@ -112,10 +128,11 @@ static esp_err_t adc_calibration_init(void)
 #endif
 
 #if ADC_CALI_SCHEME_LINE_FITTING_SUPPORTED
+    ARG_UNUSED(channel); // Only the curve-fitting scheme needs it
     if (!calibrated) {
         ESP_LOGI(TAG, "calibration scheme version is \"Line Fitting\"");
         adc_cali_line_fitting_config_t cali_config = {
-            .unit_id = ADC_UNIT_1,
+            .unit_id = unit,
             .atten = ADC_ATTEN_DB_12,
             .bitwidth = ADC_BITWIDTH_DEFAULT,
         };
@@ -145,12 +162,14 @@ static esp_err_t adc_calibration_init(void)
  *
  * Calibration is optional: a chip without it is still accepted.
  *
+ * @param unit    ADC unit of the battery sense pin.
+ * @param channel ADC channel of the battery sense pin.
  * @return ESP_OK on success, or an error code if the unit or channel could not be set up.
  */
-static esp_err_t adc_init(void)
+static esp_err_t adc_init(adc_unit_t unit, adc_channel_t channel)
 {
 
-    adc_oneshot_unit_init_cfg_t unitConfig = {.unit_id = ADC_UNIT_1};
+    adc_oneshot_unit_init_cfg_t unitConfig = {.unit_id = unit};
     CHECK_ERR(adc_oneshot_new_unit(&unitConfig, &adcHandle), "ADC new unit failed");
 
     adc_oneshot_chan_cfg_t config = {
@@ -158,10 +177,10 @@ static esp_err_t adc_init(void)
         .bitwidth = ADC_BITWIDTH_DEFAULT,
     };
 
-    CHECK_ERR(adc_oneshot_config_channel(adcHandle, BATTERY_ADC_CHANNEL, &config),
+    CHECK_ERR(adc_oneshot_config_channel(adcHandle, channel, &config),
               "ADC channel config failed");
 
-    esp_err_t err = adc_calibration_init();
+    esp_err_t err = adc_calibration_init(unit, channel);
     if (err != ESP_OK && err != ESP_ERR_NOT_SUPPORTED) {
         return err;
     }
@@ -175,7 +194,7 @@ static esp_err_t adc_init(void)
  * @param periodUS Period in microseconds.
  * @param callback Function to call every period.
  */
-static void timer_task_callback_init(int periodUS, void (*callback)(void *))
+static void timer_task_callback_init(int periodUS, esp_timer_cb_t callback)
 {
 
     esp_timer_create_args_t config = {
@@ -195,7 +214,7 @@ static void timer_task_callback_init(int periodUS, void (*callback)(void *))
     }
 }
 
-/* Functions run in the ESP-TIMER-TASK */
+/************************ Functions run in the ESP-TIMER-TASK ************************************/
 
 /**
  * @brief Timer callback that reads the battery voltage and stores it in droneState.
@@ -211,7 +230,7 @@ static void battery_callback(void *args)
     ARG_UNUSED(args);
 
     int raw_value;
-    esp_err_t ret = adc_oneshot_read(adcHandle, BATTERY_ADC_CHANNEL, &raw_value);
+    esp_err_t ret = adc_oneshot_read(adcHandle, BOARD_VBAT_ADC_CHANNEL, &raw_value);
 
     if (ret != ESP_OK) {
         ESP_LOGW(TAG, "ADC read failed");
@@ -224,13 +243,14 @@ static void battery_callback(void *args)
         // Use calibrated reading
         int calibrated_voltage;
         adc_cali_raw_to_voltage(adcCaliHandle, raw_value, &calibrated_voltage);
-        battery_voltage = (float)calibrated_voltage * VOLTAGE_MULTIPLIER;
+        battery_voltage = (float)calibrated_voltage;
     } else {
         // Fallback to uncalibrated (0-3.3V range for 12dB attenuation)
-        battery_voltage = (float)raw_value * NON_CALIBRATED_MULTIPLIER * VOLTAGE_MULTIPLIER;
+        battery_voltage = (float)raw_value * NON_CALIBRATED_MULTIPLIER;
     }
 
     // Store as millivolts
+    battery_voltage *= VOLTAGE_MULTIPLIER;
     xSemaphoreTake(droneState.mutex, portMAX_DELAY);
     droneState.battery = (uint16_t)battery_voltage; // mV
     int64_t lastRemoteTime = droneState.lastRemoteTime;
@@ -574,10 +594,10 @@ esp_err_t init_drone(void)
     print_config();
 
     // ADC for measuring the battery voltage
-    CHECK_ERR_NO_LOG(adc_init());
+    CHECK_ERR_NO_LOG(adc_init(BOARD_VBAT_ADC_UNIT, BOARD_VBAT_ADC_CHANNEL));
 
     // Start the imu setup task
-    CHECK_ERR(imu_init(), "IMU init failed");
+    CHECK_ERR(imu_init(&imuPins), "IMU init failed");
 
     // Wait for the IMU initialisation to finish
     vTaskDelay(pdMS_TO_TICKS(50));
@@ -592,7 +612,7 @@ esp_err_t init_drone(void)
     }
 
     // Setup PWM - motors off until the flight loop takes over
-    CHECK_ERR_NO_LOG(esc_pwm_init(MOTOR_SPEED_MIN));
+    CHECK_ERR_NO_LOG(esc_pwm_init(&motorPins, MOTOR_SPEED_MIN));
 
     // Mutex protecting droneState - must exist before task startup
     droneState.mutex = xSemaphoreCreateMutex();
@@ -656,7 +676,7 @@ esp_err_t init_esc_programming(void)
 
     // Motors up at max throttle immediately - most ESCs enter their
     // programming menu by seeing max throttle as the first signal on power-up
-    CHECK_ERR_NO_LOG(esc_pwm_init(MOTOR_SPEED_MAX));
+    CHECK_ERR_NO_LOG(esc_pwm_init(&motorPins, MOTOR_SPEED_MAX));
 
     // Only the remote is needed for this
     const uint8_t *macs[] = {remote_mac};

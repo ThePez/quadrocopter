@@ -4,7 +4,7 @@
  * Author: Jack Cairns
  * Date: 27-12-2026
  * Brief: Public interface for the e-paper display on the remote. Holds the pin
- *        assignments and screen dimensions, and declares the calls other tasks
+ *        map type and screen dimensions, and declares the calls other tasks
  *        use to start the driver, draw on the text grid and request a refresh.
  ******************************************************************************
  */
@@ -12,17 +12,20 @@
 #ifndef EPD_H_
 #define EPD_H_
 
+#include <driver/gpio.h>
 #include <driver/spi_master.h>
 #include <esp_err.h>
 
 #include <stdint.h>
 
-// Pins (remote PCB)
-#define EPD_CS   13
-#define EPD_DC   17
-#define EPD_RST  21
-#define EPD_BUSY 27
-#define EPD_PWR  4 // Load switch for the panel supply, active high
+// GPIOs wired to the panel
+struct epd_pins_t {
+    gpio_num_t cs;
+    gpio_num_t dc;
+    gpio_num_t rst;
+    gpio_num_t busy;
+    gpio_num_t pwr; // Load switch for the panel supply, active high
+};
 
 // Text grid. Each cell is 6 pixels wide and 8 high. Row 0 is the top of the screen.
 #define EPD_COLS      41
@@ -38,7 +41,14 @@
 #define EPD_BUFFER_SIZE 4000
 #define EPD_LUT_SIZE    56
 
-esp_err_t epd_task_init(spi_host_device_t spiBus);
+/**
+ * @brief Sets up the panel's pins and SPI device and starts the display task.
+ *
+ * @param spiBus SPI host the panel is on. It must already be set up with spi_bus_setup().
+ * @param pins   GPIOs wired to the panel. The driver keeps its own copy.
+ * @return ESP_OK on success, or an error code from the first step that failed.
+ */
+esp_err_t epd_task_init(spi_host_device_t spiBus, const struct epd_pins_t *pins);
 
 /**
  * @brief Draws a string into the frame buffer. It shows on the next refresh.

@@ -15,9 +15,6 @@
 
 #include <esp_err.h>
 
-#define MODE_BUTTON_PIN    25
-#define SHUTOFF_BUTTON_PIN 32
-
 /**
  * @brief Applies a REMOTE_CFG update (joystick calibration/battery constants) live.
  *
@@ -55,11 +52,11 @@ esp_err_t remote_config_handle_save(void);
  * Synchronously initialises ESP-NOW (paired to the drone and bridge), loads
  * remoteCfg from flash (falling back to defaults on first boot or a struct
  * version mismatch), sets up the mode/emergency button interrupts, the SPI
- * bus and MCP3208 ADC task, and the polling timer. It then spawns two tasks:
- * cfg_task, which applies/persists REMOTE_CFG and REMOTE_CFG_STORE packets
- * received over ESP-NOW, and remote_controller, which loops handling button
- * presses and periodic joystick reads, sending a REMOTE packet to the drone
- * once armed.
+ * bus, MCP3208 ADC task and e-paper display, and the polling timer. It then
+ * spawns two tasks: cfg_task, which applies/persists REMOTE_CFG and
+ * REMOTE_CFG_STORE packets received over ESP-NOW, and remote_controller, which
+ * loops handling button presses and periodic joystick reads, sending a REMOTE
+ * packet to the drone once armed.
  *
  * @return ESP_OK if hardware init succeeded and both tasks were created,
  *         an esp_err_t error code otherwise.

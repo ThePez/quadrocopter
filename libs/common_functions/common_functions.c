@@ -21,19 +21,22 @@ static uint8_t spiHBusInitialised = 0;
 
 SemaphoreHandle_t spiHMutex = NULL;
 SemaphoreHandle_t spiVMutex = NULL;
-SemaphoreHandle_t i2cMutex = NULL;
 
-esp_err_t spi_bus_setup(spi_host_device_t host)
+esp_err_t spi_bus_setup(spi_host_device_t host, const struct spi_pins_t *pins)
 {
-    if ((host == VSPI_HOST_COMPAT && spiVBusInitialised) ||
-        (host == HSPI_HOST_COMPAT && spiHBusInitialised)) {
+    if (host != VSPI_HOST_COMPAT && host != HSPI_HOST_COMPAT) {
         return ESP_ERR_INVALID_ARG;
     }
 
+    if ((host == VSPI_HOST_COMPAT && spiVBusInitialised) ||
+        (host == HSPI_HOST_COMPAT && spiHBusInitialised)) {
+        return ESP_OK; // Already set up by an earlier call
+    }
+
     spi_bus_config_t busConfig = {
-        .miso_io_num = (host == HSPI_HOST_COMPAT) ? HSPI_MISO : VSPI_MISO,
-        .mosi_io_num = (host == HSPI_HOST_COMPAT) ? HSPI_MOSI : VSPI_MOSI,
-        .sclk_io_num = (host == HSPI_HOST_COMPAT) ? HSPI_CLK : VSPI_CLK,
+        .miso_io_num = pins->miso,
+        .mosi_io_num = pins->mosi,
+        .sclk_io_num = pins->clk,
         .quadhd_io_num = -1,
         .quadwp_io_num = -1,
     };
@@ -47,34 +50,22 @@ esp_err_t spi_bus_setup(spi_host_device_t host)
         return err;
     }
 
+    SemaphoreHandle_t mutex = xSemaphoreCreateMutex();
+    if (mutex == NULL) {
+        ESP_LOGE(TAG, "SPI mutex creation failed");
+        return ESP_ERR_NO_MEM;
+    }
+
+    // Only marked as set up once the mutex exists, so a failed call can be retried
     if (host == HSPI_HOST_COMPAT) {
+        spiHMutex = mutex;
         spiHBusInitialised = 1;
-        spiHMutex = xSemaphoreCreateMutex();
-    } else if (host == VSPI_HOST_COMPAT) {
+    } else {
+        spiVMutex = mutex;
         spiVBusInitialised = 1;
-        spiVMutex = xSemaphoreCreateMutex();
     }
 
     return err;
-}
-
-i2c_master_bus_handle_t *i2c_bus_setup(void)
-{
-    i2c_master_bus_config_t i2cMasterConfig = {
-        .clk_source = I2C_CLK_SRC_DEFAULT,    // Default
-        .i2c_port = -1,                       // Auto select
-        .scl_io_num = I2C_SCL,                // Chip-specific default
-        .sda_io_num = I2C_SDA,                // Chip-specific default
-        .glitch_ignore_cnt = 7,               // Default
-        .flags.enable_internal_pullup = true, // Default
-    };
-
-    i2c_master_bus_handle_t busHandle;
-    ESP_ERROR_CHECK(i2c_new_master_bus(&i2cMasterConfig, &busHandle));
-    i2c_master_bus_handle_t *handle = pvPortMalloc(sizeof(i2c_master_bus_handle_t));
-    *handle = busHandle;
-    i2cMutex = xSemaphoreCreateMutex();
-    return handle;
 }
 
 esp_err_t print_task_stats(void)

@@ -51,6 +51,9 @@ static uint8_t txBuffer[EPD_BUFFER_SIZE];
 static SemaphoreHandle_t idleSemaphore = NULL;
 static TaskHandle_t epdTaskHandle = NULL;
 
+// Panel GPIOs, copied from epd_task_init()
+static struct epd_pins_t epdPins;
+
 // SPI handle
 static spi_device_handle_t epdSpiHandle = NULL;
 static SemaphoreHandle_t spiMutex = NULL;
@@ -97,10 +100,10 @@ static esp_err_t epd_spi_write(uint8_t dc, const uint8_t *data, size_t len)
         spi_transaction_t transaction = {.length = chunk * 8, .tx_buffer = data};
 
         xSemaphoreTake(spiMutex, portMAX_DELAY);
-        gpio_set_level(EPD_DC, dc);
-        gpio_set_level(EPD_CS, 0);
+        gpio_set_level(epdPins.dc, dc);
+        gpio_set_level(epdPins.cs, 0);
         esp_err_t err = spi_device_transmit(epdSpiHandle, &transaction);
-        gpio_set_level(EPD_CS, 1);
+        gpio_set_level(epdPins.cs, 1);
         xSemaphoreGive(spiMutex);
         CHECK_ERR(err, "SPI write failed");
 
@@ -119,32 +122,32 @@ static esp_err_t epd_send(uint8_t command, const uint8_t *data, size_t len)
 
 static void epd_power_down(void)
 {
-    gpio_intr_disable(EPD_BUSY);
+    gpio_intr_disable(epdPins.busy);
     // Remove any remaining interrupt calls
     xSemaphoreTake(idleSemaphore, 0);
 
-    gpio_set_level(EPD_CS, 0);
-    gpio_set_level(EPD_DC, 0);
-    gpio_set_level(EPD_RST, 0);
-    gpio_set_level(EPD_PWR, 0);
+    gpio_set_level(epdPins.cs, 0);
+    gpio_set_level(epdPins.dc, 0);
+    gpio_set_level(epdPins.rst, 0);
+    gpio_set_level(epdPins.pwr, 0);
 }
 
 static esp_err_t epd_power_up(void)
 {
     // Turn power on
-    gpio_set_level(EPD_PWR, 1);
-    gpio_set_level(EPD_CS, 1);
+    gpio_set_level(epdPins.pwr, 1);
+    gpio_set_level(epdPins.cs, 1);
     vTaskDelay(EPD_PWR_DELAY);
 
     // Reset the device
-    gpio_set_level(EPD_RST, 1);
+    gpio_set_level(epdPins.rst, 1);
     vTaskDelay(EPD_RST_DELAY);
-    gpio_set_level(EPD_RST, 0);
+    gpio_set_level(epdPins.rst, 0);
     vTaskDelay(EPD_RST_DELAY);
-    gpio_set_level(EPD_RST, 1);
+    gpio_set_level(epdPins.rst, 1);
     vTaskDelay(EPD_RST_DELAY);
 
-    CHECK_ERR(gpio_intr_enable(EPD_BUSY), "BUSY interrupt enable failed");
+    CHECK_ERR(gpio_intr_enable(epdPins.busy), "BUSY interrupt enable failed");
     for (uint8_t i = 0; i < sizeof(initSteps) / sizeof(initSteps[0]); i++) {
         CHECK_ERR(epd_send(initSteps[i].command, initSteps[i].data, initSteps[i].length),
                   "Init sequence %d failed", i);
@@ -281,7 +284,7 @@ void epd_request_refresh(void)
 
 static esp_err_t epd_hardware_init(spi_host_device_t spiBus)
 {
-    spiMutex = (spiBus == VSPI_HOST) ? spiVMutex : spiHMutex;
+    spiMutex = (spiBus == VSPI_HOST_COMPAT) ? spiVMutex : spiHMutex;
     if (!spiMutex) {
         ESP_LOGE(TAG, "SPI bus has not been set up");
         return ESP_ERR_INVALID_STATE;
@@ -289,14 +292,15 @@ static esp_err_t epd_hardware_init(spi_host_device_t spiBus)
 
     gpio_config_t outputs = {
         .mode = GPIO_MODE_OUTPUT,
-        .pin_bit_mask = (1UL << EPD_CS | (1UL << EPD_DC) | (1UL << EPD_RST) | (1UL << EPD_PWR))};
+        .pin_bit_mask = (1ULL << epdPins.cs) | (1ULL << epdPins.dc) |
+                        (1ULL << epdPins.rst) | (1ULL << epdPins.pwr)};
     CHECK_ERR(gpio_config(&outputs), "Output pins setup failed");
 
     // Busy pin
     gpio_config_t inputs = {.mode = GPIO_MODE_INPUT,
                             .pull_down_en = GPIO_PULLDOWN_ENABLE,
                             .intr_type = GPIO_INTR_POSEDGE,
-                            .pin_bit_mask = (1UL << EPD_BUSY)};
+                            .pin_bit_mask = (1ULL << epdPins.busy)};
     CHECK_ERR(gpio_config(&inputs), "Input pin setup failed");
 
     // Turn the screen off now
@@ -309,7 +313,7 @@ static esp_err_t epd_hardware_init(spi_host_device_t spiBus)
     }
 
     // Add handler for BUSY ISR
-    CHECK_ERR(gpio_isr_handler_add(EPD_BUSY, epd_busy_isr, NULL), "ISR handler add failed");
+    CHECK_ERR(gpio_isr_handler_add(epdPins.busy, epd_busy_isr, NULL), "ISR handler add failed");
 
     // Configure the SPI now
     spi_device_interface_config_t config = {.clock_speed_hz = 1000000,
@@ -350,17 +354,19 @@ static void epd_task(void *pvArgs)
     }
 }
 
-esp_err_t epd_task_init(spi_host_device_t spiBus)
+esp_err_t epd_task_init(spi_host_device_t spiBus, const struct epd_pins_t *pins)
 {
     switch (spiBus) {
-    case VSPI_HOST:
-    case HSPI_HOST:
+    case VSPI_HOST_COMPAT:
+    case HSPI_HOST_COMPAT:
         // These are the valid options
         break;
     default:
         ESP_LOGE(TAG, "Invalid SPI Host bus");
         return ESP_ERR_INVALID_ARG;
     }
+
+    epdPins = *pins;
 
     // The semaphores must exist before the BUSY interrupt is hooked up
     frame.mutex = xSemaphoreCreateMutex();

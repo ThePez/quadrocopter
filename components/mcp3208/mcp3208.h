@@ -12,11 +12,9 @@
 #define MCP3208_H
 
 #include <driver/spi_master.h>
+#include <driver/gpio.h>
 #include <esp_err.h>
 #include <freertos/FreeRTOS.h>
-
-#define MCPx_CS_PIN_DRONE  33 // Drone
-#define MCPx_CS_PIN_REMOTE 22 // Remote
 
 #define MCP3208_SPI_START (1 << 10)
 #define MCP3208_SINGLE    1
@@ -50,7 +48,7 @@
  * @return ESP_OK if the task was created, ESP_FAIL otherwise.
  */
 esp_err_t mcpx_task_init(SemaphoreHandle_t *spiMutex, uint8_t channels, spi_host_device_t spiHost,
-                         uint8_t cs);
+                         gpio_num_t cs);
 
 extern TaskHandle_t mcpxTaskHandle;
 extern QueueHandle_t mcpxQueue;

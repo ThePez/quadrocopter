@@ -14,6 +14,8 @@
 extern "C" {
 #endif
 
+#include <driver/gpio.h>
+#include <driver/spi_master.h>
 #include <esp_err.h>
 #include <freertos/FreeRTOS.h>
 
@@ -24,6 +26,17 @@ struct imu_packet_t {
     float rollRate;   // deg/s
     float yawAngle;   // deg
     float yawRate;    // deg/s
+};
+
+// SPI host and GPIOs wired to the BNO08x
+struct imu_pins_t {
+    spi_host_device_t host;
+    gpio_num_t mosi;
+    gpio_num_t miso;
+    gpio_num_t sclk;
+    gpio_num_t cs;
+    gpio_num_t intr; // HINT
+    gpio_num_t rst;
 };
 
 /**
@@ -37,9 +50,10 @@ struct imu_packet_t {
  * @note imuQueue is not valid until the spawned task has run - callers
  *       should wait briefly before using it.
  *
+ * @param pins SPI host and GPIOs of the sensor. Only read during this call.
  * @return ESP_OK if the task was created, ESP_FAIL otherwise.
  */
-esp_err_t imu_init(void);
+esp_err_t imu_init(const struct imu_pins_t *pins);
 
 extern QueueHandle_t imuQueue;
 

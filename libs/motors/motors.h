@@ -3,7 +3,7 @@
  * File: motors.h
  * Author: Jack Cairns
  * Date: 13-07-2025
- * Brief: Motor pin map, speed limits and ESC PWM interface.
+ * Brief: Motor speed limits and ESC PWM interface.
  *****************************************************************************
  */
 
@@ -12,13 +12,8 @@
 
 #include <stdint.h>
 
+#include <driver/gpio.h>
 #include <esp_err.h>
-
-// Motor/ESC's GPIO Pins
-#define MOTOR_A_CW  17 // Front left
-#define MOTOR_B_CCW 16 // Rear left
-#define MOTOR_C_CW  27 // Rear right
-#define MOTOR_D_CCW 26 // Front right
 
 // Throttle speeds / Duty cycle's in us
 #define MOTOR_SPEED_MIN   1000
@@ -39,6 +34,11 @@ typedef enum {
     MOTOR_COUNT
 } MotorIndex;
 
+// ESC signal pins, one per motor, indexed by MotorIndex
+struct motor_pins_t {
+    gpio_num_t gpio[MOTOR_COUNT];
+};
+
 /**
  * @brief Initializes the MCPWM hardware to drive four ESCs with PWM signals.
  *
@@ -52,14 +52,14 @@ typedef enum {
  * the comparator value is reached. This simulates RC-style PWM used by most ESCs.
  *
  * @note Must be called once during startup before using esc_pwm_set_duty_cycle().
- * @note Assumes MOTOR_* constants define valid GPIO pins.
  *
+ * @param pins               GPIO of each ESC signal. Only read during this call.
  * @param initial_duty_cycle Duty cycle (us) applied to all motors as soon as the
  *                           timers start - the very first signal the ESCs see.
  *
- * @return ESP_OK on success, or error code on failure
+ * @return ESP_OK on success, ESP_ERR_INVALID_ARG for a bad pin map, or error code on failure
  */
-esp_err_t esc_pwm_init(uint16_t initial_duty_cycle);
+esp_err_t esc_pwm_init(const struct motor_pins_t *pins, uint16_t initial_duty_cycle);
 
 /**
  * @brief Updates the duty cycle (pulse width) of the selected motor's ESC.

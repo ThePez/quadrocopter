@@ -25,15 +25,15 @@
 #define TAG               "MCPxTask"
 
 struct params_t {
-    SemaphoreHandle_t *spiMutex;
     uint8_t channels;
+    uint8_t cs;
+    SemaphoreHandle_t *spiMutex;
     spi_host_device_t host;
 };
 
 TaskHandle_t mcpxTaskHandle = NULL;
 QueueHandle_t mcpxQueue = NULL;
 
-static uint8_t MCP3208_CS_PIN;
 static struct params_t params = {0};
 static spi_device_handle_t mcpxSpiHandle = NULL;
 
@@ -51,7 +51,7 @@ static esp_err_t mcp3208_spi_init(spi_host_device_t spiBus)
     // Setup the SPI for the radio module
     spi_device_interface_config_t deviceConfig = {
         .clock_speed_hz = 1000000,      // 1 MHz Clock speed
-        .spics_io_num = MCP3208_CS_PIN, // Chip Select pin for device
+        .spics_io_num = params.cs, // Chip Select pin for device
         .queue_size = 1,                // Number of pending transactions allowed
         .mode = 0 // SPI mode, representing a pair of (CPOL, CPHA). CPOL = 1 CPHA = 1
     };
@@ -71,13 +71,13 @@ static esp_err_t mcp3208_spi_init(spi_host_device_t spiBus)
  */
 static esp_err_t mcp3208_init(spi_host_device_t spiBus)
 {
-    CHECK_ERR(gpio_set_direction(MCP3208_CS_PIN, GPIO_MODE_OUTPUT), "SPI Pin CE failed");
+    CHECK_ERR(gpio_set_direction(params.cs, GPIO_MODE_OUTPUT), "SPI Pin CE failed");
     // Cycle the CS pin upon startup, for ~50us
-    gpio_set_level(MCP3208_CS_PIN, 0);
+    gpio_set_level(params.cs, 0);
     esp_rom_delay_us(50);
-    gpio_set_level(MCP3208_CS_PIN, 1);
+    gpio_set_level(params.cs, 1);
     esp_rom_delay_us(50);
-    gpio_set_level(MCP3208_CS_PIN, 0);
+    gpio_set_level(params.cs, 0);
 
     return mcp3208_spi_init(spiBus);
 }
@@ -176,12 +176,12 @@ static void mcpx_task(void *pvParams)
 }
 
 esp_err_t mcpx_task_init(SemaphoreHandle_t *spiMutex, uint8_t channels, spi_host_device_t spiHost,
-                         uint8_t cs)
+                         gpio_num_t cs)
 {
     params.spiMutex = spiMutex;
     params.channels = channels;
     params.host = spiHost;
-    MCP3208_CS_PIN = cs;
+    params.cs = cs;
     BaseType_t result = xTaskCreate((void *)&mcpx_task, "MCPxTask", MCPx_STACK, NULL, MCPx_PRIORITY,
                                     &mcpxTaskHandle);
     return (result == pdPASS) ? ESP_OK : ESP_FAIL;

@@ -17,6 +17,7 @@
 #define ENABLE_SH2_HAL
 
 #define REPORT_FREQUENCY 2500UL // 2.5ms between readings
+#define IMU_SPI_SPEED_HZ 2000000UL
 
 // Length 1: imuQueue is a "latest sample" mailbox (see xQueueOverwrite below),
 // so the control loop can never read stale attitude data.
@@ -30,8 +31,8 @@
 
 QueueHandle_t imuQueue = NULL;
 
-// Create IMU object with default wiring scheme
-static BNO08x imu;
+// Created by imu_init(), once the wiring is known
+static BNO08x *imu = nullptr;
 
 /**
  * @brief Callback run by the BNO08x driver when a new rotation-vector report is ready.
@@ -51,24 +52,24 @@ static void imu_data_callback(void)
     // Y-axis -> Roll  (angle and rate): positive = right side down, matching the mixer
     // Z-axis -> Yaw
 #ifdef ENABLE_SH2_HAL
-    bno08x_ang_vel_t velocity = imu.rpt.rv_gyro_integrated.get_vel();
+    bno08x_ang_vel_t velocity = imu->rpt.rv_gyro_integrated.get_vel();
     packet.pitchRate = -RAD_2_DEG(velocity.x);
     packet.rollRate = RAD_2_DEG(velocity.y);
     packet.yawRate = RAD_2_DEG(velocity.z);
 
-    bno08x_euler_angle_t euler = imu.rpt.rv_gyro_integrated.get_euler(true);
+    bno08x_euler_angle_t euler = imu->rpt.rv_gyro_integrated.get_euler(true);
     packet.pitchAngle = -euler.x;
     packet.rollAngle = euler.y;
     packet.yawAngle = euler.z;
 
 #else
-    packet.rollRate = imu.get_calibrated_gyro_velocity_Y();
-    packet.pitchRate = imu.get_calibrated_gyro_velocity_X();
-    packet.yawRate = imu.get_calibrated_gyro_velocity_Z();
+    packet.rollRate = imu->get_calibrated_gyro_velocity_Y();
+    packet.pitchRate = imu->get_calibrated_gyro_velocity_X();
+    packet.yawRate = imu->get_calibrated_gyro_velocity_Z();
 
-    packet.rollAngle = imu.get_roll_deg();
-    packet.pitchAngle = imu.get_pitch_deg();
-    packet.yawAngle = imu.get_yaw_deg();
+    packet.rollAngle = imu->get_roll_deg();
+    packet.pitchAngle = imu->get_pitch_deg();
+    packet.yawAngle = imu->get_yaw_deg();
 #endif
 
     // Replace whatever sample is waiting - only the newest one is useful
@@ -92,7 +93,7 @@ static void bno08x_task(void *pvParameters)
         vTaskDelete(NULL);
     }
 
-    if (!imu.initialize()) {
+    if (!imu->initialize()) {
         ESP_LOGE(TAG, "Imu failed hardware init");
         vTaskDelete(NULL);
     }
@@ -101,22 +102,27 @@ static void bno08x_task(void *pvParameters)
     // Enable the gyro-integrated rotation vector (angle + rate in one report)
 
 #ifdef ENABLE_SH2_HAL
-    imu.rpt.rv_gyro_integrated.enable(REPORT_FREQUENCY);
+    imu->rpt.rv_gyro_integrated.enable(REPORT_FREQUENCY);
 #else
-    imu.enable_rv_gyro_integrated(REPORT_FREQUENCY);
+    imu->enable_rv_gyro_integrated(REPORT_FREQUENCY);
 #endif
     ESP_LOGI(TAG, "Reports enabled");
 
     // Register a callback function
-    imu.register_cb([]() { imu_data_callback(); });
+    imu->register_cb([]() { imu_data_callback(); });
     ESP_LOGI(TAG, "Callback registered");
 
     ESP_LOGI(TAG, "Imu setup complete - Task deleted");
     vTaskDelete(NULL);
 }
 
-esp_err_t imu_init(void)
+esp_err_t imu_init(const struct imu_pins_t *pins)
 {
+    // Passing a config here overrides the pin settings in menuconfig
+    bno08x_config_t config(pins->host, pins->mosi, pins->miso, pins->sclk, pins->cs, pins->intr,
+                           pins->rst, IMU_SPI_SPEED_HZ);
+    imu = new BNO08x(config); // No hardware access until initialize()
+
     BaseType_t err = xTaskCreate(bno08x_task, "IMU Task", IMU_STACK_SIZE, NULL, IMU_PRIORITY, NULL);
     return (err == pdPASS) ? ESP_OK : ESP_FAIL;
 }
