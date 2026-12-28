@@ -32,9 +32,7 @@
 #define TAG "DRONE"
 
 #define TELEMETRY_PERIOD_US     20000    // 50 Hz
-#define REMOTE_ALERT_TIMEOUT_US 10000000 // 10 seconds
 #define BATTERY_PERIOD_US       1010000  // slightly offset from TELEMETRY_PERIOD
-#define FORCE_AFTER             30       // Force a battery status send after this many skiped
 #define MIN_DTERM_ALPHA         0.01f
 #define MAX_PID_GAIN            100.0f // largest Kp, Ki or Kd accepted from the ground station
 
@@ -219,9 +217,8 @@ static void timer_task_callback_init(int periodUS, esp_timer_cb_t callback)
 /**
  * @brief Timer callback that reads the battery voltage and stores it in droneState.
  *
- * Uses the calibrated reading when available. If the voltage is below the configured low-battery
- * threshold and the remote has been heard recently, it also queues a low-battery alert for the
- * remote (skipped if the previous send has not finished).
+ * Uses the calibrated reading when available. Every call also sends the voltage and the warning
+ * thresholds to the remote, waiting up to 20 ms for the radio before sending regardless.
  *
  * @param args Unused timer argument.
  */
@@ -253,42 +250,28 @@ static void battery_callback(void *args)
     battery_voltage *= VOLTAGE_MULTIPLIER;
     xSemaphoreTake(droneState.mutex, portMAX_DELAY);
     droneState.battery = (uint16_t)battery_voltage; // mV
-    int64_t lastRemoteTime = droneState.lastRemoteTime;
     xSemaphoreGive(droneState.mutex);
 
-    // If battery volatage is too low -> send a signal to the remote
+    // Send the battery state to the remote every time. It doubles as the remote's link check, so
+    // it can't wait to hear the remote, which only transmits once armed.
     xSemaphoreTake(droneCfgMutex, portMAX_DELAY);
     uint16_t lowVoltage = droneCfg.low_voltage;
+    uint16_t criticalVoltage = droneCfg.critical_voltage;
     xSemaphoreGive(droneCfgMutex);
 
-    uint8_t remoteHeard =
-        (lastRemoteTime != 0) && (esp_timer_get_time() - lastRemoteTime < REMOTE_ALERT_TIMEOUT_US);
+    struct wifi_packet_t packet = {.packet_id = POWER};
+    packet.data.power.battery = battery_voltage;
+    packet.data.power.low_voltage = lowVoltage;
+    packet.data.power.critical_voltage = criticalVoltage;
 
-    if (battery_voltage < lowVoltage && remoteHeard) {
-        struct wifi_packet_t packet = {.packet_id = POWER};
-        packet.data.power.battery = battery_voltage;
-        static uint32_t missedInARow = 0;
-        uint8_t force = (missedInARow >= FORCE_AFTER);
-        uint8_t haveSlot =
-            (xSemaphoreTake(wifiSendSemaphore, force ? pdMS_TO_TICKS(100) : 0) == pdTRUE);
-        if (haveSlot || force) {
-            if (force) {
-                ESP_LOGW(TAG, "Low battery alert: forcing send after %lu skipped attempts",
-                         (unsigned long)missedInARow);
-            }
-
-            esp_err_t result = esp_now_send_packet(remote_mac, &packet);
-            if (result != ESP_OK) {
-                ESP_LOGW(TAG, "Power callback send failed: %s", esp_err_to_name(result));
-                if (haveSlot) {
-                    xSemaphoreGive(wifiSendSemaphore);
-                }
-            }
-
-            missedInARow = 0;
-
-        } else {
-            missedInARow++;
+    // Telemetry to the bridge keeps the radio busy, so wait briefly for a slot and then send
+    // anyway rather than leave the remote without an update
+    uint8_t haveSlot = (xSemaphoreTake(wifiSendSemaphore, pdMS_TO_TICKS(20)) == pdTRUE);
+    ret = esp_now_send_packet(remote_mac, &packet);
+    if (ret != ESP_OK) {
+        ESP_LOGW(TAG, "Power callback send failed: %s", esp_err_to_name(ret));
+        if (haveSlot) {
+            xSemaphoreGive(wifiSendSemaphore);
         }
     }
 }

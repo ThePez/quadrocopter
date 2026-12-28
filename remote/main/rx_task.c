@@ -11,6 +11,7 @@
 
 #include "common_functions.h"
 #include "espnow_comm.h"
+#include "indicators.h"
 #include "remote.h"
 
 #include <esp_log.h>
@@ -101,9 +102,9 @@ static void send_config_report(void)
 }
 
 /**
- * @brief Task that handles the config packets sent to the remote.
+ * @brief Task that handles the packets sent to the remote.
  *
- * Applies live updates, saves to flash and answers read requests, acknowledging each.
+ * Records drone battery reports, applies live updates, saves to flash and answers read requests, acknowledging each.
  *
  * @param pvParameters Unused task argument.
  */
@@ -116,6 +117,10 @@ static void rx_task(void *pvParameters)
     while (1) {
         xQueueReceive(wifiQueue, &packet, portMAX_DELAY);
         switch (packet.packet_id) {
+        case POWER:
+            indicators_set_drone_power(&packet.data.power);
+            break;
+
         case REMOTE_CFG:
             err = remote_config_handle_update(&packet.data.remote_config);
             send_bridge_ack(REMOTE_CFG_ACK, err);

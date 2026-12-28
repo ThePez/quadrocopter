@@ -41,6 +41,7 @@ struct pid_config_telemetry_t {
 
 struct power_data_telemetry_t {
     uint16_t battery;
+    uint16_t low_voltage, critical_voltage; // drone warning thresholds, mV
 };
 
 struct drone_config_telemetry_t {

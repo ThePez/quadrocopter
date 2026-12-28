@@ -17,8 +17,11 @@
 
 #define VOLTAGE_CAL_MULTIPLIER 1.0
 
-// Placeholders - the remote has no battery-sensing hardware yet.
-#define LOW_VOLTAGE      0
-#define CRITICAL_VOLTAGE 0
+// Remote battery warnings in mV, for a single lithium cell
+#define LOW_VOLTAGE      3500
+#define CRITICAL_VOLTAGE 3300
+
+// Cells in the drone's battery, for the volts per cell readout
+#define DRONE_BATTERY_CELLS 4
 
 #endif

@@ -13,6 +13,7 @@
 #include "common_functions.h"
 #include "device_config.h"
 #include "espnow_comm.h"
+#include "indicators.h"
 #include "mcp3208.h"
 #include "remote.h"
 
@@ -29,6 +30,8 @@
 
 #define ADC_MIN 0
 #define ADC_MAX 4095
+
+#define VBAT_CHANNEL 4 // MCP3208 channel on the battery divider
 
 struct remote_state_t {
     enum flight_mode_t flightMode;
@@ -72,6 +75,8 @@ static void handle_timer_tick(struct remote_state_t *state, uint32_t notifyValue
     if (xQueueReceive(mcpxQueue, adcValues, CONTROLLER_DELAY) != pdTRUE) {
         return;
     }
+
+    indicators_set_remote_battery(adcValues[VBAT_CHANNEL]);
 
     // Correct each channel's raw reading for its calibrated centre/travel
     // before anything downstream (arming check, packet fill) uses it
@@ -203,6 +208,8 @@ static void remote_controller(void *pvParams)
         if (notifyValue & TIMER_BIT) {
             handle_timer_tick(&state, notifyValue, &packet);
         }
+
+        indicators_set_state(state.armed, state.emergency, state.flightMode);
     }
 }
 

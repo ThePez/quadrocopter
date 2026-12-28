@@ -16,6 +16,7 @@
 #include "device_config.h"
 #include "epd.h"
 #include "espnow_comm.h"
+#include "indicators.h"
 #include "mcp3208.h"
 #include "rx_task.h"
 
@@ -274,6 +275,8 @@ esp_err_t init_remote(void)
               "MCPx Task creation failed");
 
     CHECK_ERR(epd_task_init(BOARD_SPI_HOST, &epdPins), "E-paper init failed");
+
+    CHECK_ERR(indicators_init(), "Indicator task creation failed");
 
     // Create the 2 remote tasks
     CHECK_ERR(rx_task_init(), "Failed to create the RX task");
