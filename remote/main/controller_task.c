@@ -29,9 +29,17 @@
 #define CONTROLLER_DELAY      (pdMS_TO_TICKS(50))
 
 #define ADC_MIN 0
+#define ADC_MID 2048 // Throttle value with the stick centred
 #define ADC_MAX 4095
 
-#define VBAT_CHANNEL 4 // MCP3208 channel on the battery divider
+#define HOVER_THROTTLE 2400 // Sent at centre, about 1350 us on the drone
+
+// MCP3208 channels by stick direction, as the sticks are mounted on the PCB
+#define PITCH_CHANNEL    0 // Joystick 1 up/down, reads low when pushed up
+#define ROLL_CHANNEL     1 // Joystick 1 left/right
+#define THROTTLE_CHANNEL 2 // Joystick 2 up/down, reads low when pushed up
+#define YAW_CHANNEL      3 // Joystick 2 left/right
+#define VBAT_CHANNEL     4 // MCP3208 channel on the battery divider
 
 struct remote_state_t {
     enum flight_mode_t flightMode;
@@ -87,17 +95,21 @@ static void handle_timer_tick(struct remote_state_t *state, uint32_t notifyValue
     struct nvs_joystick_cal_t rollCal = cfg.roll;
     struct nvs_joystick_cal_t yawCal = cfg.yaw;
 
-    adcValues[0] = apply_joystick_cal(adcValues[0], rollCal);
-    adcValues[1] = apply_joystick_cal(adcValues[1], pitchCal);
-    adcValues[2] = apply_joystick_cal(adcValues[2], throttleCal);
-    adcValues[3] = apply_joystick_cal(adcValues[3], yawCal);
+    uint16_t pitch = ADC_MAX - apply_joystick_cal(adcValues[PITCH_CHANNEL], pitchCal);
+    uint16_t roll = apply_joystick_cal(adcValues[ROLL_CHANNEL], rollCal);
+    uint16_t yaw = apply_joystick_cal(adcValues[YAW_CHANNEL], yawCal);
+
+    uint16_t throttle = ADC_MAX - apply_joystick_cal(adcValues[THROTTLE_CHANNEL], throttleCal);
+
+    // Centre gives 0; each half of the travel is linear
+    throttle = (throttle < ADC_MID) ? 0 : mapf(throttle, ADC_MID, ADC_MAX, 0, ADC_MAX);
 
     // Check if now armed
     if (!state->armed && (notifyValue & MODE_BUTTON_BIT) && (notifyValue & EMERGENCY_BUTTON_BIT)) {
         if (!state->emergency) {
             state->armed = 1;
             ESP_LOGW(TAG, "REMOTE ARMED - communication is now enabled.");
-        } else if (adcValues[2] < 50) {
+        } else if (throttle < 50) {
             state->emergency = 0;
             state->armed = 1;
             ESP_LOGW(TAG, "REMOTE REARMED - communication is now enabled.");
@@ -111,10 +123,10 @@ static void handle_timer_tick(struct remote_state_t *state, uint32_t notifyValue
 
     struct remote_telemetry_t *wifiData = &packet->data.remote;
     wifiData->flight_mode = state->flightMode;
-    wifiData->throttle = (state->emergency) ? 0 : adcValues[2];
-    wifiData->pitch = adcValues[1];
-    wifiData->roll = adcValues[0];
-    wifiData->yaw = adcValues[3];
+    wifiData->throttle = (state->emergency) ? 0 : throttle;
+    wifiData->pitch = pitch;
+    wifiData->roll = roll;
+    wifiData->yaw = yaw;
 
     // Send the resulting packet to the drone
     if (state->armed) {
@@ -138,7 +150,7 @@ static void handle_mode_button(struct remote_state_t *state)
     }
 
     state->flightMode = (state->flightMode != ACRO) ? ACRO : STABILISE;
-    gpio_set_level(PIN_MODE_LED, (state->flightMode == STABILISE) ? 1 : 0);
+    gpio_set_level(PIN_MODE_LED, (state->flightMode == ACRO) ? 1 : 0);
     ESP_LOGI(TAG, "Flight Mode %s", (state->flightMode == STABILISE) ? "Stabilise" : "Acro");
 
     // Consume the set MODE bit
@@ -181,7 +193,7 @@ static void remote_controller(void *pvParams)
         vTaskDelay(pdMS_TO_TICKS(20));
     }
 
-    struct remote_state_t state = {.flightMode = ACRO};
+    struct remote_state_t state = {.flightMode = STABILISE};
     uint32_t notifyValue;
 
     // Initialize status LED
@@ -191,7 +203,7 @@ static void remote_controller(void *pvParams)
                                 .pull_down_en = GPIO_PULLDOWN_DISABLE,
                                 .intr_type = GPIO_INTR_DISABLE};
     gpio_config(&led_config);
-    gpio_set_level(PIN_MODE_LED, 0); // Start with LED off for ACRO mode
+    gpio_set_level(PIN_MODE_LED, 0); // Start with LED off for STABILISE mode
 
     ESP_LOGW(TAG, "Waiting to be armed, press both joysticks.");
 

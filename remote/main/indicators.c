@@ -29,8 +29,9 @@
 #define TICK_MS          250 // Also half the blink period of the LED
 #define TICKS_PER_DRAW   8   // Redraw once every 2 seconds
 #define LINK_TIMEOUT_US  4000000
-#define NO_PACK_MV       5000 // Below this the drone is on USB power, not a battery
+#define NO_PACK_MV       5000 // Below this the drone is not on a flight pack
 #define NO_REMOTE_MV     500  // Below this there is no remote battery reading
+#define NO_READING_MV    2000 // Below this the drone has no voltage to show
 #define ADC_FULL_SCALE   4095.0f
 #define ADC_REF_MV       3300.0f
 #define VBAT_DIVIDER     2.0f // Two 470k resistors
@@ -226,7 +227,9 @@ static void indicator_task(void *pvParams)
         }
 
         lastEvents = events;
-        droneShownMv = droneValid ? hold_steady(droneShownMv, droneMv) : 0;
+        // Any battery is shown, but only a flight pack gets warnings and a volts per cell figure
+        uint8_t dronePresent = linked && (now.droneMv > NO_READING_MV);
+        droneShownMv = dronePresent ? hold_steady(droneShownMv, droneMv) : 0;
         remoteShownMv = remoteValid ? hold_steady(remoteShownMv, remoteMv) : 0;
 
         char line[EPD_COLS + 1];
@@ -254,7 +257,8 @@ static void indicator_task(void *pvParams)
         epd_draw_text(0, 4, line, 0);
 
         format_volts(volts, sizeof(volts), droneShownMv);
-        uint32_t cellMv = droneShownMv ? droneShownMv / DRONE_BATTERY_CELLS + SHOWN_STEP_MV / 2 : 0;
+        uint32_t cellMv =
+            (droneValid && droneShownMv) ? droneShownMv / DRONE_BATTERY_CELLS + SHOWN_STEP_MV / 2 : 0;
         format_volts(other, sizeof(other), cellMv);
         snprintf(line, sizeof(line), "DRONE   %s     %s/cell", volts, other);
         epd_draw_text(0, 6, line, 0);
