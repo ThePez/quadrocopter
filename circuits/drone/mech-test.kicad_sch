@@ -792,7 +792,7 @@
 		)
 	)
 	(global_label "B+"
-		(shape input)
+		(shape output)
 		(at 39.37 162.56 0)
 		(fields_autoplaced yes)
 		(effects
@@ -1056,7 +1056,7 @@
 		)
 	)
 	(global_label "B+_CONN"
-		(shape input)
+		(shape output)
 		(at 39.37 132.08 0)
 		(fields_autoplaced yes)
 		(effects
@@ -2588,7 +2588,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a02abed9-c978-41ee-9c72-67727dc72b56")
@@ -3106,7 +3106,7 @@
 				)
 			)
 		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+		(property "Description" "B2B-PH-K-S"
 			(at 34.29 132.08 0)
 			(hide yes)
 			(show_name no)

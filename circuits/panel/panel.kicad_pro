@@ -404,55 +404,7 @@
     "netclass_patterns": [
       {
         "netclass": "remote-Default",
-        "pattern": "remote-ESP_RXD"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-JOY_1_Y"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(U9-~{RST})"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(J1-SBU1-PadA8)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-CP_TXD"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-CP_RTS"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-EPD_PWR"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-/Power/SW_L1"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-JOY_1_BTN"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(D4-A)"
-      },
-      {
-        "netclass": "remote-Default",
         "pattern": "remote-ESP_EN"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U5-CH7-Pad8)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U9-SUSPEND-Pad17)"
       },
       {
         "netclass": "remote-Default",
@@ -460,91 +412,7 @@
       },
       {
         "netclass": "remote-Default",
-        "pattern": "remote-SPI_CLK"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U5-CH5-Pad6)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(U9-VBUS)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(U2-TS)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(SW1-C-Pad6)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(D3-A)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-CP_DTR"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(D2-A)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-BQ_ILIM"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(Q1-B)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(SW1-C-Pad3)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO2-Pad24)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U2-TMR-Pad14)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(U3-FB)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO34-Pad6)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-JOY_1_X"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U2-ITERM-Pad15)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(J1-CC2)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-CHG"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO33-Pad9)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-EPD_RST"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO5-Pad29)"
+        "pattern": "remote-BQ_ISET"
       },
       {
         "netclass": "remote-Default",
@@ -552,159 +420,15 @@
       },
       {
         "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-NC-Pad32)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(J1-SBU2-PadB8)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(Q2-B)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U9-NC-Pad10)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO14-Pad13)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-JOY_2_BTN"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-/Power/SW_L2"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-SENSOR_VP-Pad4)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-EPD_DC"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U9-~{SUSPEND}-Pad15)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-LOW_BAT_LED"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO12-Pad14)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-MCP_CS"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U9-~{DSR}-Pad22)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-CP_D+"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(D1-A)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-D-"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-Net-(J1-CC1)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-VBAT_SENSE"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U9-~{CTS}-Pad18)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-CP_D-"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-SENSOR_VN-Pad5)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-CP_RXD"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-PGOOD"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-EPD_BUSY"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U5-CH6-Pad7)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U9-NC-Pad16)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U3-PG-Pad5)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-GND"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-MODE_LED"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-SPI_MOSI"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-JOY_2_X"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U9-~{DCD}-Pad24)"
-      },
-      {
-        "netclass": "remote-Default",
         "pattern": "remote-EPD_CS"
       },
       {
         "netclass": "remote-Default",
-        "pattern": "remote-SPI_MISO"
+        "pattern": "remote-unconnected-(U2-TMR-Pad14)"
       },
       {
         "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO15-Pad23)"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-D+"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-BQ_ISET"
-      },
-      {
-        "netclass": "remote-Default",
-        "pattern": "remote-unconnected-(U4-IO35-Pad7)"
+        "pattern": "remote-unconnected-(U4-IO5-Pad29)"
       },
       {
         "netclass": "remote-Default",
@@ -712,11 +436,287 @@
       },
       {
         "netclass": "remote-Default",
-        "pattern": "remote-ESP_IO0"
+        "pattern": "remote-unconnected-(U3-PG-Pad5)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U2-ITERM-Pad15)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-CP_D+"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(U3-FB)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-MODE_LED"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(U9-~{RST})"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-BQ_ILIM"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-JOY_2_X"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(J1-SBU2-PadB8)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(SW1-C-Pad6)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-NC-Pad32)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-SPI_MISO"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-MCP_CS"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-CP_DTR"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-CP_RTS"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(D4-A)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U9-NC-Pad10)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-EPD_PWR"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U5-CH7-Pad8)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U9-~{CTS}-Pad18)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-CP_TXD"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U9-SUSPEND-Pad17)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-EPD_BUSY"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-SPI_MOSI"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U5-CH6-Pad7)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-JOY_2_BTN"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(Q1-B)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-IO35-Pad7)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-IO14-Pad13)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-SPI_CLK"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-JOY_1_X"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-VBAT_SENSE"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-IO12-Pad14)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(J1-SBU1-PadA8)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-LOW_BAT_LED"
       },
       {
         "netclass": "remote-Default",
         "pattern": "remote-ESP_TXD"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-IO15-Pad23)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(D2-A)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-CP_RXD"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-SENSOR_VN-Pad5)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-SENSOR_VP-Pad4)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(SW1-C-Pad3)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-JOY_1_Y"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-D-"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(Q2-B)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(U9-VBUS)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-/Power/SW_L2"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U9-~{DSR}-Pad22)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-CHG"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U5-CH5-Pad6)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(D1-A)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-EPD_RST"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-IO33-Pad9)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U9-~{SUSPEND}-Pad15)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-D+"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-EPD_DC"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-GND"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-PGOOD"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-ESP_RXD"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-/Power/SW_L1"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U9-NC-Pad16)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U9-~{DCD}-Pad24)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-CP_D-"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-IO34-Pad6)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(U2-TS)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-JOY_1_BTN"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-unconnected-(U4-IO2-Pad24)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(D3-A)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(J1-CC1)"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-ESP_IO0"
+      },
+      {
+        "netclass": "remote-Default",
+        "pattern": "remote-Net-(J1-CC2)"
       },
       {
         "netclass": "remote-Battery",
@@ -740,7 +740,7 @@
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-Net-(C6-Pad2)"
+        "pattern": "drone-ESP_IO0"
       },
       {
         "netclass": "drone-Default",
@@ -748,107 +748,7 @@
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U4-~{CTS}-Pad18)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U4-~{SUSPEND}-Pad15)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(J1-SBU2-PadB8)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-Net-(J5-Pin_1)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(J3-Pin_2-Pad2)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U4-~{DSR}-Pad22)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO32-Pad8)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad13)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U4-NC-Pad10)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(J2-Pin_2-Pad2)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-Net-(U6-CAP)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-SENSOR_VP-Pad4)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-IMU_XOUT"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-D+"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-IMU_CS"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO4-Pad26)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad22)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO2-Pad24)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-Net-(U6-ENV_SDA)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad12)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U4-~{DCD}-Pad24)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO5-Pad29)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad23)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-CP_RST"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "slash"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad1)"
+        "pattern": "drone-Net-(Q1-B)"
       },
       {
         "netclass": "drone-Default",
@@ -856,59 +756,19 @@
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-ESP_RX"
+        "pattern": "drone-BAT_SENSE"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(J1-SBU1-PadA8)"
+        "pattern": "drone-Net-(U6-ENV_SDA)"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U4-NC-Pad16)"
+        "pattern": "drone-unconnected-(U4-~{DSR}-Pad22)"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-GND"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U1-RT-Pad1)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-ESC_A"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-NC-Pad32)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-ESC_D"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-Net-(U6-ENV_SCL)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-D_OUT-"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U4-SUSPEND-Pad17)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-Net-(Q1-B)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO13-Pad16)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-SENSOR_VN-Pad5)"
+        "pattern": "drone-Net-(J5-Pin_1)"
       },
       {
         "netclass": "drone-Default",
@@ -916,19 +776,39 @@
       },
       {
         "netclass": "drone-Default",
+        "pattern": "drone-Net-(R1-Pad2)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-ESP_EN"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-IMU_WAKE"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(U1-BST)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(J4-Pin_2-Pad2)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U4-~{DCD}-Pad24)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad12)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO12-Pad14)"
+      },
+      {
+        "netclass": "drone-Default",
         "pattern": "drone-Net-(J1-CC1)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-Net-(J4-Pin_1)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-ESC_B"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(J5-Pin_2-Pad2)"
       },
       {
         "netclass": "drone-Default",
@@ -936,7 +816,135 @@
       },
       {
         "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad21)"
+      },
+      {
+        "netclass": "drone-Default",
         "pattern": "drone-SPI_MOSI"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad24)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-IMU_XIN"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-SENSOR_VN-Pad5)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(J1-SBU2-PadB8)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-SENSOR_VP-Pad4)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO2-Pad24)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad7)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "slash"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U4-SUSPEND-Pad17)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-CP_DTR"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-GND"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(J1-SBU1-PadA8)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad13)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO5-Pad29)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad8)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad22)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-ESC_D"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-D_OUT-"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(U6-~{BOOT})"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-ESC_A"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(J4-Pin_1)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO32-Pad8)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO14-Pad13)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-CP_RX"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-D_OUT+"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(J2-Pin_1)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(U6-ENV_SCL)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(C6-Pad2)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(U1-FB)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-SPI_CLK"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad1)"
       },
       {
         "netclass": "drone-Default",
@@ -948,19 +956,11 @@
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-Net-(J3-Pin_1)"
+        "pattern": "drone-IMU_CS"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-Net-(U1-FB)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO12-Pad14)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO15-Pad23)"
+        "pattern": "drone-Net-(U6-CAP)"
       },
       {
         "netclass": "drone-Default",
@@ -968,59 +968,11 @@
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-CP_RX"
+        "pattern": "drone-unconnected-(U1-RT-Pad1)"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-SPI_CLK"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(J4-Pin_2-Pad2)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO34-Pad6)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-CP_RTS"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad21)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-ESP_EN"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-D_OUT+"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U2-IO14-Pad13)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-CP_DTR"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-IMU_RST"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-Net-(U6-~{BOOT})"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad7)"
-      },
-      {
-        "netclass": "drone-Default",
-        "pattern": "drone-IMU_WAKE"
+        "pattern": "drone-unconnected-(U4-NC-Pad16)"
       },
       {
         "netclass": "drone-Default",
@@ -1028,31 +980,51 @@
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-Net-(J2-Pin_1)"
+        "pattern": "drone-Net-(J3-Pin_1)"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-Net-(U1-SS)"
+        "pattern": "drone-ESC_B"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-CP_TX"
+        "pattern": "drone-unconnected-(U2-IO13-Pad16)"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-Net-(R1-Pad2)"
+        "pattern": "drone-CP_RTS"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-Net-(U1-BST)"
+        "pattern": "drone-CP_RST"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-D-"
+        "pattern": "drone-IMU_RST"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-IMU_XIN"
+        "pattern": "drone-D+"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-IMU_XOUT"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(J5-Pin_2-Pad2)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO4-Pad26)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-NC-Pad32)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U4-~{CTS}-Pad18)"
       },
       {
         "netclass": "drone-Default",
@@ -1060,19 +1032,47 @@
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad8)"
+        "pattern": "drone-unconnected-(U4-~{SUSPEND}-Pad15)"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-ESP_IO0"
+        "pattern": "drone-CP_TX"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-unconnected-(U6-RESV_NC-Pad24)"
+        "pattern": "drone-unconnected-(U6-RESV_NC-Pad23)"
       },
       {
         "netclass": "drone-Default",
-        "pattern": "drone-BAT_SENSE"
+        "pattern": "drone-D-"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(J3-Pin_2-Pad2)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO34-Pad6)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-ESP_RX"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(J2-Pin_2-Pad2)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-Net-(U1-SS)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U2-IO15-Pad23)"
+      },
+      {
+        "netclass": "drone-Default",
+        "pattern": "drone-unconnected-(U4-NC-Pad10)"
       },
       {
         "netclass": "drone-Battery",

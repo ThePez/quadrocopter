@@ -16,3 +16,5 @@ config-app-c/sessions/
 config-app-c/user_defaults.json
 
 circuits/**/*.lck
+remote-bringup/*
+drone-bringup/*

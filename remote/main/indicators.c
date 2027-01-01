@@ -237,11 +237,16 @@ static void indicator_task(void *pvParams)
         epd_draw_text(4, 1, linked ? "CONNECTED" : "NO LINK  ", 0);
         // Padded to a fixed width rather than cleared first: clearing would mark the screen
         // changed on every draw, and it would refresh even when nothing had moved
+        // E-STOP is a black box with a one cell border. Otherwise the same cells are drawn white
+        for (uint8_t row = 0; row <= 2; row += 2) {
+            epd_draw_text(31, row, "        ", now.emergency);
+        }
+
         if (now.emergency) {
-            epd_draw_text(32, 1, "E-STOP", 1);
-            epd_draw_text(38, 1, "  ", 0);
+            epd_draw_text(31, 1, " E-STOP ", 1);
+            epd_draw_text(39, 1, " ", 0);
         } else {
-            epd_draw_text(32, 1, now.armed ? "ARMED   " : "DISARMED", 0);
+            epd_draw_text(31, 1, now.armed ? " ARMED   " : " DISARMED", 0);
         }
 
         snprintf(line, sizeof(line), "MODE    %s",

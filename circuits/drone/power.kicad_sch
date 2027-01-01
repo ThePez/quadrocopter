@@ -2272,12 +2272,6 @@
 		(uuid "55c1bd69-83d8-45d0-b841-eff90ef15d7d")
 	)
 	(junction
-		(at 76.2 140.97)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8f83002b-c6db-41cd-a02f-6f39c63fa5cb")
-	)
-	(junction
 		(at 198.12 91.44)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2294,6 +2288,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ebeb591d-d616-4444-a45b-7038c70e4bbf")
+	)
+	(junction
+		(at 74.93 140.97)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ee582405-c742-4804-91fb-a2b504c5664a")
 	)
 	(junction
 		(at 137.16 91.44)
@@ -2341,13 +2341,23 @@
 	)
 	(wire
 		(pts
-			(xy 72.39 140.97) (xy 76.2 140.97)
+			(xy 72.39 140.97) (xy 74.93 140.97)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "1c75a77a-0127-4dcd-9a79-3e8b010c58ca")
+	)
+	(wire
+		(pts
+			(xy 54.61 78.74) (xy 54.61 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1eea41fa-16cf-45d0-a1f4-625cc69c15e2")
 	)
 	(wire
 		(pts
@@ -2368,6 +2378,16 @@
 			(type default)
 		)
 		(uuid "267e51a3-9570-494a-8540-536e296e65ed")
+	)
+	(wire
+		(pts
+			(xy 74.93 140.97) (xy 74.93 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "27e2f76e-1c47-456a-800b-305b19894ead")
 	)
 	(wire
 		(pts
@@ -2441,16 +2461,6 @@
 	)
 	(wire
 		(pts
-			(xy 76.2 140.97) (xy 78.74 140.97)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7b42390f-fae1-41de-acb9-ddc744f2d60e")
-	)
-	(wire
-		(pts
 			(xy 54.61 80.01) (xy 67.31 80.01)
 		)
 		(stroke
@@ -2501,16 +2511,6 @@
 	)
 	(wire
 		(pts
-			(xy 76.2 157.48) (xy 76.2 140.97)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ae795772-016b-4245-a3f7-713335078fd5")
-	)
-	(wire
-		(pts
 			(xy 171.45 106.68) (xy 190.5 106.68)
 		)
 		(stroke
@@ -2518,6 +2518,16 @@
 			(type default)
 		)
 		(uuid "b22244eb-381e-4642-af17-990cc152976b")
+	)
+	(wire
+		(pts
+			(xy 74.93 140.97) (xy 78.74 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b232d4ed-4757-41f1-9684-451627c4559c")
 	)
 	(wire
 		(pts
@@ -2639,8 +2649,18 @@
 		)
 		(uuid "e26799b1-6dba-4929-b0a6-1464357f32bc")
 	)
+	(wire
+		(pts
+			(xy 76.2 157.48) (xy 74.93 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e799f10f-8ddd-4a87-b215-d07be876c94c")
+	)
 	(global_label "VBUCK_IN"
-		(shape input)
+		(shape output)
 		(at 91.44 74.93 0)
 		(fields_autoplaced yes)
 		(effects
@@ -2712,7 +2732,7 @@
 		)
 	)
 	(global_label "BAT_SENSE"
-		(shape input)
+		(shape output)
 		(at 76.2 157.48 0)
 		(fields_autoplaced yes)
 		(effects
@@ -2832,8 +2852,8 @@
 		)
 	)
 	(global_label "B_FUSE"
-		(shape input)
-		(at 54.61 80.01 90)
+		(shape output)
+		(at 54.61 78.74 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2843,7 +2863,7 @@
 		)
 		(uuid "a3fae79e-4e98-4f26-ad30-b2be683b8e22")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 54.61 70.0096 90)
+			(at 54.61 68.7396 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4347,7 +4367,7 @@
 				)
 			)
 		)
-		(property "Value" "D_Schottky"
+		(property "Value" "SS34"
 			(at 71.4375 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4743,7 +4763,7 @@
 				)
 			)
 		)
-		(property "Value" "D_Schottky"
+		(property "Value" "SS14"
 			(at 71.4375 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5858,7 +5878,7 @@
 				)
 			)
 		)
-		(property "Value" "Fuse"
+		(property "Value" "1A 32VDC"
 			(at 45.72 76.2 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5890,7 +5910,7 @@
 				)
 			)
 		)
-		(property "Description" "Fuse"
+		(property "Description" "MFU0603FF01000P500"
 			(at 45.72 80.01 0)
 			(hide yes)
 			(show_name no)

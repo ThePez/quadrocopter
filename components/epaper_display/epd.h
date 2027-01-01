@@ -29,7 +29,7 @@ struct epd_pins_t {
 
 // Text grid. Each cell is 6 pixels wide and 8 high. Row 0 is the top of the screen.
 #define EPD_COLS      41
-#define EPD_ROWS      16
+#define EPD_ROWS      15 // Only 122 of the 128 source pixels are visible
 #define EPD_ICON_SIZE 3 // The link icon is 3 x 3 cells
 
 // E-Paper screen pixels

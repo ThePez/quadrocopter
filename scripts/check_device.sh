@@ -34,9 +34,11 @@ esac
 
 # Prints a role's MAC as lower case aa:bb:cc:dd:ee:ff, taken from the C array
 # `const uint8_t <role>_mac[<size>] = {0x.., ...};` (any array size, such as 6 or
-# ESP_NOW_ETH_ALEN, and it works across line breaks).
+# ESP_NOW_ETH_ALEN, and it works across line breaks). The file is preprocessed
+# first, so only the active #ifdef branch is seen; #include lines are dropped so
+# the ESP-IDF headers aren't needed.
 mac_of() {
-    tr '\n' ' ' <"$source_file" \
+    grep -v '^#include' "$source_file" | cpp -P | tr '\n' ' ' \
         | grep -oE "$1_mac\[[^]]*\] *= *\{[^}]*\}" \
         | sed -E 's/.*\{([^}]*)\}.*/\1/; s/0[xX]//g; s/[ ,]+/:/g; s/^:+//; s/:+$//' \
         | tr 'A-F' 'a-f'

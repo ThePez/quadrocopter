@@ -5,8 +5,8 @@
  * Date: 27-12-2026
  * Brief: Driver task for the ER-EPM0213-2 e-paper module (UC8251 controller).
  *        Tasks draw into a shared frame buffer, which is sent to the panel 
- *        every 5 s or on request, if it has changed. The panel is powered only
- *        while refreshing, and BUSY is interrupt driven.
+ *        every 5 s or on request, if it has changed. The panel stays
+ *        powered and deep sleeps between refreshes, and BUSY is interrupt driven.
  ******************************************************************************
  */
 
@@ -120,26 +120,21 @@ static esp_err_t epd_send(uint8_t command, const uint8_t *data, size_t len)
     return epd_spi_write(1, data, len);
 }
 
-static void epd_power_down(void)
+static void epd_release(void)
 {
     gpio_intr_disable(epdPins.busy);
     // Remove any remaining interrupt calls
     xSemaphoreTake(idleSemaphore, 0);
 
-    gpio_set_level(epdPins.cs, 0);
+    // The supply stays on: an unpowered panel clamps the SPI lines it shares with the MCP3208
+    gpio_set_level(epdPins.cs, 1);
     gpio_set_level(epdPins.dc, 0);
-    gpio_set_level(epdPins.rst, 0);
-    gpio_set_level(epdPins.pwr, 0);
+    gpio_set_level(epdPins.rst, 1);
 }
 
 static esp_err_t epd_power_up(void)
 {
-    // Turn power on
-    gpio_set_level(epdPins.pwr, 1);
-    gpio_set_level(epdPins.cs, 1);
-    vTaskDelay(EPD_PWR_DELAY);
-
-    // Reset the device
+    // Reset the device, which also wakes it from deep sleep
     gpio_set_level(epdPins.rst, 1);
     vTaskDelay(EPD_RST_DELAY);
     gpio_set_level(epdPins.rst, 0);
@@ -197,7 +192,7 @@ static esp_err_t epd_refresh(void)
         err = epd_update();
     }
 
-    epd_power_down();
+    epd_release();
     return err;
 }
 
@@ -303,8 +298,11 @@ static esp_err_t epd_hardware_init(spi_host_device_t spiBus)
                             .pin_bit_mask = (1ULL << epdPins.busy)};
     CHECK_ERR(gpio_config(&inputs), "Input pin setup failed");
 
-    // Turn the screen off now
-    epd_power_down();
+    // Power the panel now, before anything else uses the shared SPI bus
+    gpio_set_level(epdPins.cs, 1);
+    gpio_set_level(epdPins.rst, 1);
+    gpio_set_level(epdPins.pwr, 1);
+    vTaskDelay(EPD_PWR_DELAY);
 
     // ISR service may have already been setup
     esp_err_t err = gpio_install_isr_service(0);
